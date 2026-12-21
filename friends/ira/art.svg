@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Ира: стальная звезда-кристалл, которую пробивает молния -->
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .bolt { animation: zap 3s infinite; }
+    @keyframes zap {
+      0%, 40%, 44%, 48%, 100% { opacity: 1; }
+      42%, 46% { opacity: .15; }
+    }
+    .spin { transform-origin: 200px 200px; animation: rot 30s linear infinite; }
+    @keyframes rot { to { transform: rotate(360deg); } }
+    .sh { animation: sh 2.5s ease-in-out infinite; }
+    .s2 { animation-delay: .8s; } .s3 { animation-delay: 1.6s; }
+    @keyframes sh { 50% { opacity: .25; } }
+  </style>
+  <circle cx="200" cy="200" r="190" fill="url(#halo)"/>
+  <!-- диагональная звезда (тёмная сталь) -->
+  <g class="spin">
+    <polygon points="200,200 108,108 180,180" fill="#475569"/>
+    <polygon points="200,200 108,108 200,178" fill="#334155"/>
+    <polygon points="200,200 292,108 222,200" fill="#64748b"/>
+    <polygon points="200,200 292,108 200,178" fill="#475569"/>
+    <polygon points="200,200 292,292 200,222" fill="#334155"/>
+    <polygon points="200,200 292,292 222,200" fill="#1e293b"/>
+    <polygon points="200,200 108,292 178,200" fill="#475569"/>
+    <polygon points="200,200 108,292 200,222" fill="#334155"/>
+    <polygon points="200,200 108,108 178,200" fill="#334155"/>
+  </g>
+  <!-- главная четырёхлучевая звезда (хром) -->
+  <polygon points="200,200 200,24 172,172" fill="#f1f5f9"/>
+  <polygon points="200,200 200,24 228,172" fill="#94a3b8"/>
+  <polygon points="200,200 376,200 228,172" fill="#cbd5e1"/>
+  <polygon points="200,200 376,200 228,228" fill="#64748b"/>
+  <polygon points="200,200 200,376 228,228" fill="#475569"/>
+  <polygon points="200,200 200,376 172,228" fill="#94a3b8"/>
+  <polygon points="200,200 24,200 172,228" fill="#64748b"/>
+  <polygon points="200,200 24,200 172,172" fill="#e2e8f0"/>
+  <!-- молния -->
+  <polygon class="bolt" filter="url(#glow)" points="228,70 160,212 198,212 168,332 252,176 212,176 246,70" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3" stroke-linejoin="miter"/>
+  <!-- осколки -->
+  <polygon class="sh" points="60,70 74,40 70,84" fill="#cbd5e1"/>
+  <polygon class="sh s2" points="340,80 362,62 350,100" fill="#94a3b8"/>
+  <polygon class="sh s3" points="330,330 352,350 318,356" fill="#cbd5e1"/>
+  <polygon class="sh s2" points="58,320 40,352 76,340" fill="#94a3b8"/>
+  <polygon class="sh" points="350,230 372,222 360,246" fill="#38bdf8"/>
+</svg>

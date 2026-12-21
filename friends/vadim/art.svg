@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Вадим: графичная ёлка в чёрно-бело-красном -->
+  <style>
+    .star { transform-box: fill-box; transform-origin: center; animation: spin 10s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .b { animation: bl 1.6s ease-in-out infinite; }
+    .b2 { animation-delay: .8s; }
+    @keyframes bl { 50% { opacity: .25; } }
+  </style>
+  <circle cx="200" cy="215" r="165" fill="#e10600"/>
+  <path d="M10 360 L390 110" stroke="#ffffff" stroke-width="12"/>
+  <path d="M10 385 L390 135" stroke="#0a0a0a" stroke-width="6"/>
+  <!-- ёлка -->
+  <polygon points="200,92 138,192 262,192" fill="#ffffff"/>
+  <polygon points="200,140 112,262 288,262" fill="#0a0a0a" stroke="#ffffff" stroke-width="6" stroke-linejoin="miter"/>
+  <polygon points="200,198 86,332 314,332" fill="#ffffff"/>
+  <rect x="184" y="332" width="32" height="34" fill="#0a0a0a" stroke="#ffffff" stroke-width="5"/>
+  <!-- игрушки -->
+  <circle class="b" cx="182" cy="170" r="8" fill="#e10600"/>
+  <circle class="b b2" cx="222" cy="178" r="7" fill="#0a0a0a"/>
+  <circle class="b b2" cx="160" cy="240" r="9" fill="#ffffff"/>
+  <circle class="b" cx="238" cy="232" r="8" fill="#e10600"/>
+  <circle class="b" cx="200" cy="215" r="6" fill="#ffffff"/>
+  <circle class="b b2" cx="130" cy="312" r="10" fill="#e10600"/>
+  <circle class="b" cx="268" cy="306" r="10" fill="#0a0a0a"/>
+  <circle class="b b2" cx="205" cy="290" r="9" fill="#e10600"/>
+  <!-- звезда -->
+  <g transform="translate(200 76)">
+    <polygon class="star" points="0,-32 7.6,-10.4 30.4,-9.9 12.2,3.9 18.8,25.9 0,12.8 -18.8,25.9 -12.2,3.9 -30.4,-9.9 -7.6,-10.4" fill="#e10600" stroke="#ffffff" stroke-width="4"/>
+  </g>
+  <text x="34" y="66" font-family="Impact, 'Arial Black', sans-serif" font-size="34" fill="#ffffff" letter-spacing="2">2027</text>
+</svg>

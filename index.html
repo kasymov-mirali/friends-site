@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Друзяшки · С Новым 2027 годом!</title>
+  <meta name="description" content="Новогодний сайт для друзей: у каждого своя страница, песня, фото и истории.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Unbounded:wght@600;700;900&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body data-theme="home">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <header class="topnav" id="topnav"></header>
+
+  <main>
+    <section class="home-hero">
+      <span class="eyebrow">Друзяшки · новогодний выпуск</span>
+      <h1>С Новым<br><span class="year">2027</span> годом!</h1>
+      <p class="lead">Десять человек, десять вайбов и один общий праздник. Выбирай друга — у каждого своя страница, своя песня, свои фотки и истории.</p>
+      <div class="countdown" id="countdown" aria-live="polite"></div>
+    </section>
+
+    <section class="friends-grid" id="grid"></section>
+  </main>
+
+  <footer>Сделано с любовью для друзяшек · 2027 ✨</footer>
+
+  <script src="js/friends.js"></script>
+  <script src="js/snow.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Катя: корона королевы и бокалы шампанского -->
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1c9"/>
+      <stop offset=".45" stop-color="#f7c873"/>
+      <stop offset="1" stop-color="#b9822c"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="45%" r="50%">
+      <stop offset="0" stop-color="#ff5fa2" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#ff5fa2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6dc" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#f7c873" stop-opacity=".95"/>
+    </linearGradient>
+    <path id="sp" d="M0,-14 Q1.8,-1.8 14,0 Q1.8,1.8 0,14 Q-1.8,1.8 -14,0 Q-1.8,-1.8 0,-14Z"/>
+  </defs>
+  <style>
+    .crown { transform-origin: 200px 190px; animation: bob 4s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-8px); } }
+    .tw { transform-box: fill-box; transform-origin: center; animation: tw 2s ease-in-out infinite; }
+    .d1 { animation-delay: .5s; } .d2 { animation-delay: 1s; } .d3 { animation-delay: 1.5s; }
+    @keyframes tw { 0%,100% { transform: scale(.3); opacity: .2; } 50% { transform: scale(1); opacity: 1; } }
+    .bub { animation: up 2.4s linear infinite; }
+    .u2 { animation-delay: .8s; } .u3 { animation-delay: 1.6s; }
+    @keyframes up { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-40px); opacity: 0; } }
+  </style>
+  <circle cx="200" cy="190" r="185" fill="url(#halo)"/>
+  <!-- корона -->
+  <g class="crown">
+    <path d="M100 230 L84 104 L148 166 L200 76 L252 166 L316 104 L300 230 Z" fill="url(#gold)" stroke="#8a5a1c" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="96" y="222" width="208" height="34" rx="8" fill="url(#gold)" stroke="#8a5a1c" stroke-width="3"/>
+    <circle cx="84" cy="100" r="11" fill="#ff5fa2" stroke="#fff" stroke-width="3"/>
+    <circle cx="200" cy="70" r="13" fill="#ff5fa2" stroke="#fff" stroke-width="3"/>
+    <circle cx="316" cy="100" r="11" fill="#ff5fa2" stroke="#fff" stroke-width="3"/>
+    <ellipse cx="200" cy="239" rx="15" ry="10" fill="#ff5fa2"/>
+    <ellipse cx="148" cy="239" rx="10" ry="7" fill="#f472b6"/>
+    <ellipse cx="252" cy="239" rx="10" ry="7" fill="#f472b6"/>
+    <circle cx="118" cy="239" r="5" fill="#fff"/>
+    <circle cx="282" cy="239" r="5" fill="#fff"/>
+    <path d="M200 120 l10 30 h-20z" fill="#ff5fa2" opacity=".8"/>
+    <path d="M110 212 Q200 190 290 212" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>
+  </g>
+  <!-- бокалы -->
+  <g transform="rotate(-12 150 300)">
+    <path d="M128 262 h44 l-6 52 a16 16 0 0 1 -32 0 z" fill="url(#glass)" stroke="#fff" stroke-width="2"/>
+    <rect x="148" y="328" width="4" height="40" fill="#fff"/>
+    <rect x="134" y="366" width="32" height="5" rx="2" fill="#fff"/>
+    <circle class="bub" cx="146" cy="300" r="2.5" fill="#fff"/>
+    <circle class="bub u2" cx="156" cy="306" r="2" fill="#fff"/>
+  </g>
+  <g transform="rotate(12 250 300)">
+    <path d="M228 262 h44 l-6 52 a16 16 0 0 1 -32 0 z" fill="url(#glass)" stroke="#fff" stroke-width="2"/>
+    <rect x="248" y="328" width="4" height="40" fill="#fff"/>
+    <rect x="234" y="366" width="32" height="5" rx="2" fill="#fff"/>
+    <circle class="bub u3" cx="246" cy="300" r="2.5" fill="#fff"/>
+    <circle class="bub" cx="256" cy="304" r="2" fill="#fff"/>
+  </g>
+  <!-- блёстки -->
+  <g fill="#f7c873">
+    <use class="tw" href="#sp" x="60" y="190"/>
+    <use class="tw d1" href="#sp" x="340" y="200"/>
+    <use class="tw d2" href="#sp" x="200" y="300"/>
+    <use class="tw d3" href="#sp" x="330" y="330"/>
+  </g>
+  <g fill="#ffffff">
+    <use class="tw d2" href="#sp" x="50" y="300"/>
+    <use class="tw d3" href="#sp" x="330" y="40"/>
+    <use class="tw d1" href="#sp" x="70" y="40"/>
+  </g>
+</svg>

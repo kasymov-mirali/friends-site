@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Лена: ёлочная игрушка-бомба, из которой летят конфетти и фейерверк -->
+  <defs>
+    <radialGradient id="ball" cx="38%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#4b2a7a"/>
+      <stop offset=".55" stop-color="#1e0b3a"/>
+      <stop offset="1" stop-color="#0c0418"/>
+    </radialGradient>
+    <radialGradient id="spark" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".4" stop-color="#ffe14d"/>
+      <stop offset="1" stop-color="#ff3e8a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .spark { transform-box: fill-box; transform-origin: center; animation: sp .35s ease-in-out infinite alternate; }
+    @keyframes sp { from { transform: scale(.7) rotate(0); } to { transform: scale(1.2) rotate(20deg); } }
+    .burst { transform-origin: 320px 70px; animation: burst 2.2s ease-out infinite; }
+    @keyframes burst { 0% { transform: scale(.2); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+    .boom { transform-box: fill-box; transform-origin: center; animation: boom 1.8s ease-in-out infinite; }
+    @keyframes boom { 0%,100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(-8deg) scale(1.12); } }
+    .c { animation: cf 3s ease-in-out infinite; }
+    .c2 { animation-delay: -1s; } .c3 { animation-delay: -2s; }
+    @keyframes cf { 50% { transform: translateY(-10px) rotate(25deg); } }
+  </style>
+  <!-- фейерверк -->
+  <g class="burst" stroke-width="4" stroke-linecap="round">
+    <path d="M320 70 l0 -40 M320 70 l28 -28 M320 70 l40 0 M320 70 l28 28 M320 70 l0 40 M320 70 l-28 28 M320 70 l-40 0 M320 70 l-28 -28" stroke="#ffe14d"/>
+    <circle cx="320" cy="22" r="4" fill="#ff3e8a"/><circle cx="368" cy="70" r="4" fill="#3ee0ff"/>
+    <circle cx="272" cy="70" r="4" fill="#3ee0ff"/><circle cx="320" cy="118" r="4" fill="#ff3e8a"/>
+  </g>
+  <!-- фитиль -->
+  <path d="M240 128 C262 96 250 70 282 56" fill="none" stroke="#c9a46a" stroke-width="7" stroke-linecap="round"/>
+  <circle class="spark" cx="284" cy="54" r="22" fill="url(#spark)"/>
+  <!-- колпачок -->
+  <rect x="198" y="110" width="58" height="36" rx="6" fill="#ffe14d" transform="rotate(30 227 128)"/>
+  <rect x="198" y="110" width="58" height="10" rx="4" fill="#fff6b0" transform="rotate(30 227 128)"/>
+  <!-- шар-бомба -->
+  <circle cx="190" cy="240" r="120" fill="url(#ball)"/>
+  <path d="M74 230 L96 210 L118 230 L140 210 L162 230 L184 210 L206 230 L228 210 L250 230 L272 210 L294 230 L306 220" fill="none" stroke="#ff3e8a" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M78 270 Q190 300 302 270" fill="none" stroke="#3ee0ff" stroke-width="6"/>
+  <g fill="#ffe14d"><circle cx="120" cy="290" r="6"/><circle cx="190" cy="300" r="6"/><circle cx="260" cy="290" r="6"/></g>
+  <ellipse cx="140" cy="180" rx="30" ry="16" fill="#fff" opacity=".2" transform="rotate(-35 140 180)"/>
+  <!-- надпись -->
+  <g class="boom">
+    <path d="M40 70 L70 40 L84 64 L118 34 L118 70 L150 70 L124 94 L144 120 L104 108 L90 138 L76 108 L36 118 L60 92 Z" fill="#ffe14d" stroke="#ff3e8a" stroke-width="4" stroke-linejoin="round"/>
+    <text x="92" y="92" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-size="24" font-weight="900" fill="#ff3e8a">БУМ!</text>
+  </g>
+  <!-- конфетти -->
+  <g>
+    <rect class="c" x="40" y="200" width="14" height="7" fill="#3ee0ff"/>
+    <rect class="c c2" x="340" y="210" width="14" height="7" fill="#ffe14d"/>
+    <rect class="c c3" x="330" y="320" width="14" height="7" fill="#ff3e8a"/>
+    <rect class="c" x="60" y="350" width="14" height="7" fill="#ffe14d"/>
+    <rect class="c c2" x="20" y="290" width="12" height="6" fill="#ff3e8a"/>
+    <rect class="c c3" x="360" y="140" width="12" height="6" fill="#3ee0ff"/>
+    <circle class="c c2" cx="190" cy="380" r="5" fill="#3ee0ff"/>
+    <circle class="c" cx="300" cy="370" r="5" fill="#fff"/>
+  </g>
+</svg>

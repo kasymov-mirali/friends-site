@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Антон: терминал, в котором «собирается» новогодняя ёлка -->
+  <style>
+    text { font-family: "JetBrains Mono", Consolas, "Courier New", monospace; }
+    .ln { animation: show .01s backwards; }
+    .l1 { animation-delay: .3s; } .l2 { animation-delay: .9s; } .l3 { animation-delay: 1.4s; }
+    .l4 { animation-delay: 1.6s; } .l5 { animation-delay: 1.8s; } .l6 { animation-delay: 2.0s; }
+    .l7 { animation-delay: 2.2s; } .l8 { animation-delay: 2.4s; } .l9 { animation-delay: 2.6s; }
+    .l10 { animation-delay: 3.4s; } .l11 { animation-delay: 3.8s; }
+    @keyframes show { from { opacity: 0; } to { opacity: 1; } }
+    .bar { transform-box: fill-box; transform-origin: left; animation: load 1.6s 1s ease-out backwards; }
+    @keyframes load { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .cur { animation: cur 1s steps(1) infinite; }
+    @keyframes cur { 50% { opacity: 0; } }
+    .tw { animation: tw 1.2s ease-in-out infinite; }
+    .t2 { animation-delay: .4s; } .t3 { animation-delay: .8s; }
+    @keyframes tw { 50% { opacity: .3; } }
+  </style>
+  <!-- окно -->
+  <rect x="24" y="48" width="352" height="304" rx="14" fill="#0f1712" stroke="#2a4a37" stroke-width="2"/>
+  <path d="M24 62 a14 14 0 0 1 14 -14 h324 a14 14 0 0 1 14 14 v20 h-352z" fill="#16241b"/>
+  <circle cx="46" cy="66" r="6" fill="#ff5f57"/>
+  <circle cx="66" cy="66" r="6" fill="#febc2e"/>
+  <circle cx="86" cy="66" r="6" fill="#28c840"/>
+  <text x="200" y="71" font-size="12" fill="#7fb894" text-anchor="middle">~/new-year — zsh</text>
+
+  <text font-size="14" fill="#d7ffe6">
+    <tspan class="ln l1" x="42" y="112"><tspan fill="#39ff88">$</tspan> npm run new-year</tspan>
+    <tspan class="ln l2" x="42" y="134" fill="#7fb894">&gt; compiling 2027...</tspan>
+  </text>
+  <!-- прогресс-бар -->
+  <rect x="42" y="144" width="316" height="8" rx="4" fill="#1f3a2a"/>
+  <rect class="bar" x="42" y="144" width="316" height="8" rx="4" fill="#39ff88"/>
+
+  <!-- ёлка из символов -->
+  <g font-size="17" text-anchor="middle" font-weight="700">
+    <text class="ln l3" x="200" y="182" fill="#facc15">★</text>
+    <text class="ln l4" x="200" y="202" fill="#39ff88">/<tspan class="tw" fill="#ff5f57">o</tspan>\</text>
+    <text class="ln l5" x="200" y="222" fill="#39ff88">/*<tspan class="tw t2" fill="#7dd3fc">o</tspan>*\</text>
+    <text class="ln l6" x="200" y="242" fill="#39ff88">/<tspan class="tw t3" fill="#facc15">o</tspan>*{}*<tspan class="tw" fill="#ff5f57">o</tspan>\</text>
+    <text class="ln l7" x="200" y="262" fill="#39ff88">/*<tspan class="tw t2" fill="#7dd3fc">o</tspan>*=&gt;*<tspan class="tw t3" fill="#facc15">o</tspan>*\</text>
+    <text class="ln l8" x="200" y="282" fill="#39ff88">/<tspan class="tw" fill="#ff5f57">o</tspan>*&lt;/&gt;*()*<tspan class="tw t2" fill="#7dd3fc">o</tspan>\</text>
+    <text class="ln l9" x="200" y="302" fill="#a16207">|_|</text>
+  </g>
+  <text font-size="14">
+    <tspan class="ln l10" x="42" y="326" fill="#39ff88">✓ build ok · happy 2027 🎉</tspan>
+    <tspan class="ln l11" x="42" y="344" fill="#39ff88">$ <tspan class="cur" fill="#d7ffe6">█</tspan></tspan>
+  </text>
+  <!-- скобки вокруг -->
+  <text x="6" y="40" font-size="30" fill="#39ff88" opacity=".35">{</text>
+  <text x="372" y="390" font-size="30" fill="#7dd3fc" opacity=".35">}</text>
+</svg>
