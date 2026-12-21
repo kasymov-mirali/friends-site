@@ -5,10 +5,10 @@
 // ============================================================
 
 window.FRIENDS = [
-  { slug: "vadim",    name: "Вадим",   vibe: "чёрный · белый · красный", colors: ["#0b0b0b", "#e10600", "#ffffff"] },
-  { slug: "zukha",    name: "Зуха",    vibe: "изумруд и фиолет",         colors: ["#06231c", "#10b981", "#a855f7"] },
-  { slug: "lili",     name: "Лили",    vibe: "золотая осень",            colors: ["#2b1408", "#e07a1f", "#f4c95d"] },
-  { slug: "slava",    name: "Слава",   vibe: "неон и фиолет",            colors: ["#0d0221", "#ff2bd6", "#22d3ee"] },
+  { slug: "vadim",    name: "Вадим",   vibe: "монтажёр", colors: ["#0b0b0b", "#e10600", "#ffffff"] },
+  { slug: "zukha",    name: "Зуха",    vibe: "изумрудный парень",         colors: ["#06231c", "#10b981", "#a855f7"] },
+  { slug: "lili",     name: "Лили",    vibe: "легенда",            colors: ["#2b1408", "#e07a1f", "#f4c95d"] },
+  { slug: "slava",    name: "Слава",   vibe: "просто лучший)",            colors: ["#0d0221", "#ff2bd6", "#22d3ee"] },
   { slug: "anton",    name: "Антон",   vibe: "чистый вайбкодинг",        colors: ["#0b0f0c", "#39ff88", "#7dd3fc"] },
   { slug: "ira",      name: "Ира",     vibe: "жёсткий вайб",             colors: ["#0e1013", "#c7d0db", "#38bdf8"] },
   { slug: "katya",    name: "Катя",    vibe: "slay queen",               colors: ["#2a0a1f", "#ff5fa2", "#f7c873"] },
