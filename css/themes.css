@@ -18,7 +18,6 @@
   --card: #131313;
   --border: #2a2a2a;
   --nav-bg: rgba(12, 12, 12, 0.88);
-  --font-head: "Oswald", sans-serif;
   --radius: 0px;
   --g1: #f2f2f2; --g2: #7a7a7a; --g3: #d11a1a;
 }
@@ -64,11 +63,10 @@
   --card: rgba(16, 185, 129, 0.07);
   --border: rgba(192, 132, 252, 0.3);
   --nav-bg: rgba(4, 19, 15, 0.7);
-  --font-head: "Cormorant Garamond", serif;
   --g1: #10b981; --g2: #a855f7; --g3: #34d399;
 }
 [data-theme="zukha"] h1,
-[data-theme="zukha"] h2 { font-weight: 700; font-style: italic; }
+[data-theme="zukha"] h2 { font-weight: 800; }
 [data-theme="zukha"] .hero h1 {
   font-size: clamp(76px, 12vw, 150px);
   background: linear-gradient(120deg, #34d399, #10b981 40%, #a855f7 75%, #c084fc);
@@ -98,53 +96,52 @@
   --card: rgba(255, 220, 170, 0.07);
   --border: rgba(244, 201, 93, 0.25);
   --nav-bg: rgba(36, 18, 10, 0.75);
-  --font-head: "Playfair Display", serif;
-  --font-body: "Montserrat", sans-serif;
   --radius: 14px;
   --g1: #e07a1f; --g2: #f4c95d; --g3: #c2410c;
 }
 [data-theme="lili"] .hero h1 {
-  font-family: "Caveat", cursive;
   font-size: clamp(90px, 14vw, 180px);
   color: #f4c95d;
   text-shadow: 0 4px 30px rgba(224, 122, 31, 0.5);
 }
-[data-theme="lili"] .block > h2 { font-style: italic; }
 [data-theme="lili"] { --h2-prefix: "🍂 "; }
-[data-theme="lili"] .story h3 { font-family: "Caveat", cursive; font-size: 30px; }
-[data-theme="lili"] .wish .ny { font-family: "Caveat", cursive; color: #f4c95d; }
+[data-theme="lili"] .story h3 { font-size: 22px; }
+[data-theme="lili"] .wish .ny { color: #f4c95d; }
 
-/* ---------- Слава: неон и фиолетовый ---------- */
+/* ---------- Слава: мягкий неон и фиолетовый ---------- */
 [data-theme="slava"] {
-  --bg: #0d0221;
+  --bg: #0e0820;
   --bg-image:
-    linear-gradient(transparent 65%, rgba(255, 43, 214, 0.15)),
-    radial-gradient(900px 500px at 50% 0%, #2a0a5e, transparent 70%);
-  --text: #f5e9ff;
-  --muted: #c4a9f5;
-  --accent: #ff2bd6;
-  --accent2: #22d3ee;
-  --card: rgba(168, 85, 247, 0.08);
-  --border: rgba(255, 43, 214, 0.4);
-  --nav-bg: rgba(13, 2, 33, 0.75);
-  --font-head: "Unbounded", sans-serif;
-  --g1: #ff2bd6; --g2: #22d3ee; --g3: #a855f7;
+    radial-gradient(900px 500px at 50% -10%, rgba(124, 58, 237, 0.35), transparent 70%),
+    radial-gradient(700px 400px at 100% 100%, rgba(236, 72, 153, 0.12), transparent 70%);
+  --text: #f3ecff;
+  --muted: #b9a8dc;
+  --accent: #e45fd0;
+  --accent2: #67d8ec;
+  --on-accent: #ffffff;
+  --card: rgba(139, 92, 246, 0.08);
+  --border: rgba(196, 140, 255, 0.25);
+  --nav-bg: rgba(14, 8, 32, 0.8);
+  --g1: #e45fd0; --g2: #67d8ec; --g3: #a78bfa;
 }
+/* Имя: градиент «розовый → фиолетовый → голубой» с мягким свечением */
 [data-theme="slava"] .hero h1 {
-  color: #fff;
-  text-shadow: 0 0 8px #ff2bd6, 0 0 22px #ff2bd6, 0 0 48px #a855f7;
-  animation: neon-flicker 4s infinite;
+  background: linear-gradient(90deg, #f0abfc, #c084fc 45%, #67e8f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(192, 132, 252, 0.45));
 }
-[data-theme="slava"] .block > h2 {
-  color: #22d3ee;
-  text-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
-}
-[data-theme="slava"] .card { box-shadow: 0 0 22px rgba(255, 43, 214, 0.25), inset 0 0 22px rgba(168, 85, 247, 0.12); }
-[data-theme="slava"] .play { box-shadow: 0 0 20px #ff2bd6; }
-[data-theme="slava"] .tab.active { box-shadow: 0 0 14px #ff2bd6; }
-@keyframes neon-flicker {
-  0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
-  20%, 63% { opacity: 0.55; }
+[data-theme="slava"] .block > h2 { color: #e9d5ff; }
+[data-theme="slava"] { --h2-prefix: "✦ "; }
+[data-theme="slava"] .card { box-shadow: 0 0 0 1px rgba(196, 140, 255, 0.08), 0 10px 40px rgba(124, 58, 237, 0.18); }
+[data-theme="slava"] .play { background: linear-gradient(135deg, #e45fd0, #8b5cf6); box-shadow: 0 0 18px rgba(228, 95, 208, 0.45); }
+[data-theme="slava"] .tab.active { background: linear-gradient(135deg, #e45fd0, #8b5cf6); }
+[data-theme="slava"] .wish .ny {
+  background: linear-gradient(90deg, #f0abfc, #c084fc 45%, #67e8f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* ---------- Антон: вайбкодинг ---------- */
@@ -161,8 +158,6 @@
   --card: #0f1712;
   --border: #1f3a2a;
   --nav-bg: rgba(11, 15, 12, 0.88);
-  --font-head: "JetBrains Mono", monospace;
-  --font-body: "JetBrains Mono", monospace;
   --radius: 8px;
   --h2-prefix: "> ";
   --g1: #39ff88; --g2: #7dd3fc; --g3: #facc15;
@@ -175,6 +170,11 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   animation: caret 1s steps(1) infinite;
 }
 [data-theme="anton"] .eyebrow::before { content: "// "; }
+[data-theme="anton"] .eyebrow,
+[data-theme="anton"] .chip,
+[data-theme="anton"] .countdown-mini,
+[data-theme="anton"] .block > h2::before,
+[data-theme="anton"] .time { font-family: "JetBrains Mono", monospace; }
 [data-theme="anton"] .card { position: relative; padding-top: 34px; }
 [data-theme="anton"] .card::before {
   content: "● ● ●";
@@ -206,7 +206,6 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   --card: linear-gradient(160deg, #1a1d23, #111317);
   --border: #3a414c;
   --nav-bg: rgba(11, 12, 15, 0.88);
-  --font-head: "Russo One", sans-serif;
   --radius: 0px;
   --g1: #38bdf8; --g2: #e2e8f0; --g3: #64748b;
 }
@@ -243,12 +242,10 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   --card: rgba(255, 95, 162, 0.08);
   --border: rgba(247, 200, 115, 0.35);
   --nav-bg: rgba(31, 7, 24, 0.75);
-  --font-head: "Playfair Display", serif;
   --radius: 26px;
   --g1: #ff5fa2; --g2: #f7c873; --g3: #ffffff;
 }
 [data-theme="katya"] .hero h1 {
-  font-style: italic;
   font-size: clamp(80px, 13vw, 160px);
   background: linear-gradient(100deg, #f7c873, #ff5fa2 35%, #fff0f6 50%, #ff5fa2 65%, #f7c873);
   background-size: 250% 100%;
@@ -257,7 +254,6 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   color: transparent;
   animation: shimmer 5s linear infinite;
 }
-[data-theme="katya"] .block > h2 { font-style: italic; }
 [data-theme="katya"] { --h2-prefix: "✦ "; }
 [data-theme="katya"] .play { background: linear-gradient(135deg, #ff5fa2, #f7c873); }
 @keyframes shimmer {
@@ -279,8 +275,6 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   --border: rgba(217, 163, 174, 0.22);
   --nav-bg: rgba(43, 34, 36, 0.85);
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  --font-head: "Comfortaa", sans-serif;
-  --font-body: "Comfortaa", sans-serif;
   --radius: 30px;
   --g1: #d9a3ae; --g2: #a9cfc2; --g3: #e8c9a0;
 }
@@ -303,8 +297,6 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   --card: rgba(255, 255, 255, 0.07);
   --border: rgba(255, 225, 77, 0.35);
   --nav-bg: rgba(23, 10, 43, 0.78);
-  --font-head: "Rubik Mono One", sans-serif;
-  --font-body: "Montserrat", sans-serif;
   --radius: 22px;
   --g1: #ff3e8a; --g2: #ffe14d; --g3: #3ee0ff;
 }
@@ -321,40 +313,30 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 [data-theme="lena"] .card { border-width: 2px; }
 [data-theme="lena"] .wish { background: linear-gradient(135deg, rgba(255, 62, 138, 0.25), rgba(62, 224, 255, 0.15)); }
 
-/* ---------- Лёха: богатый вайб ---------- */
+/* ---------- Лёха: богатый вайб — полночь, шампанское, слоновая кость ---------- */
 [data-theme="lyokha"] {
-  --bg: #0a0906;
+  --bg: #0b0f1a;
   --bg-image:
-    radial-gradient(900px 600px at 50% -10%, rgba(212, 175, 55, 0.22), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(212, 175, 55, 0.03) 0 1px, transparent 1px 90px);
-  --text: #f8f1dc;
-  --muted: #bfae7d;
-  --accent: #d4af37;
-  --accent2: #f5e6b3;
-  --on-accent: #0a0906;
-  --card: rgba(212, 175, 55, 0.05);
-  --border: rgba(212, 175, 55, 0.4);
-  --nav-bg: rgba(10, 9, 6, 0.85);
-  --font-head: "Cormorant Garamond", serif;
-  --radius: 4px;
-  --g1: #d4af37; --g2: #f5e6b3; --g3: #b8860b;
+    radial-gradient(900px 600px at 50% -10%, rgba(30, 41, 75, 0.9), transparent 70%),
+    radial-gradient(600px 400px at 100% 100%, rgba(201, 178, 130, 0.08), transparent 70%);
+  --text: #efe9dd;
+  --muted: #a9a394;
+  --accent: #c9b282;
+  --accent2: #e6dcc6;
+  --on-accent: #0b0f1a;
+  --card: rgba(201, 178, 130, 0.05);
+  --border: rgba(201, 178, 130, 0.25);
+  --nav-bg: rgba(11, 15, 26, 0.85);
+  --radius: 6px;
+  --g1: #c9b282; --g2: #efe9dd; --g3: #7d8bb0;
 }
 [data-theme="lyokha"] .hero h1 {
   font-size: clamp(80px, 13vw, 170px);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  background: linear-gradient(180deg, #fff6d5 0%, #f5e6b3 30%, #d4af37 55%, #8a6d1f 80%, #e9cf7a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  letter-spacing: 0.02em;
+  color: #efe9dd;
 }
-[data-theme="lyokha"] h2 { font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-[data-theme="lyokha"] .card { border: 1px solid var(--border); outline: 1px solid rgba(212, 175, 55, 0.15); outline-offset: 5px; }
-[data-theme="lyokha"] .play { background: linear-gradient(135deg, #f5e6b3, #d4af37 50%, #8a6d1f); }
-[data-theme="lyokha"] { --h2-prefix: "♛ "; }
-[data-theme="lyokha"] .wish .ny {
-  background: linear-gradient(180deg, #fff6d5, #d4af37 60%, #8a6d1f);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+[data-theme="lyokha"] .hero h1::after { content: "."; color: #c9b282; }
+[data-theme="lyokha"] h2 { letter-spacing: 0.06em; text-transform: uppercase; }
+[data-theme="lyokha"] .card { outline: 1px solid rgba(201, 178, 130, 0.1); outline-offset: 5px; }
+[data-theme="lyokha"] { --h2-prefix: "— "; }
+[data-theme="lyokha"] .wish .ny { color: #c9b282; }

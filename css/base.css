@@ -23,7 +23,7 @@
   --card: rgba(255, 255, 255, 0.06);
   --border: rgba(255, 255, 255, 0.14);
   --nav-bg: rgba(7, 11, 29, 0.6);
-  --font-head: "Unbounded", system-ui, sans-serif;
+  --font-head: "Montserrat", system-ui, sans-serif;
   --font-body: "Montserrat", system-ui, sans-serif;
   --radius: 20px;
   --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
@@ -192,7 +192,9 @@ main {
 
 h1, h2, h3 {
   font-family: var(--font-head);
-  line-height: 1.15;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
 /* ---------- Шапка страницы человека ---------- */

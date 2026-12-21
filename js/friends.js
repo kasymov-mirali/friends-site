@@ -8,13 +8,13 @@ window.FRIENDS = [
   { slug: "vadim",    name: "Вадим",   vibe: "монтажёр", colors: ["#0c0c0c", "#f2f2f2", "#bdbdbd"] },
   { slug: "zukha",    name: "Зуха",    vibe: "изумрудный парень",         colors: ["#06231c", "#10b981", "#a855f7"] },
   { slug: "lili",     name: "Лили",    vibe: "легенда",            colors: ["#2b1408", "#e07a1f", "#f4c95d"] },
-  { slug: "slava",    name: "Слава",   vibe: "просто лучший)",            colors: ["#0d0221", "#ff2bd6", "#22d3ee"] },
+  { slug: "slava",    name: "Слава",   vibe: "просто лучший)",            colors: ["#0e0820", "#e45fd0", "#67d8ec"] },
   { slug: "anton",    name: "Антон",   vibe: "чистый вайбкодинг",        colors: ["#0b0f0c", "#39ff88", "#7dd3fc"] },
   { slug: "ira",      name: "Ира",     vibe: "жёсткий вайб",             colors: ["#0e1013", "#c7d0db", "#38bdf8"] },
   { slug: "katya",    name: "Катя",    vibe: "slay queen",               colors: ["#2a0a1f", "#ff5fa2", "#f7c873"] },
   { slug: "katyusha", name: "Катюша",  vibe: "добрая душа",              colors: ["#2b2224", "#d9a3ae", "#a9cfc2"] },
   { slug: "lena",     name: "Лена",    vibe: "подруга-бомба",            colors: ["#1a0b2e", "#ff3e8a", "#ffe14d"] },
-  { slug: "lyokha",   name: "Лёха",    vibe: "богатый вайб",             colors: ["#0a0906", "#d4af37", "#f5e6b3"] }
+  { slug: "lyokha",   name: "Лёха",    vibe: "богатый вайб",             colors: ["#0b0f1a", "#c9b282", "#e6dcc6"] }
 ];
 
 // Момент Нового года (местное время). Меняется в одном месте.

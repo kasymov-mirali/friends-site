@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-  <!-- Лёха: пирамида золотых слитков, бриллиант и монеты -->
+  <!-- Лёха: слитки цвета шампанского, бриллиант и монеты -->
   <defs>
     <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f5e6b3"/>
-      <stop offset=".5" stop-color="#d4af37"/>
-      <stop offset="1" stop-color="#8a6d1f"/>
+      <stop offset="0" stop-color="#ece2c9"/>
+      <stop offset=".5" stop-color="#c9b282"/>
+      <stop offset="1" stop-color="#8c7a55"/>
     </linearGradient>
     <linearGradient id="top" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#fff6d5"/>
-      <stop offset="1" stop-color="#e9cf7a"/>
+      <stop offset="0" stop-color="#f6f0e2"/>
+      <stop offset="1" stop-color="#d9c79f"/>
     </linearGradient>
     <radialGradient id="halo" cx="50%" cy="45%" r="50%">
-      <stop offset="0" stop-color="#d4af37" stop-opacity=".45"/>
-      <stop offset="1" stop-color="#d4af37" stop-opacity="0"/>
+      <stop offset="0" stop-color="#7d8bb0" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#7d8bb0" stop-opacity="0"/>
     </radialGradient>
     <!-- один слиток 100×44 -->
     <g id="bar">
       <polygon points="14,0 86,0 100,14 0,14" fill="url(#top)"/>
-      <polygon points="0,14 100,14 92,44 8,44" fill="url(#front)" stroke="#6b5416" stroke-width="1"/>
-      <text x="50" y="34" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#6b5416">999.9</text>
+      <polygon points="0,14 100,14 92,44 8,44" fill="url(#front)" stroke="#5e5038" stroke-width="1"/>
+      <text x="50" y="34" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#5e5038">999.9</text>
     </g>
     <path id="sp" d="M0,-14 Q1.8,-1.8 14,0 Q1.8,1.8 0,14 Q-1.8,1.8 -14,0 Q-1.8,-1.8 0,-14Z"/>
   </defs>
@@ -39,9 +39,9 @@
   <use href="#bar" x="97" y="256"/>
   <use href="#bar" x="203" y="256"/>
   <use href="#bar" x="150" y="212"/>
-  <!-- красная лента как на подарке -->
-  <rect x="193" y="212" width="14" height="44" fill="#b91c1c" opacity=".9"/>
-  <path d="M200 212 C176 188 160 204 174 214 C184 220 196 214 200 212 C204 214 216 220 226 214 C240 204 224 188 200 212Z" fill="#dc2626"/>
+  <!-- тёмно-синяя лента как на подарке -->
+  <rect x="193" y="212" width="14" height="44" fill="#1e2a4a" opacity=".95"/>
+  <path d="M200 212 C176 188 160 204 174 214 C184 220 196 214 200 212 C204 214 216 220 226 214 C240 204 224 188 200 212Z" fill="#2a3a66"/>
   <!-- бриллиант -->
   <g class="dia">
     <polygon points="160,120 240,120 262,146 200,206 138,146" fill="#e0f2fe" stroke="#fff" stroke-width="2"/>
@@ -54,18 +54,18 @@
     <polygon class="glint" points="200,96 204,114 222,118 204,122 200,140 196,122 178,118 196,114" fill="#fff"/>
   </g>
   <!-- монеты -->
-  <g stroke="#8a6d1f" stroke-width="2">
-    <ellipse cx="60" cy="362" rx="26" ry="9" fill="#d4af37"/>
-    <ellipse cx="60" cy="354" rx="26" ry="9" fill="#e9cf7a"/>
-    <ellipse cx="60" cy="346" rx="26" ry="9" fill="#f5e6b3"/>
-    <ellipse cx="345" cy="360" rx="24" ry="8" fill="#d4af37"/>
-    <ellipse cx="345" cy="352" rx="24" ry="8" fill="#f5e6b3"/>
-    <circle cx="330" cy="240" r="18" fill="#e9cf7a"/>
+  <g stroke="#8c7a55" stroke-width="2">
+    <ellipse cx="60" cy="362" rx="26" ry="9" fill="#b59e70"/>
+    <ellipse cx="60" cy="354" rx="26" ry="9" fill="#cdb98e"/>
+    <ellipse cx="60" cy="346" rx="26" ry="9" fill="#e6dcc6"/>
+    <ellipse cx="345" cy="360" rx="24" ry="8" fill="#b59e70"/>
+    <ellipse cx="345" cy="352" rx="24" ry="8" fill="#e6dcc6"/>
+    <circle cx="330" cy="240" r="18" fill="#cdb98e"/>
     <circle cx="330" cy="240" r="12" fill="none"/>
   </g>
-  <text x="330" y="246" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#8a6d1f">₽</text>
+  <text x="330" y="246" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#5e5038">₽</text>
   <!-- блеск -->
-  <g fill="#f5e6b3">
+  <g fill="#e6dcc6">
     <use class="tw" href="#sp" x="80" y="110"/>
     <use class="tw d1" href="#sp" x="320" y="110"/>
     <use class="tw d2" href="#sp" x="70" y="240"/>

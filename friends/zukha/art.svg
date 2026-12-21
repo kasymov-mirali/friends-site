@@ -21,7 +21,7 @@
     .shine { animation: shine 4s ease-in-out infinite; }
     @keyframes shine { 0%,100% { opacity: .15; } 50% { opacity: .6; } }
   </style>
-  <circle cx="200" cy="250" r="190" fill="url(#glow)"/>
+  <circle cx="200" cy="245" r="150" fill="url(#glow)"/>
   <g class="swing">
     <!-- лента и бант -->
     <path d="M200 0 V120" stroke="#a855f7" stroke-width="6"/>

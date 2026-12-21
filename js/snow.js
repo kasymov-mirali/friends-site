@@ -18,13 +18,13 @@
     vadim:    { kinds: ["snow"], colors: ["#ffffff", "#ffffff", "#ffffff", "#ffffff", "#9a9a9a", "#d11a1a"] },
     zukha:    { kinds: ["snow", "gem"], colors: ["#d1fae5", "#10b981", "#c084fc"] },
     lili:     { kinds: ["leaf", "snow"], colors: ["#e07a1f", "#c2410c", "#f4c95d", "#9a3412", "#ffffff"] },
-    slava:    { kinds: ["glow"], colors: ["#ff2bd6", "#22d3ee", "#a855f7"] },
+    slava:    { kinds: ["glow", "snow"], colors: ["#e45fd0", "#67d8ec", "#a78bfa", "#f3ecff"] },
     anton:    { kinds: ["code"], colors: ["#39ff88", "#7dd3fc"] },
     ira:      { kinds: ["shard", "snow"], colors: ["#e5e7eb", "#94a3b8", "#38bdf8"] },
     katya:    { kinds: ["sparkle", "snow"], colors: ["#ff5fa2", "#f7c873", "#ffffff"] },
     katyusha: { kinds: ["snow", "snow", "heart"], colors: ["#f1e4dd", "#d9a3ae", "#a9cfc2"] },
     lena:     { kinds: ["confetti"], colors: ["#ff3e8a", "#ffe14d", "#3ee0ff", "#7c3aed", "#ffffff"] },
-    lyokha:   { kinds: ["coin", "sparkle"], colors: ["#d4af37", "#f5e6b3", "#b8860b"] }
+    lyokha:   { kinds: ["snow", "snow", "sparkle"], colors: ["#efe9dd", "#c9b282", "#9aa6c4"] }
   };
   var style = STYLES[theme] || STYLES.home;
   var CODE = ["0", "1", "{", "}", ";", "=>", "</>", "()", "*", "2027"];
