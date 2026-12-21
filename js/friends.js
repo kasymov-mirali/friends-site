@@ -5,16 +5,16 @@
 // ============================================================
 
 window.FRIENDS = [
-  { slug: "vadim",    name: "Вадим",   vibe: "монтажёр", colors: ["#0c0c0c", "#f2f2f2", "#bdbdbd"] },
-  { slug: "zukha",    name: "Зуха",    vibe: "изумрудный парень",         colors: ["#06231c", "#10b981", "#a855f7"] },
-  { slug: "lili",     name: "Лили",    vibe: "легенда",            colors: ["#2b1408", "#e07a1f", "#f4c95d"] },
-  { slug: "slava",    name: "Слава",   vibe: "просто лучший)",            colors: ["#0e0820", "#e45fd0", "#67d8ec"] },
-  { slug: "anton",    name: "Антон",   vibe: "чистый вайбкодинг",        colors: ["#0b0f0c", "#39ff88", "#7dd3fc"] },
-  { slug: "ira",      name: "Ира",     vibe: "жёсткий вайб",             colors: ["#0e1013", "#c7d0db", "#38bdf8"] },
-  { slug: "katya",    name: "Катя",    vibe: "slay queen",               colors: ["#2a0a1f", "#ff5fa2", "#f7c873"] },
-  { slug: "katyusha", name: "Катюша",  vibe: "добрая душа",              colors: ["#2b2224", "#d9a3ae", "#a9cfc2"] },
-  { slug: "lena",     name: "Лена",    vibe: "подруга-бомба",            colors: ["#1a0b2e", "#ff3e8a", "#ffe14d"] },
-  { slug: "lyokha",   name: "Лёха",    vibe: "богатый вайб",             colors: ["#0b0f1a", "#c9b282", "#e6dcc6"] }
+  { slug: "vadim",    name: "Вадим",   vibe: "монтажёр", colors: ["#0c0c0c", "#f2f2f2", "#bdbdbd"], font: "Oswald" },
+  { slug: "zukha",    name: "Зуха",    vibe: "изумрудный парень",         colors: ["#06231c", "#10b981", "#a855f7"], font: "Raleway" },
+  { slug: "lili",     name: "Лили",    vibe: "легенда",            colors: ["#2b1408", "#e07a1f", "#f4c95d"], font: "Lora" },
+  { slug: "slava",    name: "Слава",   vibe: "просто лучший)",            colors: ["#0e0820", "#e45fd0", "#67d8ec"], font: "Exo 2" },
+  { slug: "anton",    name: "Антон",   vibe: "чистый вайбкодинг",        colors: ["#0b0f0c", "#39ff88", "#7dd3fc"], font: "JetBrains Mono" },
+  { slug: "ira",      name: "Ира",     vibe: "жёсткий вайб",             colors: ["#0e1013", "#c7d0db", "#38bdf8"], font: "Unbounded" },
+  { slug: "katya",    name: "Катя",    vibe: "slay queen",               colors: ["#2a0a1f", "#ff5fa2", "#f7c873"], font: "Playfair Display" },
+  { slug: "katyusha", name: "Катюша",  vibe: "добрая душа",              colors: ["#2b2224", "#d9a3ae", "#a9cfc2"], font: "Nunito" },
+  { slug: "lena",     name: "Лена",    vibe: "подруга-бомба",            colors: ["#1a0b2e", "#ff3e8a", "#ffe14d"], font: "Rubik" },
+  { slug: "lyokha",   name: "Лёха",    vibe: "богатый вайб",             colors: ["#0b0f1a", "#c9b282", "#e6dcc6"], font: "Prata" }
 ];
 
 // Момент Нового года (местное время). Меняется в одном месте.
@@ -67,17 +67,58 @@ window.timeLeft = function () {
     tabsEl.scrollLeft = active.offsetLeft - tabsEl.clientWidth / 2 + active.clientWidth / 2;
   }
 
-  // Гирлянда: провод + лампочки цветов темы (--g1, --g2, --g3)
+  // Гирлянда: провод провисает дугами, лампочки висят на проводе
   var garland = document.createElement("div");
   garland.className = "garland";
   garland.setAttribute("aria-hidden", "true");
-  var count = Math.max(12, Math.round(window.innerWidth / 48));
-  var bulbs = "";
-  for (var i = 0; i < count; i++) {
-    bulbs += '<i class="bulb" style="--c:var(--g' + ((i % 3) + 1) + ");--d:" + (i % 3) * 0.6 + 's"></i>';
-  }
-  garland.innerHTML =
-    '<svg preserveAspectRatio="none" viewBox="0 0 100 34"><path d="M0 6 Q 2.5 22 5 6 T 10 6 T 15 6 T 20 6 T 25 6 T 30 6 T 35 6 T 40 6 T 45 6 T 50 6 T 55 6 T 60 6 T 65 6 T 70 6 T 75 6 T 80 6 T 85 6 T 90 6 T 95 6 T 100 6" fill="none" stroke="var(--muted)" stroke-opacity=".5" stroke-width=".6" vector-effect="non-scaling-stroke"/></svg>' +
-    '<div class="bulbs">' + bulbs + "</div>";
   nav.insertAdjacentElement("afterend", garland);
+
+  function drawGarland() {
+    var w = window.innerWidth;
+    var span = w < 600 ? 96 : 140;           // длина одной дуги
+    var sag = 14;                            // насколько провисает
+    var top = 4;
+    var spans = Math.ceil(w / span) + 1;
+    var path = "M0 " + top;
+    var hooks = "";
+    var bulbs = "";
+    var k = 0;
+
+    for (var i = 0; i < spans; i++) {
+      var x0 = i * span, x1 = x0 + span, cx = x0 + span / 2, cy = top + sag * 2;
+      path += " Q" + cx + " " + cy + " " + x1 + " " + top;
+      hooks += '<circle class="hook" cx="' + x1 + '" cy="' + top + '" r="2.5"/>';
+
+      // 3 лампочки на дугу: точка на кривой и наклон по касательной
+      [0.22, 0.5, 0.78].forEach(function (t) {
+        var x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+        var y = (1 - t) * (1 - t) * top + 2 * (1 - t) * t * cy + t * t * top;
+        var dy = 2 * (1 - t) * (cy - top) + 2 * t * (top - cy);
+        var ang = Math.atan2(dy, span) * 57.3 * 0.6;
+        var color = "var(--g" + ((k % 3) + 1) + ")";
+        var delay = ((k % 6) * 0.4).toFixed(1) + "s"; // огоньки «бегут» волной
+        bulbs +=
+          '<g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + ang.toFixed(1) + ')" style="--c:' + color + ";--d:" + delay + '">' +
+          '<ellipse class="halo" cx="0" cy="13" rx="9" ry="12"/>' +
+          '<rect class="cap" x="-3" y="0" width="6" height="5" rx="1"/>' +
+          '<path class="glass" d="M0 4 C5 6 6 12 4.5 17 C3.5 20 -3.5 20 -4.5 17 C-6 12 -5 6 0 4Z"/>' +
+          '<ellipse class="shine" cx="-1.8" cy="10" rx="1.2" ry="2.6"/>' +
+          "</g>";
+        k++;
+      });
+    }
+
+    garland.innerHTML =
+      '<svg width="' + w + '" height="52" viewBox="0 0 ' + w + ' 52">' +
+      '<defs><filter id="bulb-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter></defs>' +
+      '<path class="wire" d="' + path + '"/>' + hooks + bulbs +
+      "</svg>";
+  }
+
+  drawGarland();
+  var gTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(gTimer);
+    gTimer = setTimeout(drawGarland, 150);
+  });
 })();

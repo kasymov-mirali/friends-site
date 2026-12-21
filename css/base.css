@@ -138,47 +138,62 @@ a {
   color: var(--on-accent);
 }
 
-/* ---------- Гирлянда под меню ---------- */
+/* ---------- Гирлянда под меню: провисающий провод и лампочки ---------- */
 .garland {
   position: relative;
   z-index: 25;
-  height: 34px;
+  height: 52px;
+  margin-bottom: -18px; /* лампочки чуть свисают на контент */
   overflow: hidden;
   pointer-events: none;
 }
 
 .garland svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  display: block;
 }
 
-.garland .bulbs {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: space-around;
+.garland .wire {
+  fill: none;
+  stroke: var(--wire, rgba(210, 215, 230, 0.35));
+  stroke-width: 1.6;
 }
 
-.bulb {
-  width: 10px;
-  height: 15px;
-  margin-top: 12px;
-  border-radius: 50% 50% 45% 45%;
-  background: var(--c);
-  box-shadow: 0 0 10px 2px var(--c);
-  animation: blink 1.8s ease-in-out infinite;
+.garland .hook {
+  fill: var(--wire, rgba(210, 215, 230, 0.5));
+}
+
+.garland .cap {
+  fill: #6b6b6b;
+}
+
+/* стекло и ореол лампочки; цвет задаётся через --c */
+.garland .glass {
+  fill: var(--c);
+  animation: bulb-on 2.4s ease-in-out infinite;
   animation-delay: var(--d);
 }
 
-.bulb:nth-child(odd) {
-  margin-top: 16px;
+.garland .halo {
+  fill: var(--c);
+  opacity: 0.55;
+  filter: url(#bulb-blur);
+  animation: halo-on 2.4s ease-in-out infinite;
+  animation-delay: var(--d);
 }
 
-@keyframes blink {
+.garland .shine {
+  fill: #fff;
+  opacity: 0.55;
+}
+
+@keyframes bulb-on {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; box-shadow: none; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes halo-on {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0; }
 }
 
 /* ---------- Основной контейнер ---------- */
@@ -192,7 +207,7 @@ main {
 
 h1, h2, h3 {
   font-family: var(--font-head);
-  font-weight: 800;
+  font-weight: var(--head-weight, 800);
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
@@ -218,7 +233,8 @@ h1, h2, h3 {
 }
 
 .hero h1 {
-  font-size: clamp(56px, 9vw, 120px);
+  font-size: clamp(56px, 8.5vw, 112px);
+  line-height: 1.05;
   margin-bottom: 18px;
 }
 
@@ -326,99 +342,98 @@ h1, h2, h3 {
   margin-bottom: 8px;
 }
 
-/* ---------- Плеер ---------- */
-.player {
+/* ---------- Список песен на странице ---------- */
+.playlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.track-row {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 20px 24px;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 18px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s, transform 0.2s;
 }
 
-.play {
+.track-row:hover {
+  border-color: var(--accent);
+  transform: translateX(4px);
+}
+
+.track-row.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.track-num {
   flex: none;
-  width: 64px;
-  height: 64px;
-  border: none;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform 0.15s;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
 }
 
-.play:hover {
-  transform: scale(1.07);
-}
-
-.play svg {
-  width: 26px;
-  height: 26px;
+.track-num svg {
+  width: 16px;
+  height: 16px;
   fill: currentColor;
 }
 
-.track {
+.track-text {
   flex: 1;
   min-width: 0;
 }
 
-.track-title {
+.track-text b {
+  display: block;
   font-family: var(--font-head);
-  font-size: 19px;
+  font-size: 18px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.track-artist {
+.track-text small {
   color: var(--muted);
   font-size: 14px;
-  margin-bottom: 10px;
 }
 
-.bar {
-  height: 8px;
-  border-radius: 99px;
-  background: var(--border);
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.fill {
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-}
-
-.time {
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Эквалайзер, пока песня играет */
+/* Эквалайзер у играющей песни */
 .eq {
   display: flex;
-  gap: 4px;
+  gap: 3px;
   align-items: flex-end;
-  height: 30px;
-  opacity: 0.3;
+  height: 22px;
+  opacity: 0;
 }
 
 .eq i {
-  width: 5px;
+  width: 4px;
   height: 30%;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--accent2);
 }
 
-.player.playing .eq {
+.track-row.current.playing .eq {
   opacity: 1;
 }
 
-.player.playing .eq i {
+.track-row.current.playing .eq i,
+.mini.playing .eq i {
   animation: eq 0.9s ease-in-out infinite alternate;
 }
 
@@ -429,6 +444,168 @@ h1, h2, h3 {
 @keyframes eq {
   from { height: 20%; }
   to { height: 100%; }
+}
+
+/* ---------- Мини-плеер в углу экрана ---------- */
+.mini {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 340px;
+  max-width: calc(100vw - 36px);
+  padding: 10px 12px 10px 10px;
+  border-radius: 999px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  transition: width 0.35s ease, padding 0.35s ease;
+}
+
+/* Пластинка: крутится, пока играет; по клику сворачивает/разворачивает */
+.mini-disc {
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  background:
+    radial-gradient(circle, var(--accent) 0 18%, #111 19% 22%, transparent 23%),
+    repeating-radial-gradient(circle, #1b1b1b 0 2px, #2a2a2a 2px 3px);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.mini.playing .mini-disc {
+  animation: spin 3s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.mini-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.mini-title {
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-sub {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-bar {
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 4px;
+  background: var(--border);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.mini-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+.mini-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mini-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.mini-btn:hover {
+  background: var(--card);
+}
+
+.mini-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.mini-btn.main {
+  width: 40px;
+  height: 40px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.mini-btn[disabled] {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Свёрнутый вид: только пластинка */
+.mini.collapsed {
+  width: 68px;
+  padding: 10px;
+}
+
+.mini.collapsed .mini-body,
+.mini.collapsed .mini-ctrl {
+  display: none;
+}
+
+/* Браузер не дал включить звук сам — просим нажать */
+.mini-hint {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: hint 1.6s ease-in-out infinite;
+}
+
+@keyframes hint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Холст с салютом — над всем, но не мешает кликам */
+#fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 55;
 }
 
 /* ---------- Галерея ---------- */
@@ -614,7 +791,8 @@ footer {
   position: relative;
   z-index: 2;
   text-align: center;
-  padding: 30px 20px 40px;
+  margin-top: 40px;
+  padding: 70px 20px 40px;
   color: var(--muted);
   font-size: 14px;
 }
@@ -658,14 +836,6 @@ footer {
     display: none;
   }
 
-  .player {
-    gap: 14px;
-    padding: 16px;
-  }
-
-  .eq {
-    display: none;
-  }
 
   .wish {
     padding: 32px 20px;
@@ -714,5 +884,60 @@ footer {
   }
   .hero h1 {
     overflow-wrap: anywhere;
+  }
+}
+
+/* ---------- Сугроб внизу страницы ---------- */
+footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100%;
+  z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 60' preserveAspectRatio='none'%3E%3Cpath d='M0 40 Q40 10 90 28 T190 22 T300 30 T420 18 T520 30 T600 22 V60 H0Z' fill='white' fill-opacity='.92'/%3E%3C/svg%3E") top / 600px 60px repeat-x,
+    linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)) 0 58px / 100% 100% no-repeat;
+}
+
+footer {
+  color: #5b6478;
+  font-weight: 600;
+}
+
+/* ---------- Снежная шапка на открытке с пожеланием ---------- */
+.wish {
+  overflow: visible;
+}
+
+.wish::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: -12px;
+  height: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 26' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C20 0 40 4 60 10 C80 2 100 2 120 10 C140 0 165 2 185 11 C205 1 230 3 250 10 C268 2 288 4 300 14 C298 22 290 20 280 18 C270 26 258 18 250 22 C240 16 230 26 220 18 C205 24 195 16 185 20 C175 26 160 18 150 22 C135 16 125 26 110 18 C100 24 85 16 75 20 C60 26 50 16 40 20 C28 26 15 18 8 22 C2 22 0 18 0 14Z' fill='white'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2));
+  pointer-events: none;
+}
+
+/* ---------- Мини-плеер на телефоне ---------- */
+@media (max-width: 600px) {
+  .mini {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: auto;
+    max-width: none;
+  }
+  .mini.collapsed {
+    left: auto;
+    width: 66px;
+  }
+  .mini-btn.prev,
+  .mini-btn.next {
+    width: 30px;
   }
 }

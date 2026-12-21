@@ -39,22 +39,25 @@
     '<div class="art"><img src="' + dir + 'art.svg" alt="Новогодняя иллюстрация: ' + esc(F.name) + '"></div>' +
     "</section>";
 
-  // ---------- Песня ----------
-  var song = F.song || {};
-  var songTitle = song.title || "Песня для " + (F.nameTo || F.name);
+  // ---------- Песни (можно несколько) ----------
+  // Новый формат: songs: [{file, title, artist}]; старый song: {...} тоже понимаем
+  var songs = (F.songs || (F.song ? [F.song] : [])).filter(function (t) { return t && t.file; });
+  songs.forEach(function (t, i) {
+    t.src = dir + t.file;
+    t.title = t.title || (songs.length > 1 ? "Песня " + (i + 1) : "Песня для " + (F.nameTo || F.name));
+    t.artist = t.artist || "";
+  });
   var player =
     '<section class="block reveal" id="song">' +
-    "<h2>" + esc(F.titles && F.titles.song || "Песенка") + "</h2>" +
-    '<div class="card player" id="player">' +
-    '<button class="play" type="button" aria-label="Играть">' + ICON_PLAY + "</button>" +
-    '<div class="track">' +
-    '<div class="track-title">' + esc(songTitle) + "</div>" +
-    '<div class="track-artist">' + esc(song.artist || "") + "</div>" +
-    '<div class="bar"><div class="fill"></div></div>' +
-    '<div class="time">0:00</div>' +
-    "</div>" +
-    '<div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
-    (song.file ? '<audio preload="metadata" src="' + dir + esc(song.file) + '"></audio>' : "") +
+    "<h2>" + esc(F.titles && F.titles.song || (songs.length > 1 ? "Песни" : "Песенка")) + "</h2>" +
+    '<div class="playlist" id="playlist">' +
+    songs.map(function (t, i) {
+      return '<button class="track-row" type="button" data-i="' + i + '">' +
+        '<span class="track-num">' + (i + 1) + "</span>" +
+        '<span class="track-text"><b>' + esc(t.title) + "</b><small>" + esc(t.artist) + "</small></span>" +
+        '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+        "</button>";
+    }).join("") +
     "</div>" +
     "</section>";
 
@@ -129,67 +132,223 @@
   updateCountdown();
   setInterval(updateCountdown, 1000);
 
-  // ---------- Плеер ----------
-  var playerEl = document.getElementById("player");
-  var audio = playerEl.querySelector("audio");
-  var btn = playerEl.querySelector(".play");
-  var fill = playerEl.querySelector(".fill");
-  var bar = playerEl.querySelector(".bar");
-  var timeEl = playerEl.querySelector(".time");
+  // ---------- Плеер: автозапуск, переключение, мини-плеер в углу ----------
+  var playlistEl = document.getElementById("playlist");
+  var ICON_PREV = '<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>';
+  var ICON_NEXT = '<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>';
 
-  function fmt(sec) {
-    if (!isFinite(sec)) return "0:00";
-    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
-    return m + ":" + (s < 10 ? "0" : "") + s;
+  function noSongs() {
+    playlistEl.outerHTML = '<div class="placeholder"><span class="big">🎵</span>Песенка скоро появится</div>';
+    var m = document.getElementById("mini");
+    if (m) m.remove();
   }
 
-  // Если файла песни нет — показываем аккуратную заглушку вместо плеера
-  var songGone = false;
-  function songMissing() {
-    if (songGone) return; // заглушку ставим только один раз
-    songGone = true;
-    playerEl.outerHTML =
-      '<div class="placeholder"><span class="big">🎵</span>Песенка скоро появится</div>';
-  }
-
-  if (!audio) {
-    songMissing();
+  if (!songs.length) {
+    noSongs();
   } else {
-    audio.addEventListener("error", songMissing);
-    btn.addEventListener("click", function () {
-      if (audio.paused) {
-        audio.play().catch(function (err) {
-          // NotSupportedError = файла нет или формат не читается
-          if (err && err.name === "NotSupportedError") songMissing();
+    var audio = new Audio();
+    audio.preload = "auto";
+    var current = 0;
+    var broken = {};      // песни, файл которых не нашёлся
+    var unlocked = false; // браузер разрешил звук
+
+    // Мини-плеер
+    var mini = document.createElement("div");
+    var savedCollapsed = false;
+    try { savedCollapsed = localStorage.getItem("miniCollapsed") === "1"; } catch (e) {}
+    mini.className = "mini" + (savedCollapsed ? " collapsed" : "");
+    mini.id = "mini";
+    mini.innerHTML =
+      '<button class="mini-disc" type="button" aria-label="Свернуть или развернуть плеер"></button>' +
+      '<div class="mini-body"><div class="mini-title"></div><div class="mini-sub"></div>' +
+      '<div class="mini-bar"><div class="mini-fill"></div></div></div>' +
+      '<div class="mini-ctrl">' +
+      '<button class="mini-btn prev" type="button" aria-label="Предыдущая">' + ICON_PREV + "</button>" +
+      '<button class="mini-btn main" type="button" aria-label="Играть">' + ICON_PLAY + "</button>" +
+      '<button class="mini-btn next" type="button" aria-label="Следующая">' + ICON_NEXT + "</button>" +
+      "</div>";
+    document.body.appendChild(mini);
+
+    var mTitle = mini.querySelector(".mini-title");
+    var mSub = mini.querySelector(".mini-sub");
+    var mFill = mini.querySelector(".mini-fill");
+    var mBar = mini.querySelector(".mini-bar");
+    var mPlay = mini.querySelector(".mini-btn.main");
+    var mPrev = mini.querySelector(".mini-btn.prev");
+    var mNext = mini.querySelector(".mini-btn.next");
+    if (songs.length < 2) {
+      mPrev.disabled = true;
+      mNext.disabled = true;
+    }
+
+    function rows() {
+      return playlistEl.querySelectorAll(".track-row");
+    }
+
+    function render() {
+      var t = songs[current];
+      mTitle.textContent = t.title;
+      var alive = songs.filter(function (x, j) { return !broken[j]; }).length;
+      var pos = songs.slice(0, current + 1).filter(function (x, j) { return !broken[j]; }).length;
+      mSub.textContent = (t.artist ? t.artist + " · " : "") + pos + " из " + alive;
+      var single = alive < 2;
+      mPrev.disabled = single;
+      mNext.disabled = single;
+      rows().forEach(function (r) {
+        var on = +r.getAttribute("data-i") === current;
+        r.classList.toggle("current", on);
+        r.classList.toggle("playing", on && !audio.paused);
+        r.querySelector(".track-num").innerHTML = on && !audio.paused ? ICON_PAUSE : +r.getAttribute("data-i") + 1;
+      });
+      mini.classList.toggle("playing", !audio.paused);
+      mPlay.innerHTML = audio.paused ? ICON_PLAY : ICON_PAUSE;
+      mPlay.setAttribute("aria-label", audio.paused ? "Играть" : "Пауза");
+    }
+
+    function load(i) {
+      current = (i + songs.length) % songs.length;
+      audio.src = songs[current].src;
+      mFill.style.width = "0";
+      render();
+    }
+
+    // Попытка запустить; если браузер не разрешил звук — просим нажать
+    function play() {
+      var pr = audio.play();
+      if (pr && pr.catch) {
+        pr.then(function () {
+          unlocked = true;
+          hideHint();
+        }).catch(function (err) {
+          if (err && err.name === "NotAllowedError") showHint();
         });
-      } else {
-        audio.pause();
       }
+    }
+
+    function showHint() {
+      if (mini.querySelector(".mini-hint")) return;
+      var h = document.createElement("div");
+      h.className = "mini-hint";
+      h.textContent = "🎵 Нажми, чтобы включить песню";
+      mini.appendChild(h);
+      // Первое же касание страницы включает музыку
+      var once = function (e) {
+        // Клик по плееру или списку обработают их кнопки, пробел — свой обработчик
+        if (e.type === "pointerdown" && e.target.closest && e.target.closest(".mini, .playlist")) return;
+        if (e.type === "keydown" && e.code === "Space") return;
+        document.removeEventListener("pointerdown", once, true);
+        document.removeEventListener("keydown", once, true);
+        if (!unlocked && audio.paused) play();
+      };
+      document.addEventListener("pointerdown", once, true);
+      document.addEventListener("keydown", once, true);
+    }
+
+    function hideHint() {
+      var h = mini.querySelector(".mini-hint");
+      if (h) h.remove();
+    }
+
+    function nextWorking(step) {
+      for (var n = 1; n <= songs.length; n++) {
+        var j = (current + step * n + songs.length) % songs.length;
+        if (!broken[j]) return j;
+      }
+      return -1;
+    }
+
+    // Файл не нашёлся — убираем песню и пробуем следующую
+    audio.addEventListener("error", function () {
+      broken[current] = true;
+      var row = playlistEl.querySelector('.track-row[data-i="' + current + '"]');
+      if (row) row.remove();
+      var j = nextWorking(1);
+      if (j === -1) {
+        noSongs();
+        audio.removeAttribute("src");
+        return;
+      }
+      var wasPlaying = unlocked;
+      load(j);
+      if (wasPlaying) play();
     });
-    audio.addEventListener("play", function () {
-      playerEl.classList.add("playing");
-      btn.innerHTML = ICON_PAUSE;
-      btn.setAttribute("aria-label", "Пауза");
-    });
-    audio.addEventListener("pause", function () {
-      playerEl.classList.remove("playing");
-      btn.innerHTML = ICON_PLAY;
-      btn.setAttribute("aria-label", "Играть");
-    });
+
+    audio.addEventListener("play", function () { unlocked = true; hideHint(); render(); });
+    audio.addEventListener("pause", render);
     audio.addEventListener("timeupdate", function () {
       var d = audio.duration || 0;
-      fill.style.width = d ? (audio.currentTime / d) * 100 + "%" : "0";
-      timeEl.textContent = fmt(audio.currentTime) + " / " + fmt(d);
+      mFill.style.width = d ? (audio.currentTime / d) * 100 + "%" : "0";
     });
-    audio.addEventListener("loadedmetadata", function () {
-      timeEl.textContent = "0:00 / " + fmt(audio.duration);
+    // Песня закончилась — следующая (если одна — по кругу)
+    audio.addEventListener("ended", function () {
+      var j = nextWorking(1);
+      if (j === -1) return;
+      load(j);
+      play();
     });
-    // Перемотка кликом по полоске
-    bar.addEventListener("click", function (e) {
+
+    mPlay.addEventListener("click", function () {
+      if (audio.paused) play();
+      else audio.pause();
+    });
+    mPrev.addEventListener("click", function () {
+      var j = nextWorking(-1);
+      if (j !== -1) { load(j); play(); }
+    });
+    mNext.addEventListener("click", function () {
+      var j = nextWorking(1);
+      if (j !== -1) { load(j); play(); }
+    });
+    mBar.addEventListener("click", function (e) {
       if (!audio.duration) return;
-      var rect = bar.getBoundingClientRect();
-      audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+      var r = mBar.getBoundingClientRect();
+      audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
     });
+    mini.querySelector(".mini-disc").addEventListener("click", function () {
+      mini.classList.toggle("collapsed");
+      try { localStorage.setItem("miniCollapsed", mini.classList.contains("collapsed") ? "1" : "0"); } catch (e) {}
+    });
+
+    // Клик по песне в списке
+    playlistEl.addEventListener("click", function (e) {
+      var row = e.target.closest(".track-row");
+      if (!row) return;
+      var i = +row.getAttribute("data-i");
+      if (i === current && !audio.paused) {
+        audio.pause();
+      } else {
+        if (i !== current) load(i);
+        play();
+      }
+    });
+
+    // Пробел — пауза/продолжить (если не печатаем текст)
+    document.addEventListener("keydown", function (e) {
+      if (e.code === "Space" && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) {
+        e.preventDefault();
+        if (audio.paused) play();
+        else audio.pause();
+      }
+    });
+
+    // Заранее проверяем, какие файлы есть на сайте, и убираем отсутствующие из списка
+    // (если сайт открыт просто файлом с диска, проверка не сработает — тогда пропустим их при игре)
+    if (window.fetch && location.protocol.indexOf("http") === 0) {
+      songs.forEach(function (t, i) {
+        if (i === 0) return; // первую проверит сам плеер
+        fetch(t.src, { method: "HEAD" }).then(function (r) {
+          if (!r.ok) {
+            broken[i] = true;
+            var row = playlistEl.querySelector('.track-row[data-i="' + i + '"]');
+            if (row) row.remove();
+            render();
+          }
+        }).catch(function () {});
+      });
+    }
+
+    load(0);
+    play(); // автозапуск при заходе на страницу
   }
 
   // ---------- Галерея и просмотр фото ----------

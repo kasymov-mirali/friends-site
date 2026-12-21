@@ -5,6 +5,7 @@
 
 /* ---------- Вадим: чёрно-белый, красный только как эффект ---------- */
 [data-theme="vadim"] {
+  --font-head: "Oswald", sans-serif;
   --bg: #0c0c0c;
   --bg-image:
     radial-gradient(900px 600px at 80% 0%, #1a1a1a, transparent 70%),
@@ -28,7 +29,6 @@
 }
 /* Имя: белое, с тонким красным «сдвигом», как глитч на монтаже */
 [data-theme="vadim"] .hero h1 {
-  font-size: clamp(72px, 12vw, 160px);
   color: #f2f2f2;
   text-shadow: -3px 0 0 rgba(209, 26, 26, 0.55), 3px 0 0 rgba(255, 255, 255, 0.12);
 }
@@ -44,13 +44,14 @@
 [data-theme="vadim"] .countdown-mini b,
 [data-theme="vadim"] .wish .ny { color: #f2f2f2; }
 [data-theme="vadim"] .wish .ny { text-shadow: -3px 0 0 rgba(209, 26, 26, 0.5); }
-[data-theme="vadim"] .fill { background: linear-gradient(90deg, #f2f2f2, var(--red)); }
-[data-theme="vadim"] .play:hover,
+[data-theme="vadim"] .mini-fill { background: linear-gradient(90deg, #f2f2f2, var(--red)); }
+[data-theme="vadim"] .track-row:hover,
 [data-theme="vadim"] .neighbors a:hover { box-shadow: 0 0 0 2px var(--red); }
 [data-theme="vadim"] .tab.active { border-radius: 0; }
 
 /* ---------- Зуха: изумрудный и фиолетовый ---------- */
 [data-theme="zukha"] {
+  --font-head: "Raleway", sans-serif;
   --bg: #04130f;
   --bg-image:
     radial-gradient(800px 600px at 10% 10%, rgba(16, 185, 129, 0.28), transparent 70%),
@@ -68,7 +69,6 @@
 [data-theme="zukha"] h1,
 [data-theme="zukha"] h2 { font-weight: 800; }
 [data-theme="zukha"] .hero h1 {
-  font-size: clamp(76px, 12vw, 150px);
   background: linear-gradient(120deg, #34d399, #10b981 40%, #a855f7 75%, #c084fc);
   -webkit-background-clip: text;
   background-clip: text;
@@ -80,11 +80,13 @@
     linear-gradient(#071c16, #071c16) padding-box,
     linear-gradient(135deg, #10b981, #a855f7) border-box;
 }
-[data-theme="zukha"] .play { background: linear-gradient(135deg, #10b981, #a855f7); color: #fff; }
+[data-theme="zukha"] .mini-btn.main,
+[data-theme="zukha"] .track-num { background: linear-gradient(135deg, #10b981, #a855f7); color: #fff; }
 [data-theme="zukha"] { --h2-prefix: "◆ "; }
 
 /* ---------- Лили: осень ---------- */
 [data-theme="lili"] {
+  --font-head: "Lora", serif;
   --bg: #24120a;
   --bg-image:
     radial-gradient(900px 600px at 15% 0%, rgba(224, 122, 31, 0.35), transparent 70%),
@@ -100,7 +102,6 @@
   --g1: #e07a1f; --g2: #f4c95d; --g3: #c2410c;
 }
 [data-theme="lili"] .hero h1 {
-  font-size: clamp(90px, 14vw, 180px);
   color: #f4c95d;
   text-shadow: 0 4px 30px rgba(224, 122, 31, 0.5);
 }
@@ -110,6 +111,7 @@
 
 /* ---------- Слава: мягкий неон и фиолетовый ---------- */
 [data-theme="slava"] {
+  --font-head: "Exo 2", sans-serif;
   --bg: #0e0820;
   --bg-image:
     radial-gradient(900px 500px at 50% -10%, rgba(124, 58, 237, 0.35), transparent 70%),
@@ -135,7 +137,8 @@
 [data-theme="slava"] .block > h2 { color: #e9d5ff; }
 [data-theme="slava"] { --h2-prefix: "✦ "; }
 [data-theme="slava"] .card { box-shadow: 0 0 0 1px rgba(196, 140, 255, 0.08), 0 10px 40px rgba(124, 58, 237, 0.18); }
-[data-theme="slava"] .play { background: linear-gradient(135deg, #e45fd0, #8b5cf6); box-shadow: 0 0 18px rgba(228, 95, 208, 0.45); }
+[data-theme="slava"] .mini-btn.main,
+[data-theme="slava"] .track-num { background: linear-gradient(135deg, #e45fd0, #8b5cf6); box-shadow: 0 0 18px rgba(228, 95, 208, 0.45); }
 [data-theme="slava"] .tab.active { background: linear-gradient(135deg, #e45fd0, #8b5cf6); }
 [data-theme="slava"] .wish .ny {
   background: linear-gradient(90deg, #f0abfc, #c084fc 45%, #67e8f9);
@@ -146,6 +149,7 @@
 
 /* ---------- Антон: вайбкодинг ---------- */
 [data-theme="anton"] {
+  --font-head: "JetBrains Mono", monospace;
   --bg: #0b0f0c;
   --bg-image:
     linear-gradient(rgba(57, 255, 136, 0.04) 1px, transparent 1px),
@@ -185,7 +189,6 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   letter-spacing: 2px;
   color: #3f5f4b;
 }
-[data-theme="anton"] .player.card { padding-top: 34px; }
 [data-theme="anton"] .story h3::before { content: "## "; color: var(--muted); }
 [data-theme="anton"] .chip::before { content: "#"; color: var(--accent); }
 @keyframes caret {
@@ -194,6 +197,7 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 
 /* ---------- Ира: жёсткий вайб ---------- */
 [data-theme="ira"] {
+  --font-head: "Unbounded", sans-serif;
   --bg: #0b0c0f;
   --bg-image:
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 14px),
@@ -210,7 +214,6 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   --g1: #38bdf8; --g2: #e2e8f0; --g3: #64748b;
 }
 [data-theme="ira"] .hero h1 {
-  font-size: clamp(80px, 13vw, 170px);
   background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 45%, #64748b 55%, #e2e8f0 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -225,12 +228,14 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   border-radius: 0;
 }
 [data-theme="ira"] .chip { clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
-[data-theme="ira"] .play { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+[data-theme="ira"] .track-num { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+[data-theme="ira"] .mini, [data-theme="ira"] .track-row { border-radius: 0; }
 [data-theme="ira"] { --h2-prefix: "⚡ "; }
 [data-theme="ira"] h2 { text-transform: uppercase; }
 
 /* ---------- Катя: slay queen ---------- */
 [data-theme="katya"] {
+  --font-head: "Playfair Display", serif;
   --bg: #1f0718;
   --bg-image:
     radial-gradient(900px 600px at 20% 0%, rgba(255, 95, 162, 0.35), transparent 70%),
@@ -246,7 +251,7 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   --g1: #ff5fa2; --g2: #f7c873; --g3: #ffffff;
 }
 [data-theme="katya"] .hero h1 {
-  font-size: clamp(80px, 13vw, 160px);
+  font-style: italic;
   background: linear-gradient(100deg, #f7c873, #ff5fa2 35%, #fff0f6 50%, #ff5fa2 65%, #f7c873);
   background-size: 250% 100%;
   -webkit-background-clip: text;
@@ -255,13 +260,16 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   animation: shimmer 5s linear infinite;
 }
 [data-theme="katya"] { --h2-prefix: "✦ "; }
-[data-theme="katya"] .play { background: linear-gradient(135deg, #ff5fa2, #f7c873); }
+[data-theme="katya"] .mini-btn.main,
+[data-theme="katya"] .track-num { background: linear-gradient(135deg, #ff5fa2, #f7c873); }
 @keyframes shimmer {
   to { background-position: -250% 0; }
 }
 
 /* ---------- Катюша: добрая, тёплая, приглушённая («вечер с какао») ---------- */
 [data-theme="katyusha"] {
+  --font-head: "Nunito", sans-serif;
+  --font-body: "Nunito", sans-serif;
   --bg: #2b2224;
   --bg-image:
     radial-gradient(800px 500px at 15% 0%, rgba(214, 160, 170, 0.14), transparent 70%),
@@ -285,6 +293,7 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 
 /* ---------- Лена: подруга-бомба ---------- */
 [data-theme="lena"] {
+  --font-head: "Rubik", sans-serif;
   --bg: #170a2b;
   --bg-image:
     radial-gradient(600px 400px at 85% 15%, rgba(255, 62, 138, 0.35), transparent 70%),
@@ -301,7 +310,6 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   --g1: #ff3e8a; --g2: #ffe14d; --g3: #3ee0ff;
 }
 [data-theme="lena"] .hero h1 {
-  font-size: clamp(64px, 11vw, 140px);
   color: #ffe14d;
   text-shadow: 5px 5px 0 #ff3e8a, 10px 10px 0 #3ee0ff;
   transform: rotate(-3deg);
@@ -315,6 +323,7 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 
 /* ---------- Лёха: богатый вайб — полночь, шампанское, слоновая кость ---------- */
 [data-theme="lyokha"] {
+  --font-head: "Prata", serif;
   --bg: #0b0f1a;
   --bg-image:
     radial-gradient(900px 600px at 50% -10%, rgba(30, 41, 75, 0.9), transparent 70%),
@@ -331,7 +340,6 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   --g1: #c9b282; --g2: #efe9dd; --g3: #7d8bb0;
 }
 [data-theme="lyokha"] .hero h1 {
-  font-size: clamp(80px, 13vw, 170px);
   letter-spacing: 0.02em;
   color: #efe9dd;
 }
@@ -340,3 +348,7 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 [data-theme="lyokha"] .card { outline: 1px solid rgba(201, 178, 130, 0.1); outline-offset: 5px; }
 [data-theme="lyokha"] { --h2-prefix: "— "; }
 [data-theme="lyokha"] .wish .ny { color: #c9b282; }
+
+[data-theme="lyokha"] { --head-weight: 400; }
+[data-theme="vadim"] { --head-weight: 700; }
+[data-theme="lili"] { --head-weight: 700; }

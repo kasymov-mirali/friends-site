@@ -79,78 +79,181 @@ body[data-theme="home"] {
   color: var(--accent2);
 }
 
-/* ---------- Карточки друзей ---------- */
+/* ---------- Плитки друзей: ёлочные игрушки на нитках ---------- */
+.tree-wrap {
+  position: relative;
+  margin-top: 50px;
+}
+
+/* Верёвка-гирлянда, на которой всё висит */
+.rope {
+  height: 6px;
+  margin: 0 -20px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(135deg, #c8102e 0 10px, #ffffff 10px 20px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
 .friends-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 18px;
-  margin-top: 40px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0 18px;
+  align-items: start;
 }
 
 .friend-card {
+  --drop: 34px; /* длина нитки */
+  position: relative;
+  display: block;
+  margin-top: calc(var(--drop) + 14px);
+  text-decoration: none;
+  color: var(--c-text);
+  transform-origin: 50% calc(-1 * var(--drop) - 14px);
+  animation: sway var(--sway) ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+
+/* Через одну висят ниже — получается волна */
+.friend-card:nth-child(even) {
+  --drop: 96px;
+}
+
+.friend-card .string {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  width: 2px;
+  height: var(--drop);
+  transform: translateX(-50%);
+  background: linear-gradient(rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.6));
+}
+
+/* Металлический колпачок с петелькой */
+.friend-card .cap {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 4px);
+  width: 34px;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(90deg, #8a8a8a, #f0f0f0 45%, #9a9a9a);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.friend-card .cap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 12px;
+  height: 10px;
+  transform: translateX(-50%);
+  border: 2px solid #cfcfcf;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+}
+
+.friend-card .toy {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 22px 16px 20px;
-  border-radius: 24px;
-  text-decoration: none;
-  background: var(--c-bg);
-  color: var(--c-text);
+  padding: 26px 12px 22px;
+  border-radius: 90px 90px 30px 30px;
+  background:
+    radial-gradient(120% 70% at 30% 10%, rgba(255, 255, 255, 0.16), transparent 50%),
+    var(--c-bg);
   border: 1px solid color-mix(in srgb, var(--c-accent) 45%, transparent);
+  box-shadow:
+    inset 0 -20px 40px rgba(0, 0, 0, 0.35),
+    0 14px 30px rgba(0, 0, 0, 0.4);
   overflow: hidden;
-  transition: transform 0.25s, box-shadow 0.25s;
+  transition: box-shadow 0.3s, transform 0.3s;
 }
 
-.friend-card::before {
+/* Блик на «стекле» */
+.friend-card .toy::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: radial-gradient(260px 160px at 50% 0%, color-mix(in srgb, var(--c-accent) 35%, transparent), transparent 70%);
+  top: 14px;
+  left: 18%;
+  width: 22%;
+  height: 34%;
+  border-radius: 50%;
+  background: linear-gradient(rgba(255, 255, 255, 0.28), transparent);
+  transform: rotate(18deg);
   pointer-events: none;
 }
 
 .friend-card:hover {
-  transform: translateY(-6px) rotate(-1deg);
-  box-shadow: 0 18px 40px color-mix(in srgb, var(--c-accent) 40%, transparent);
+  animation-play-state: paused;
+}
+
+.friend-card:hover .toy {
+  transform: scale(1.05);
+  box-shadow:
+    inset 0 -20px 40px rgba(0, 0, 0, 0.3),
+    0 0 0 2px var(--c-accent),
+    0 18px 50px color-mix(in srgb, var(--c-accent) 45%, transparent);
 }
 
 .friend-card img {
-  position: relative;
-  width: 140px;
-  height: 140px;
-  margin-bottom: 10px;
+  width: 100%;
+  max-width: 130px;
+  aspect-ratio: 1;
+  margin-bottom: 8px;
   transition: transform 0.3s;
 }
 
 .friend-card:hover img {
-  transform: scale(1.08);
+  transform: scale(1.08) rotate(-3deg);
 }
 
 .friend-card h2 {
-  position: relative;
-  font-size: 24px;
+  font-family: var(--c-font), var(--font-head);
+  font-size: 22px;
+  line-height: 1.15;
 }
 
 .friend-card p {
-  position: relative;
   margin-top: 4px;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
   color: var(--c-accent2);
-  font-weight: 600;
+}
+
+@keyframes sway {
+  from { transform: rotate(-2.2deg); }
+  to { transform: rotate(2.2deg); }
+}
+
+/* Планшеты и телефоны: по 2 в ряд — 5 ровных рядов */
+@media (max-width: 860px) {
+  .friends-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 16px;
+  }
+  .friend-card {
+    --drop: 22px;
+  }
+  .friend-card:nth-child(even) {
+    --drop: 60px;
+  }
 }
 
 @media (max-width: 500px) {
-  .friends-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
   .friend-card img {
-    width: 100px;
-    height: 100px;
+    max-width: 96px;
   }
   .friend-card h2 {
     font-size: 19px;
+  }
+  .friend-card .toy {
+    border-radius: 70px 70px 24px 24px;
+    padding: 20px 10px 18px;
   }
   .countdown {
     display: flex;

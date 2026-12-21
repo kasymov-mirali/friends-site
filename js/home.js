@@ -11,16 +11,23 @@
 
   // ---------- Карточки ----------
   var grid = document.getElementById("grid");
-  grid.innerHTML = window.FRIENDS.map(function (f) {
+  grid.innerHTML = window.FRIENDS.map(function (f, i) {
     var bg = f.colors[0], accent = f.colors[1], accent2 = f.colors[2];
     var light = isLight(bg);
     var style =
       "--c-bg:" + bg + ";--c-accent:" + accent + ";--c-accent2:" + (light ? accent : accent2) +
-      ";--c-text:" + (light ? "#4a2f38" : "#ffffff");
+      ";--c-text:" + (light ? "#4a2f38" : "#ffffff") +
+      ";--c-font:'" + (f.font || "Montserrat") + "'" +
+      ";--sway:" + (2.5 + (i % 4) * 0.6).toFixed(1) + "s;--delay:-" + (i * 0.7).toFixed(1) + "s";
+    // Игрушка висит на нитке: колпачок, петля, «стеклянная» плитка
     return '<a class="friend-card" href="' + f.slug + '.html" style="' + style + '">' +
+      '<span class="string" aria-hidden="true"></span>' +
+      '<span class="cap" aria-hidden="true"></span>' +
+      '<span class="toy">' +
       '<img src="friends/' + f.slug + '/art.svg" alt="" loading="lazy">' +
       "<h2>" + f.name + "</h2>" +
       "<p>" + f.vibe + "</p>" +
+      "</span>" +
       "</a>";
   }).join("");
 
