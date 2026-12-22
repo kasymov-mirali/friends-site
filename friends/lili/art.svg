@@ -1,78 +1,126 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-  <!-- Лили: новогодний венок из осенних листьев со свечой -->
+  <!-- Лили: художница — мольберт с рисуемой ёлкой, кисть дорисовывает звезду, палитра, листья и снег -->
   <defs>
-    <path id="leaf" d="M0,-36 C20,-22 22,16 0,36 C-22,16 -20,-22 0,-36Z"/>
-    <radialGradient id="flame" cx="50%" cy="70%" r="60%">
-      <stop offset="0" stop-color="#fff7d6"/>
-      <stop offset=".5" stop-color="#f4c95d"/>
-      <stop offset="1" stop-color="#e07a1f"/>
-    </radialGradient>
-    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#f4c95d" stop-opacity=".5"/>
+    <radialGradient id="halo" cx="50%" cy="45%" r="50%">
+      <stop offset="0" stop-color="#f4c95d" stop-opacity=".35"/>
       <stop offset="1" stop-color="#f4c95d" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="wood" x1="0" x2="1">
+      <stop offset="0" stop-color="#7a4a22"/>
+      <stop offset=".5" stop-color="#a86b34"/>
+      <stop offset="1" stop-color="#6b3f1c"/>
+    </linearGradient>
+    <linearGradient id="handle" x1="0" x2="1">
+      <stop offset="0" stop-color="#c2410c"/>
+      <stop offset="1" stop-color="#e07a1f"/>
+    </linearGradient>
+    <path id="leaf" d="M0,-12 C7,-7 7,5 0,12 C-7,5 -7,-7 0,-12Z"/>
+    <path id="sp" d="M0,-10 Q1.3,-1.3 10,0 Q1.3,1.3 0,10 Q-1.3,1.3 -10,0 Q-1.3,-1.3 0,-10Z"/>
   </defs>
   <style>
-    .fl { transform-box: fill-box; transform-origin: 50% 100%; animation: fl 1.2s ease-in-out infinite alternate; }
-    @keyframes fl { from { transform: scale(1, 1) rotate(-3deg); } to { transform: scale(.9, 1.12) rotate(3deg); } }
-    .fall { transform-box: fill-box; transform-origin: center; animation: fall 7s linear infinite; }
-    .f2 { animation-delay: -2.5s; } .f3 { animation-delay: -5s; }
+    .brush { transform-origin: 372px 26px; animation: paint 2.4s ease-in-out infinite; }
+    @keyframes paint { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+    .star { transform-box: fill-box; transform-origin: center; animation: star 2.4s ease-in-out infinite; }
+    @keyframes star { 0%, 100% { transform: scale(.9); } 50% { transform: scale(1.12); } }
+    .tw { transform-box: fill-box; transform-origin: center; animation: tw 1.8s ease-in-out infinite; }
+    .t2 { animation-delay: .6s; } .t3 { animation-delay: 1.2s; }
+    @keyframes tw { 0%, 100% { transform: scale(.3); opacity: .2; } 50% { transform: scale(1); opacity: 1; } }
+    .bulb { animation: bl 1.6s ease-in-out infinite; }
+    .b2 { animation-delay: .5s; } .b3 { animation-delay: 1s; }
+    @keyframes bl { 50% { opacity: .3; } }
+    .fall { transform-box: fill-box; transform-origin: center; animation: fall 8s linear infinite; }
+    .f2 { animation-delay: -3s; } .f3 { animation-delay: -5.5s; }
     @keyframes fall {
-      0% { transform: translate(0, -40px) rotate(0); opacity: 0; }
+      0% { transform: translate(0, -30px) rotate(0); opacity: 0; }
       10% { opacity: 1; }
-      100% { transform: translate(40px, 440px) rotate(360deg); opacity: 0; }
+      100% { transform: translate(30px, 430px) rotate(300deg); opacity: 0; }
     }
   </style>
-  <circle cx="200" cy="200" r="150" fill="url(#halo)"/>
-  <!-- внешнее кольцо листьев -->
-  <g>
-    <use href="#leaf" fill="#e07a1f" transform="rotate(0 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#c2410c" transform="rotate(24 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#f4c95d" transform="rotate(48 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#9a3412" transform="rotate(72 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#e07a1f" transform="rotate(96 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#ca8a04" transform="rotate(120 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#c2410c" transform="rotate(144 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#f4c95d" transform="rotate(168 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#9a3412" transform="rotate(192 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#e07a1f" transform="rotate(216 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#ca8a04" transform="rotate(240 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#c2410c" transform="rotate(264 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#f4c95d" transform="rotate(288 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#9a3412" transform="rotate(312 200 200) translate(200 82) rotate(25)"/>
-    <use href="#leaf" fill="#e07a1f" transform="rotate(336 200 200) translate(200 82) rotate(25)"/>
+
+  <circle cx="200" cy="190" r="190" fill="url(#halo)"/>
+
+  <!-- мольберт: задняя ножка, передние ножки, полочка -->
+  <path d="M200 70 L200 392" stroke="#5a3415" stroke-width="10" stroke-linecap="round"/>
+  <path d="M168 60 L104 392" stroke="url(#wood)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M232 60 L296 392" stroke="url(#wood)" stroke-width="13" stroke-linecap="round"/>
+  <rect x="98" y="318" width="204" height="14" rx="4" fill="#8b5a2b"/>
+  <rect x="98" y="318" width="204" height="5" rx="2" fill="#b07a45"/>
+
+  <!-- холст -->
+  <rect x="112" y="82" width="176" height="238" rx="4" fill="#3b1a08" opacity=".35" transform="translate(5 6)"/>
+  <rect x="112" y="82" width="176" height="238" rx="4" fill="#fff8ec" stroke="#e8d5b5" stroke-width="2"/>
+  <!-- зажим сверху -->
+  <rect x="186" y="70" width="28" height="18" rx="3" fill="#6b3f1c"/>
+
+  <!-- нарисованная ёлка: мазки кистью -->
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M200 128 C186 150 172 168 156 182 C176 180 186 178 200 176 C214 178 224 180 244 182 C228 168 214 150 200 128Z" fill="#4d7c0f" stroke="#3f6212" stroke-width="3"/>
+    <path d="M200 160 C182 190 162 212 140 228 C168 226 184 222 200 220 C216 222 232 226 260 228 C238 212 218 190 200 160Z" fill="#3f6212" stroke="#365314" stroke-width="3"/>
+    <path d="M200 196 C178 230 154 256 128 274 C160 272 180 268 200 266 C220 268 240 272 272 274 C246 256 222 230 200 196Z" fill="#4d7c0f" stroke="#3f6212" stroke-width="3"/>
+    <!-- «мазки» поверх для фактуры -->
+    <path d="M172 200 q14 -6 28 2 M180 240 q20 -8 40 2 M164 256 q16 -4 30 2" stroke="#65a30d" stroke-width="4" opacity=".6"/>
+    <!-- гирлянда-мазок на ёлке -->
+    <path d="M168 190 Q200 204 232 188" stroke="#f4c95d" stroke-width="3"/>
+    <path d="M154 236 Q200 254 248 234" stroke="#f4c95d" stroke-width="3"/>
   </g>
-  <!-- внутреннее кольцо (ель + листья) -->
-  <g>
-    <use href="#leaf" fill="#3f6212" transform="rotate(12 200 200) translate(200 104) rotate(-30) scale(.75)"/>
-    <use href="#leaf" fill="#e07a1f" transform="rotate(48 200 200) translate(200 104) rotate(-30) scale(.75)"/>
-    <use href="#leaf" fill="#3f6212" transform="rotate(84 200 200) translate(200 104) rotate(-30) scale(.75)"/>
-    <use href="#leaf" fill="#c2410c" transform="rotate(120 200 200) translate(200 104) rotate(-30) scale(.75)"/>
-    <use href="#leaf" fill="#3f6212" transform="rotate(156 200 200) translate(200 104) rotate(-30) scale(.75)"/>
-    <use href="#leaf" fill="#f4c95d" transform="rotate(192 200 200) translate(200 104) rotate(-30) scale(.75)"/>
-    <use href="#leaf" fill="#3f6212" transform="rotate(228 200 200) translate(200 104) rotate(-30) scale(.75)"/>
-    <use href="#leaf" fill="#e07a1f" transform="rotate(264 200 200) translate(200 104) rotate(-30) scale(.75)"/>
-    <use href="#leaf" fill="#3f6212" transform="rotate(300 200 200) translate(200 104) rotate(-30) scale(.75)"/>
-    <use href="#leaf" fill="#c2410c" transform="rotate(336 200 200) translate(200 104) rotate(-30) scale(.75)"/>
+  <rect x="190" y="268" width="20" height="22" rx="2" fill="#7a4a22"/>
+  <!-- игрушки в осенних цветах -->
+  <circle class="bulb" cx="184" cy="172" r="6" fill="#e07a1f"/>
+  <circle class="bulb b2" cx="214" cy="206" r="6" fill="#be123c"/>
+  <circle class="bulb b3" cx="176" cy="226" r="6" fill="#f4c95d"/>
+  <circle class="bulb" cx="228" cy="252" r="6" fill="#c2410c"/>
+  <circle class="bulb b2" cx="160" cy="262" r="6" fill="#f4c95d"/>
+  <circle class="bulb b3" cx="200" cy="240" r="5" fill="#fff3e0"/>
+  <!-- капля краски стекает с холста -->
+  <path d="M244 300 q0 10 4 18 q4 8 0 12 q-4 3 -6 -2 q-2 -8 2 -28z" fill="#e07a1f"/>
+  <!-- подпись -->
+  <text x="276" y="310" text-anchor="end" font-family="'Segoe Script', 'Comic Sans MS', cursive" font-size="13" fill="#9a3412">от Лили ☺</text>
+
+  <!-- звезда, которую дорисовывает кисть -->
+  <g transform="translate(200 116)">
+    <polygon class="star" points="0,-18 4.3,-5.9 17.1,-5.6 6.9,2.2 10.6,14.6 0,7.2 -10.6,14.6 -6.9,2.2 -17.1,-5.6 -4.3,-5.9" fill="#f4c95d" stroke="#ca8a04" stroke-width="2" stroke-linejoin="round"/>
   </g>
-  <!-- снег на верхушке венка -->
-  <path d="M120 120 C140 90 175 74 200 74 C225 74 262 88 282 118 C268 112 256 118 248 110 C236 100 222 106 212 98 C200 92 188 102 176 98 C160 94 150 108 136 110 C130 112 126 116 120 120Z" fill="#ffffff" opacity=".92"/>
-  <!-- ягоды -->
-  <circle cx="134" cy="268" r="8" fill="#9f1239"/>
-  <circle cx="146" cy="276" r="7" fill="#be123c"/>
-  <circle cx="268" cy="140" r="7" fill="#be123c"/>
-  <circle cx="278" cy="150" r="6" fill="#9f1239"/>
-  <!-- бант -->
-  <path d="M200 318 C170 290 140 300 150 322 C158 338 186 330 200 322 C214 330 242 338 250 322 C260 300 230 290 200 318Z" fill="#9f1239"/>
-  <path d="M195 322 L176 372 L190 366 L198 378 L200 326Z M205 322 L224 372 L210 366 L202 378 L200 326Z" fill="#881337"/>
-  <circle cx="200" cy="320" r="9" fill="#be123c"/>
-  <!-- свеча -->
-  <rect x="184" y="185" width="32" height="80" rx="4" fill="#fff3e0"/>
-  <rect x="184" y="185" width="10" height="80" rx="4" fill="#ffe4c4"/>
-  <path d="M200 185 V173" stroke="#3b1a08" stroke-width="3"/>
-  <path class="fl" d="M200 140 C212 156 212 170 200 176 C188 170 188 156 200 140Z" fill="url(#flame)"/>
-  <!-- падающие листья -->
-  <g class="fall"><use href="#leaf" fill="#e07a1f" transform="translate(60 0) scale(.35)"/></g>
-  <g class="fall f2"><use href="#leaf" fill="#f4c95d" transform="translate(320 0) scale(.3)"/></g>
-  <g class="fall f3"><use href="#leaf" fill="#c2410c" transform="translate(250 0) scale(.28)"/></g>
+  <g fill="#f4c95d">
+    <use class="tw" href="#sp" x="232" y="100"/>
+    <use class="tw t2" href="#sp" x="170" y="104"/>
+  </g>
+
+  <!-- огоньки на мольберте -->
+  <path d="M112 86 Q150 104 200 92 Q250 104 288 86" fill="none" stroke="#3b1a08" stroke-width="1.5" opacity=".6"/>
+  <circle class="bulb" cx="132" cy="96" r="4.5" fill="#f4c95d"/>
+  <circle class="bulb b2" cx="158" cy="100" r="4.5" fill="#e07a1f"/>
+  <circle class="bulb b3" cx="242" cy="100" r="4.5" fill="#be123c"/>
+  <circle class="bulb" cx="268" cy="96" r="4.5" fill="#f4c95d"/>
+
+  <!-- кисть: ручка, металл, ворс с золотой краской -->
+  <g class="brush">
+    <path d="M372 26 L246 104" stroke="url(#handle)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M250 101 L232 112" stroke="#c9c9c9" stroke-width="12"/>
+    <path d="M250 101 L232 112" stroke="#8d8d8d" stroke-width="2" transform="translate(0 4)"/>
+    <path d="M233 106 C222 110 214 116 212 122 C220 122 230 120 238 116 Z" fill="#3b1a08"/>
+    <path d="M220 116 C216 118 213 120 212 122 C216 122 220 121 223 119 Z" fill="#f4c95d"/>
+  </g>
+
+  <!-- палитра с красками -->
+  <g transform="translate(36 300) rotate(-10)">
+    <path d="M0 30 C0 6 40 -6 80 0 C114 6 126 26 112 44 C104 54 88 48 80 56 C72 66 82 78 62 80 C26 84 0 60 0 30Z" fill="#e8c9a0" stroke="#8b5a2b" stroke-width="3"/>
+    <ellipse cx="88" cy="40" rx="8" ry="6" fill="#24120a" opacity=".6"/>
+    <circle cx="24" cy="30" r="9" fill="#be123c"/>
+    <circle cx="44" cy="16" r="9" fill="#f4c95d"/>
+    <circle cx="70" cy="14" r="8" fill="#4d7c0f"/>
+    <circle cx="96" cy="22" r="7" fill="#fff8ec"/>
+    <circle cx="30" cy="56" r="8" fill="#e07a1f"/>
+    <circle cx="56" cy="62" r="7" fill="#c2410c"/>
+    <!-- снежок на краю палитры -->
+    <path d="M6 20 C10 8 30 2 46 4 C40 10 30 8 24 14 C18 18 12 16 6 20Z" fill="#ffffff" opacity=".9"/>
+  </g>
+
+  <!-- листья и снег падают -->
+  <g class="fall"><use href="#leaf" fill="#e07a1f" transform="translate(60 0) rotate(20)"/></g>
+  <g class="fall f2"><use href="#leaf" fill="#f4c95d" transform="translate(330 0) rotate(-30)"/></g>
+  <g class="fall f3"><use href="#leaf" fill="#c2410c" transform="translate(300 0)"/></g>
+  <g fill="#ffffff" opacity=".85">
+    <circle cx="40" cy="120" r="3"/><circle cx="352" cy="200" r="2.5"/><circle cx="70" cy="220" r="2"/>
+    <circle cx="340" cy="300" r="3"/><circle cx="26" cy="260" r="2"/>
+  </g>
 </svg>

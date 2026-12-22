@@ -11,7 +11,7 @@ body[data-theme="home"] {
 
 .home-hero {
   text-align: center;
-  padding: 50px 0 40px;
+  padding: 36px 0 40px;
 }
 
 .home-hero h1 {
@@ -40,6 +40,48 @@ body[data-theme="home"] {
   margin: 0 auto 34px;
   font-size: clamp(17px, 2vw, 20px);
   color: var(--muted);
+}
+
+/* ---------- Баннер Чихнят ---------- */
+.banner {
+  position: relative;
+  margin-top: 28px;
+  border-radius: 26px;
+  overflow: visible;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.banner img {
+  width: 100%;
+  height: auto;
+  border-radius: 26px;
+}
+
+/* снежная шапка на баннере */
+.banner::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: -12px;
+  height: 26px;
+  z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 26' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C20 0 40 4 60 10 C80 2 100 2 120 10 C140 0 165 2 185 11 C205 1 230 3 250 10 C268 2 288 4 300 14 C298 22 290 20 280 18 C270 26 258 18 250 22 C240 16 230 26 220 18 C205 24 195 16 185 20 C175 26 160 18 150 22 C135 16 125 26 110 18 C100 24 85 16 75 20 C60 26 50 16 40 20 C28 26 15 18 8 22 C2 22 0 18 0 14Z' fill='white'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .banner,
+  .banner img {
+    border-radius: 18px;
+  }
+  /* на телефоне баннер повыше, Чихнята и надпись по центру */
+  .banner img {
+    height: 150px;
+    object-fit: cover;
+    object-position: 54% 50%;
+  }
 }
 
 /* ---------- Большой отсчёт ---------- */

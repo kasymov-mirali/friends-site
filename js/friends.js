@@ -56,7 +56,7 @@ window.timeLeft = function () {
 
   nav.innerHTML =
     '<div class="topnav-inner">' +
-    '<a class="logo" href="index.html">Друзяшки <span>2027</span></a>' +
+    '<a class="logo" href="index.html"><img src="assets/chihnyata-icon.png" alt=""><b>Чихнята <span>2027</span></b></a>' +
     '<nav class="tabs" aria-label="Друзья">' + tabs + "</nav>" +
     "</div>";
 

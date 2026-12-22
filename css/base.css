@@ -90,12 +90,31 @@ a {
 }
 
 .logo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   font-family: var(--font-head);
   font-weight: 700;
   font-size: 15px;
   text-decoration: none;
   white-space: nowrap;
   color: var(--text);
+}
+
+.logo img {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  object-fit: cover;
+  background: #e4e4e8;
+  transition: transform 0.3s;
+}
+
+.logo:hover img {
+  transform: rotate(-12deg) scale(1.08);
 }
 
 .logo span {
@@ -832,7 +851,7 @@ footer {
     justify-content: center;
   }
 
-  .logo {
+  .logo b {
     display: none;
   }
 
