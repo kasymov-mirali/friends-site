@@ -362,82 +362,11 @@ h1, h2, h3 {
 }
 
 /* ---------- Список песен на странице ---------- */
-.playlist {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.track-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  padding: 14px 18px;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: border-color 0.2s, transform 0.2s;
-}
-
-.track-row:hover {
-  border-color: var(--accent);
-  transform: translateX(4px);
-}
-
-.track-row.current {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent) inset;
-}
-
-.track-num {
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 800;
-}
-
-.track-num svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-}
-
-.track-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.track-text b {
-  display: block;
-  font-family: var(--font-head);
-  font-size: 18px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.track-text small {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-/* Эквалайзер у играющей песни */
 .eq {
   display: flex;
   gap: 3px;
   align-items: flex-end;
   height: 22px;
-  opacity: 0;
 }
 
 .eq i {
@@ -445,15 +374,6 @@ h1, h2, h3 {
   height: 30%;
   border-radius: 2px;
   background: var(--accent2);
-}
-
-.track-row.current.playing .eq {
-  opacity: 1;
-}
-
-.track-row.current.playing .eq i,
-.mini.playing .eq i {
-  animation: eq 0.9s ease-in-out infinite alternate;
 }
 
 .eq i:nth-child(2) { animation-delay: -0.3s !important; }
@@ -465,56 +385,62 @@ h1, h2, h3 {
   to { height: 100%; }
 }
 
-/* ---------- Мини-плеер в углу экрана ---------- */
-.mini {
+/* ---------- Плеер-панель внизу экрана (как в Spotify) ---------- */
+body.has-sbar { padding-bottom: 96px; }
+
+.sbar {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
+  left: 50%;
+  bottom: 14px;
   z-index: 60;
+  width: min(820px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.sbar-inner {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.3fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 16px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
+}
+
+.sbar-left {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 340px;
-  max-width: calc(100vw - 36px);
-  padding: 10px 12px 10px 10px;
-  border-radius: 999px;
-  background: var(--nav-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-  transition: width 0.35s ease, padding 0.35s ease;
-}
-
-/* Пластинка: крутится, пока играет; по клику сворачивает/разворачивает */
-.mini-disc {
-  flex: none;
-  position: relative;
-  width: 46px;
-  height: 46px;
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-  background:
-    radial-gradient(circle, var(--accent) 0 18%, #111 19% 22%, transparent 23%),
-    repeating-radial-gradient(circle, #1b1b1b 0 2px, #2a2a2a 2px 3px);
-  box-shadow: 0 0 0 2px var(--accent);
-}
-
-.mini.playing .mini-disc {
-  animation: spin 3s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.mini-body {
-  flex: 1;
   min-width: 0;
 }
 
-.mini-title {
+/* Обложка — картинка человека */
+.sbar-cover {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.sbar.playing .sbar-cover {
+  animation: cover-pulse 2s ease-in-out infinite;
+}
+
+@keyframes cover-pulse {
+  50% { box-shadow: 0 0 0 3px var(--accent); }
+}
+
+.sbar-text { min-width: 0; }
+
+.sbar-title {
   font-weight: 700;
   font-size: 14px;
   white-space: nowrap;
@@ -522,7 +448,7 @@ h1, h2, h3 {
   text-overflow: ellipsis;
 }
 
-.mini-sub {
+.sbar-sub {
   font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
@@ -530,28 +456,21 @@ h1, h2, h3 {
   text-overflow: ellipsis;
 }
 
-.mini-bar {
-  height: 4px;
-  margin-top: 6px;
-  border-radius: 4px;
-  background: var(--border);
-  cursor: pointer;
-  overflow: hidden;
+.sbar-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
 }
 
-.mini-fill {
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-}
-
-.mini-ctrl {
+.sbar-ctrl {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
 }
 
-.mini-btn {
+.sbar-btn {
   width: 34px;
   height: 34px;
   border: none;
@@ -563,44 +482,98 @@ h1, h2, h3 {
   place-items: center;
 }
 
-.mini-btn:hover {
-  background: var(--card);
-}
+.sbar-btn:hover { background: var(--card); }
 
-.mini-btn svg {
+.sbar-btn svg {
   width: 16px;
   height: 16px;
   fill: currentColor;
 }
 
-.mini-btn.main {
-  width: 40px;
-  height: 40px;
-  background: var(--accent);
-  color: var(--on-accent);
+.sbar-btn.main {
+  width: 38px;
+  height: 38px;
+  background: var(--text);
+  color: var(--bg);
 }
 
-.mini-btn[disabled] {
+.sbar-btn.main:hover { transform: scale(1.06); background: var(--text); }
+
+.sbar-btn[disabled] {
   opacity: 0.3;
   cursor: default;
+  transform: none;
 }
 
-/* Свёрнутый вид: только пластинка */
-.mini.collapsed {
-  width: 68px;
-  padding: 10px;
+.sbar-btn.hide svg { width: 22px; height: 22px; }
+
+.sbar-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
 }
 
-.mini.collapsed .mini-body,
-.mini.collapsed .mini-ctrl {
+.sbar-time {
+  flex: none;
+  min-width: 32px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.sbar-line {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--border);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.sbar-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+.sbar.empty .sbar-progress { opacity: 0.4; }
+
+/* Скрытый плеер: остаётся маленькая вкладка «Музыка» */
+.sbar-tab {
   display: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
+
+.sbar.collapsed { width: auto; }
+.sbar.collapsed .sbar-inner { display: none; }
+.sbar.collapsed .sbar-tab { display: flex; }
+body.has-sbar:has(.sbar.collapsed) { padding-bottom: 60px; }
+
+.sbar-tab .eq { height: 14px; }
+.sbar.playing .sbar-tab .eq i { animation: eq 0.9s ease-in-out infinite alternate; }
 
 /* Браузер не дал включить звук сам — просим нажать */
-.mini-hint {
+.sbar-hint {
   position: absolute;
   bottom: calc(100% + 10px);
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
   padding: 8px 14px;
   border-radius: 999px;
   background: var(--accent);
@@ -613,8 +586,8 @@ h1, h2, h3 {
 }
 
 @keyframes hint {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  0%, 100% { margin-bottom: 0; }
+  50% { margin-bottom: 4px; }
 }
 
 /* Холст с салютом — над всем, но не мешает кликам */
@@ -942,21 +915,22 @@ footer {
   pointer-events: none;
 }
 
-/* ---------- Мини-плеер на телефоне ---------- */
-@media (max-width: 600px) {
-  .mini {
-    right: 10px;
-    bottom: 10px;
-    left: 10px;
-    width: auto;
-    max-width: none;
+/* ---------- Плеер на телефоне ---------- */
+@media (max-width: 640px) {
+  .sbar { bottom: 8px; width: calc(100vw - 16px); }
+  .sbar-inner {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+    padding: 8px;
+    position: relative;
+    overflow: hidden;
   }
-  .mini.collapsed {
-    left: auto;
-    width: 66px;
-  }
-  .mini-btn.prev,
-  .mini-btn.next {
-    width: 30px;
-  }
+  .sbar-cover { width: 44px; height: 44px; }
+  /* на телефоне полоска прогресса — тонкая линия по низу панели */
+  .sbar-center { display: contents; }
+  .sbar-progress { position: absolute; left: 0; right: 0; bottom: 0; gap: 0; }
+  .sbar-time { display: none; }
+  .sbar-line { height: 3px; border-radius: 0; }
+  .sbar-ctrl { gap: 2px; }
+  body.has-sbar { padding-bottom: 84px; }
 }

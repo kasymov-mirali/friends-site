@@ -184,7 +184,7 @@
 
   // Салют по клику/тапу (кроме плеера и просмотра фото)
   document.addEventListener("pointerdown", function (e) {
-    if (e.target.closest && e.target.closest(".mini, .lightbox, .playlist")) return;
+    if (e.target.closest && e.target.closest(".sbar, .lightbox")) return;
     burst(e.clientX, e.clientY, 0.8);
   });
 
