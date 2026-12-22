@@ -109,39 +109,48 @@
 [data-theme="lili"] .story h3 { font-size: 22px; }
 [data-theme="lili"] .wish .ny { color: #f4c95d; }
 
-/* ---------- Слава: мягкий неон и фиолетовый ---------- */
+/* ---------- Слава: киберспорт, новогодний неон (лёд, красный, золото) ---------- */
 [data-theme="slava"] {
   --font-head: "Exo 2", sans-serif;
-  --bg: #0e0820;
+  --bg: #070b18;
   --bg-image:
-    radial-gradient(900px 500px at 50% -10%, rgba(124, 58, 237, 0.35), transparent 70%),
-    radial-gradient(700px 400px at 100% 100%, rgba(236, 72, 153, 0.12), transparent 70%);
-  --text: #f3ecff;
-  --muted: #b9a8dc;
-  --accent: #e45fd0;
-  --accent2: #67d8ec;
+    linear-gradient(rgba(94, 231, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94, 231, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(900px 500px at 50% -10%, rgba(255, 61, 110, 0.22), transparent 70%),
+    radial-gradient(700px 400px at 100% 100%, rgba(94, 231, 255, 0.14), transparent 70%);
+  --text: #eef8ff;
+  --muted: #9fb4cc;
+  --accent: #ff3d6e;
+  --accent2: #5ee7ff;
   --on-accent: #ffffff;
-  --card: rgba(139, 92, 246, 0.08);
-  --border: rgba(196, 140, 255, 0.25);
-  --nav-bg: rgba(14, 8, 32, 0.8);
-  --g1: #e45fd0; --g2: #67d8ec; --g3: #a78bfa;
+  --card: rgba(94, 231, 255, 0.05);
+  --border: rgba(94, 231, 255, 0.28);
+  --nav-bg: rgba(7, 11, 24, 0.85);
+  --radius: 10px;
+  --g1: #ff3d6e; --g2: #5ee7ff; --g3: #ffd166;
+  --h2-prefix: "▶ ";
 }
-/* Имя: градиент «розовый → фиолетовый → голубой» с мягким свечением */
+body[data-theme="slava"] { background-size: 32px 32px, 32px 32px, auto, auto; }
+/* Имя: неоновый градиент «лёд → красный» с мягким свечением */
 [data-theme="slava"] .hero h1 {
-  background: linear-gradient(90deg, #f0abfc, #c084fc 45%, #67e8f9);
+  text-transform: uppercase;
+  font-style: italic;
+  background: linear-gradient(90deg, #5ee7ff, #ffffff 45%, #ff3d6e);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 18px rgba(192, 132, 252, 0.45));
+  filter: drop-shadow(0 0 14px rgba(94, 231, 255, 0.45));
 }
-[data-theme="slava"] .block > h2 { color: #e9d5ff; }
-[data-theme="slava"] { --h2-prefix: "✦ "; }
-[data-theme="slava"] .card { box-shadow: 0 0 0 1px rgba(196, 140, 255, 0.08), 0 10px 40px rgba(124, 58, 237, 0.18); }
+[data-theme="slava"] h2 { text-transform: uppercase; font-style: italic; }
+[data-theme="slava"] .eyebrow::before { content: "● LIVE · "; color: #ff3d6e; }
+[data-theme="slava"] .block > h2 { color: #eef8ff; }
+[data-theme="slava"] .card { box-shadow: 0 0 0 1px rgba(94, 231, 255, 0.08), 0 10px 40px rgba(255, 61, 110, 0.12); }
 [data-theme="slava"] .mini-btn.main,
-[data-theme="slava"] .track-num { background: linear-gradient(135deg, #e45fd0, #8b5cf6); box-shadow: 0 0 18px rgba(228, 95, 208, 0.45); }
-[data-theme="slava"] .tab.active { background: linear-gradient(135deg, #e45fd0, #8b5cf6); }
+[data-theme="slava"] .track-num { background: linear-gradient(135deg, #ff3d6e, #c81e4f); box-shadow: 0 0 16px rgba(255, 61, 110, 0.5); }
+[data-theme="slava"] .tab.active { background: linear-gradient(135deg, #ff3d6e, #c81e4f); box-shadow: 0 0 12px rgba(255, 61, 110, 0.5); }
+[data-theme="slava"] .countdown-mini b { color: #5ee7ff; }
 [data-theme="slava"] .wish .ny {
-  background: linear-gradient(90deg, #f0abfc, #c084fc 45%, #67e8f9);
+  background: linear-gradient(90deg, #5ee7ff, #ffd166 50%, #ff3d6e);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -195,45 +204,43 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   50% { opacity: 0; }
 }
 
-/* ---------- Ира: жёсткий вайб ---------- */
+/* ---------- Ира: мамми-вайб — вишнёвый маникюр, нюд, глянец ---------- */
 [data-theme="ira"] {
-  --font-head: "Unbounded", sans-serif;
-  --bg: #0b0c0f;
+  --font-head: "Montserrat Alternates", sans-serif;
+  --bg: #1c0a10;
   --bg-image:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 14px),
-    radial-gradient(900px 600px at 80% 10%, rgba(56, 189, 248, 0.15), transparent 70%);
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent2: #e2e8f0;
-  --on-accent: #0b0c0f;
-  --card: linear-gradient(160deg, #1a1d23, #111317);
-  --border: #3a414c;
-  --nav-bg: rgba(11, 12, 15, 0.88);
-  --radius: 0px;
-  --g1: #38bdf8; --g2: #e2e8f0; --g3: #64748b;
+    radial-gradient(900px 600px at 85% 0%, rgba(190, 18, 60, 0.32), transparent 70%),
+    radial-gradient(700px 500px at 0% 100%, rgba(232, 196, 176, 0.12), transparent 70%);
+  --text: #fbeee8;
+  --muted: #d4aeb0;
+  --accent: #d1193f;
+  --accent2: #e8c4b0;
+  --on-accent: #ffffff;
+  --card: rgba(232, 196, 176, 0.06);
+  --border: rgba(232, 196, 176, 0.25);
+  --nav-bg: rgba(28, 10, 16, 0.82);
+  --radius: 28px;
+  --g1: #d1193f; --g2: #e8c4b0; --g3: #ffd6a5;
+  --h2-prefix: "💅 ";
 }
+[data-theme="ira"] .card,
+[data-theme="ira"] .placeholder,
+[data-theme="ira"] .photo,
+[data-theme="ira"] .neighbors a,
+[data-theme="ira"] .track-row { border-radius: 28px; }
 [data-theme="ira"] .hero h1 {
-  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 45%, #64748b 55%, #e2e8f0 100%);
+  background: linear-gradient(100deg, #ff6b8a, #d1193f 40%, #ffd6c8 55%, #d1193f 70%);
+  background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-transform: uppercase;
+  animation: shimmer 6s linear infinite;
 }
-[data-theme="ira"] .card,
-[data-theme="ira"] .neighbors a,
-[data-theme="ira"] .chip,
-[data-theme="ira"] .countdown-mini {
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-  border-radius: 0;
-}
-[data-theme="ira"] .chip { clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
-[data-theme="ira"] .track-num { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-[data-theme="ira"] .mini, [data-theme="ira"] .track-row { border-radius: 0; }
-[data-theme="ira"] { --h2-prefix: "⚡ "; }
-[data-theme="ira"] h2 { text-transform: uppercase; }
+[data-theme="ira"] .countdown-mini { border-radius: 999px; }
+[data-theme="ira"] .mini-btn.main,
+[data-theme="ira"] .track-num { background: linear-gradient(135deg, #ff6b8a, #a50f30); }
 
-/* ---------- Катя: slay queen ---------- */
+/* ---------- Катя: салон красоты — розовый и золото ---------- */
 [data-theme="katya"] {
   --font-head: "Playfair Display", serif;
   --bg: #1f0718;
@@ -291,7 +298,7 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 [data-theme="katyusha"] .bulb { box-shadow: 0 0 6px 1px var(--c); }
 [data-theme="katyusha"] .art img { filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.35)); }
 
-/* ---------- Лена: подруга-бомба ---------- */
+/* ---------- Лена: мемы, «6 7» ---------- */
 [data-theme="lena"] {
   --font-head: "Rubik", sans-serif;
   --bg: #170a2b;
@@ -321,34 +328,32 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 [data-theme="lena"] .card { border-width: 2px; }
 [data-theme="lena"] .wish { background: linear-gradient(135deg, rgba(255, 62, 138, 0.25), rgba(62, 224, 255, 0.15)); }
 
-/* ---------- Лёха: богатый вайб — полночь, шампанское, слоновая кость ---------- */
+/* ---------- Лёха: техподдержка — рабочий синий, «онлайн» зелёный ---------- */
 [data-theme="lyokha"] {
-  --font-head: "Prata", serif;
-  --bg: #0b0f1a;
+  --font-head: "IBM Plex Sans", sans-serif;
+  --bg: #0b1220;
   --bg-image:
-    radial-gradient(900px 600px at 50% -10%, rgba(30, 41, 75, 0.9), transparent 70%),
-    radial-gradient(600px 400px at 100% 100%, rgba(201, 178, 130, 0.08), transparent 70%);
-  --text: #efe9dd;
-  --muted: #a9a394;
-  --accent: #c9b282;
-  --accent2: #e6dcc6;
-  --on-accent: #0b0f1a;
-  --card: rgba(201, 178, 130, 0.05);
-  --border: rgba(201, 178, 130, 0.25);
-  --nav-bg: rgba(11, 15, 26, 0.85);
-  --radius: 6px;
-  --g1: #c9b282; --g2: #efe9dd; --g3: #7d8bb0;
+    radial-gradient(900px 600px at 50% -10%, rgba(59, 130, 246, 0.25), transparent 70%),
+    radial-gradient(600px 400px at 100% 100%, rgba(52, 211, 153, 0.08), transparent 70%);
+  --text: #e6eefc;
+  --muted: #94a6c4;
+  --accent: #3b82f6;
+  --accent2: #34d399;
+  --on-accent: #ffffff;
+  --card: rgba(59, 130, 246, 0.06);
+  --border: rgba(148, 166, 196, 0.22);
+  --nav-bg: rgba(11, 18, 32, 0.88);
+  --radius: 12px;
+  --g1: #3b82f6; --g2: #34d399; --g3: #fbbf24;
+  --h2-prefix: "# ";
 }
-[data-theme="lyokha"] .hero h1 {
-  letter-spacing: 0.02em;
-  color: #efe9dd;
-}
-[data-theme="lyokha"] .hero h1::after { content: "."; color: #c9b282; }
-[data-theme="lyokha"] h2 { letter-spacing: 0.06em; text-transform: uppercase; }
-[data-theme="lyokha"] .card { outline: 1px solid rgba(201, 178, 130, 0.1); outline-offset: 5px; }
-[data-theme="lyokha"] { --h2-prefix: "— "; }
-[data-theme="lyokha"] .wish .ny { color: #c9b282; }
+[data-theme="lyokha"] .hero h1 { color: #e6eefc; }
+[data-theme="lyokha"] .hero h1::after { content: " ✓"; color: #34d399; font-size: 0.55em; vertical-align: middle; }
+[data-theme="lyokha"] .eyebrow::before { content: "● онлайн · "; color: #34d399; }
+[data-theme="lyokha"] .chip { border-radius: 8px; }
+[data-theme="lyokha"] .countdown-mini b { color: #34d399; }
+[data-theme="lyokha"] .wish .ny { color: #3b82f6; }
 
-[data-theme="lyokha"] { --head-weight: 400; }
+
 [data-theme="vadim"] { --head-weight: 700; }
 [data-theme="lili"] { --head-weight: 700; }

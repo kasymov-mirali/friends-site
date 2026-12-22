@@ -1,60 +1,77 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-  <!-- Лена: ёлочная игрушка-бомба, из которой летят конфетти и фейерверк -->
+  <!-- Лена: мемчик «6 7» — цифры качаются вверх-вниз, как руки в меме, конфетти и колпак -->
   <defs>
-    <radialGradient id="ball" cx="38%" cy="35%" r="70%">
-      <stop offset="0" stop-color="#4b2a7a"/>
-      <stop offset=".55" stop-color="#1e0b3a"/>
-      <stop offset="1" stop-color="#0c0418"/>
-    </radialGradient>
-    <radialGradient id="spark" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#fff"/>
-      <stop offset=".4" stop-color="#ffe14d"/>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff3e8a" stop-opacity=".35"/>
       <stop offset="1" stop-color="#ff3e8a" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="hat" x1="0" x2="1">
+      <stop offset="0" stop-color="#3ee0ff"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
   </defs>
   <style>
-    .spark { transform-box: fill-box; transform-origin: center; animation: sp .35s ease-in-out infinite alternate; }
-    @keyframes sp { from { transform: scale(.7) rotate(0); } to { transform: scale(1.2) rotate(20deg); } }
-    .burst { transform-origin: 320px 70px; animation: burst 2.2s ease-out infinite; }
-    @keyframes burst { 0% { transform: scale(.2); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
-    .boom { transform-box: fill-box; transform-origin: center; animation: boom 1.8s ease-in-out infinite; }
-    @keyframes boom { 0%,100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(-8deg) scale(1.12); } }
-    .c { animation: cf 3s ease-in-out infinite; }
+    /* «шесть-семь»: левая сторона вверх — правая вниз, и наоборот */
+    .six { animation: up 0.9s ease-in-out infinite; }
+    .seven { animation: down 0.9s ease-in-out infinite; }
+    @keyframes up { 0%, 100% { transform: translateY(18px); } 50% { transform: translateY(-18px); } }
+    @keyframes down { 0%, 100% { transform: translateY(-18px); } 50% { transform: translateY(18px); } }
+    .conf { animation: conf 3s linear infinite; }
     .c2 { animation-delay: -1s; } .c3 { animation-delay: -2s; }
-    @keyframes cf { 50% { transform: translateY(-10px) rotate(25deg); } }
+    @keyframes conf { from { transform: translateY(-40px) rotate(0); } to { transform: translateY(420px) rotate(540deg); } }
+    .bubble { transform-box: fill-box; transform-origin: 20% 100%; animation: pop 1.8s ease-in-out infinite; }
+    @keyframes pop { 0%, 100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.08) rotate(3deg); } }
   </style>
-  <!-- фейерверк -->
-  <g class="burst" stroke-width="4" stroke-linecap="round">
-    <path d="M320 70 l0 -40 M320 70 l28 -28 M320 70 l40 0 M320 70 l28 28 M320 70 l0 40 M320 70 l-28 28 M320 70 l-40 0 M320 70 l-28 -28" stroke="#ffe14d"/>
-    <circle cx="320" cy="22" r="4" fill="#ff3e8a"/><circle cx="368" cy="70" r="4" fill="#3ee0ff"/>
-    <circle cx="272" cy="70" r="4" fill="#3ee0ff"/><circle cx="320" cy="118" r="4" fill="#ff3e8a"/>
-  </g>
-  <!-- фитиль -->
-  <path d="M240 128 C262 96 250 70 282 56" fill="none" stroke="#c9a46a" stroke-width="7" stroke-linecap="round"/>
-  <circle class="spark" cx="284" cy="54" r="22" fill="url(#spark)"/>
-  <!-- колпачок -->
-  <rect x="198" y="110" width="58" height="36" rx="6" fill="#ffe14d" transform="rotate(30 227 128)"/>
-  <rect x="198" y="110" width="58" height="10" rx="4" fill="#fff6b0" transform="rotate(30 227 128)"/>
-  <!-- шар-бомба -->
-  <circle cx="190" cy="240" r="120" fill="url(#ball)"/>
-  <path d="M74 230 L96 210 L118 230 L140 210 L162 230 L184 210 L206 230 L228 210 L250 230 L272 210 L294 230 L306 220" fill="none" stroke="#ff3e8a" stroke-width="8" stroke-linejoin="round"/>
-  <path d="M78 270 Q190 300 302 270" fill="none" stroke="#3ee0ff" stroke-width="6"/>
-  <g fill="#ffe14d"><circle cx="120" cy="290" r="6"/><circle cx="190" cy="300" r="6"/><circle cx="260" cy="290" r="6"/></g>
-  <ellipse cx="140" cy="180" rx="30" ry="16" fill="#fff" opacity=".2" transform="rotate(-35 140 180)"/>
-  <!-- надпись -->
-  <g class="boom">
-    <path d="M40 70 L70 40 L84 64 L118 34 L118 70 L150 70 L124 94 L144 120 L104 108 L90 138 L76 108 L36 118 L60 92 Z" fill="#ffe14d" stroke="#ff3e8a" stroke-width="4" stroke-linejoin="round"/>
-    <text x="92" y="92" text-anchor="middle" font-family="'Arial Black', Impact, sans-serif" font-size="24" font-weight="900" fill="#ff3e8a">БУМ!</text>
-  </g>
+
+  <circle cx="200" cy="210" r="190" fill="url(#halo)"/>
+
   <!-- конфетти -->
-  <g>
-    <rect class="c" x="40" y="200" width="14" height="7" fill="#3ee0ff"/>
-    <rect class="c c2" x="340" y="210" width="14" height="7" fill="#ffe14d"/>
-    <rect class="c c3" x="330" y="320" width="14" height="7" fill="#ff3e8a"/>
-    <rect class="c" x="60" y="350" width="14" height="7" fill="#ffe14d"/>
-    <rect class="c c2" x="20" y="290" width="12" height="6" fill="#ff3e8a"/>
-    <rect class="c c3" x="360" y="140" width="12" height="6" fill="#3ee0ff"/>
-    <circle class="c c2" cx="190" cy="380" r="5" fill="#3ee0ff"/>
-    <circle class="c" cx="300" cy="370" r="5" fill="#fff"/>
+  <g class="conf"><rect x="40" y="0" width="10" height="5" fill="#ffe14d"/><rect x="300" y="60" width="9" height="5" fill="#3ee0ff"/><rect x="170" y="-30" width="8" height="5" fill="#ff3e8a"/></g>
+  <g class="conf c2"><rect x="110" y="0" width="9" height="5" fill="#7c3aed"/><rect x="360" y="20" width="10" height="5" fill="#ffe14d"/><rect x="240" y="-20" width="8" height="5" fill="#ffffff"/></g>
+  <g class="conf c3"><rect x="70" y="0" width="8" height="5" fill="#3ee0ff"/><rect x="330" y="-10" width="9" height="5" fill="#ff3e8a"/><rect x="200" y="10" width="10" height="5" fill="#7c3aed"/></g>
+
+  <!-- «6» с ладошкой -->
+  <g class="six">
+    <g transform="translate(112 214)">
+      <text x="0" y="0" text-anchor="middle" font-family="Rubik, 'Arial Black', sans-serif" font-size="170" font-weight="900" fill="#ffe14d" stroke="#170a2b" stroke-width="6" paint-order="stroke">6</text>
+      <!-- ладонь вверх -->
+      <g transform="translate(0 40)">
+        <path d="M-40 6 C-40 -6 40 -6 40 6 C40 18 26 24 0 24 C-26 24 -40 18 -40 6Z" fill="#ffd7b5" stroke="#170a2b" stroke-width="3"/>
+        <path d="M-34 4 C-38 -10 -26 -12 -24 0 M-18 -2 C-20 -16 -6 -16 -6 -2 M2 -2 C2 -16 16 -16 14 -2 M22 0 C24 -12 36 -10 34 4" fill="#ffd7b5" stroke="#170a2b" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- «7» с ладошкой -->
+  <g class="seven">
+    <g transform="translate(288 214)">
+      <text x="0" y="0" text-anchor="middle" font-family="Rubik, 'Arial Black', sans-serif" font-size="170" font-weight="900" fill="#ff3e8a" stroke="#170a2b" stroke-width="6" paint-order="stroke">7</text>
+      <g transform="translate(0 40)">
+        <path d="M-40 6 C-40 -6 40 -6 40 6 C40 18 26 24 0 24 C-26 24 -40 18 -40 6Z" fill="#ffd7b5" stroke="#170a2b" stroke-width="3"/>
+        <path d="M-34 4 C-38 -10 -26 -12 -24 0 M-18 -2 C-20 -16 -6 -16 -6 -2 M2 -2 C2 -16 16 -16 14 -2 M22 0 C24 -12 36 -10 34 4" fill="#ffd7b5" stroke="#170a2b" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- праздничный колпак на «7» -->
+  <g class="seven">
+    <g transform="translate(296 74) rotate(14)">
+      <path d="M-26 30 L0 -36 L26 30Z" fill="url(#hat)" stroke="#170a2b" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M-16 6 L16 6 M-10 -10 L10 -10" stroke="#ffe14d" stroke-width="4" stroke-linecap="round"/>
+      <circle cy="-38" r="8" fill="#ffe14d" stroke="#170a2b" stroke-width="3"/>
+      <rect x="-30" y="26" width="60" height="10" rx="5" fill="#ffffff" stroke="#170a2b" stroke-width="2.5"/>
+    </g>
+  </g>
+
+  <!-- плашка-мем -->
+  <g class="bubble">
+    <path d="M60 300 H340 C352 300 360 308 360 320 V352 C360 364 352 372 340 372 H120 L92 392 L98 372 H60 C48 372 40 364 40 352 V320 C40 308 48 300 60 300Z" fill="#ffffff" stroke="#170a2b" stroke-width="4"/>
+    <text x="200" y="346" text-anchor="middle" font-family="Rubik, 'Arial Black', sans-serif" font-size="28" font-weight="900" fill="#170a2b">SIX SEVEN 2027</text>
+  </g>
+
+  <!-- искорки -->
+  <g fill="#3ee0ff">
+    <path d="M200 70 l4 12 l12 4 l-12 4 l-4 12 l-4 -12 l-12 -4 l12 -4z"/>
+    <path d="M40 120 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/>
   </g>
 </svg>

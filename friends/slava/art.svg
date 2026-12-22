@@ -1,77 +1,96 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-  <!-- Слава: неоновая ёлка на synthwave-закате -->
+  <!-- Слава: киберспорт — неоновый геймпад в новогодней шапке, «GG WP 2027», прицел-снежинка -->
   <defs>
     <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="3" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fbcfe8"/>
-      <stop offset=".5" stop-color="#d863c4"/>
-      <stop offset="1" stop-color="#6d3fd1"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1426"/>
+      <stop offset="1" stop-color="#140a1c"/>
     </linearGradient>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0d0221"/>
-      <stop offset="1" stop-color="#2a0a5e"/>
-    </linearGradient>
-    <clipPath id="floor"><rect x="20" y="300" width="360" height="80"/></clipPath>
-    <clipPath id="frame"><rect x="20" y="20" width="360" height="360" rx="34"/></clipPath>
+    <clipPath id="frame"><rect x="20" y="20" width="360" height="360" rx="30"/></clipPath>
+    <path id="spoke" d="M0 0 V-22 M0 -12 l-6 -6 M0 -12 l6 -6"/>
   </defs>
   <style>
-    .blink { animation: bl 1.4s ease-in-out infinite; }
-    .k2 { animation-delay: .45s; } .k3 { animation-delay: .9s; }
-    @keyframes bl { 50% { opacity: .2; } }
-    .grid { animation: move 1.2s linear infinite; }
-    @keyframes move { to { transform: translateY(20px); } }
-    .tree { animation: pulse 3s ease-in-out infinite; }
+    .scope { transform-box: fill-box; transform-origin: center; animation: spin 10s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .blink { animation: bl 1.3s ease-in-out infinite; }
+    .k2 { animation-delay: .4s; } .k3 { animation-delay: .8s; }
+    @keyframes bl { 50% { opacity: .25; } }
+    .gg { animation: pulse 2.2s ease-in-out infinite; }
     @keyframes pulse { 50% { opacity: .75; } }
+    .pad { transform-box: fill-box; transform-origin: center; animation: bob 3s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-6px) rotate(-1.5deg); } }
+    .scan { animation: scan 3.5s linear infinite; }
+    @keyframes scan { from { transform: translateY(-40px); } to { transform: translateY(400px); } }
   </style>
+
   <g clip-path="url(#frame)">
-    <rect x="20" y="20" width="360" height="360" fill="url(#sky)"/>
-    <!-- звёзды -->
-    <g fill="#fff">
-      <circle cx="60" cy="60" r="1.6"/><circle cx="330" cy="70" r="1.4"/><circle cx="110" cy="110" r="1.2"/>
-      <circle cx="300" cy="130" r="1.6"/><circle cx="350" cy="190" r="1.1"/><circle cx="50" cy="170" r="1.3"/>
+    <rect x="20" y="20" width="360" height="360" fill="url(#bg)"/>
+    <!-- сетка арены -->
+    <g stroke="#5ee7ff" stroke-width="1" opacity=".08">
+      <path d="M20 60 H380 M20 100 H380 M20 140 H380 M20 180 H380 M20 220 H380 M20 260 H380 M20 300 H380 M20 340 H380"/>
+      <path d="M60 20 V380 M100 20 V380 M140 20 V380 M180 20 V380 M220 20 V380 M260 20 V380 M300 20 V380 M340 20 V380"/>
     </g>
-    <!-- солнце с полосками -->
-    <circle cx="200" cy="225" r="105" fill="url(#sun)"/>
-    <g fill="#1a0640">
-      <rect x="80" y="232" width="240" height="4"/>
-      <rect x="80" y="250" width="240" height="6"/>
-      <rect x="80" y="268" width="240" height="8"/>
-      <rect x="80" y="286" width="240" height="11"/>
+    <!-- бегущая полоса сканера -->
+    <rect class="scan" x="20" y="0" width="360" height="30" fill="#5ee7ff" opacity=".06"/>
+
+    <!-- GG WP -->
+    <g class="gg" filter="url(#glow)" font-family="'Exo 2', 'Arial Black', sans-serif" font-style="italic" font-weight="900" text-anchor="middle">
+      <text x="196" y="112" font-size="68" fill="none" stroke="#ffd166" stroke-width="3">GG</text>
+      <text x="196" y="140" font-size="20" fill="#5ee7ff" letter-spacing="4">WP · 2027</text>
     </g>
-    <!-- пол с сеткой -->
-    <rect x="20" y="300" width="360" height="90" fill="#12042e"/>
-    <g stroke="#67d8ec" stroke-width="1.2" opacity=".55">
-      <line x1="200" y1="300" x2="-200" y2="400"/><line x1="200" y1="300" x2="-60" y2="400"/>
-      <line x1="200" y1="300" x2="60" y2="400"/><line x1="200" y1="300" x2="140" y2="400"/>
-      <line x1="200" y1="300" x2="200" y2="400"/><line x1="200" y1="300" x2="260" y2="400"/>
-      <line x1="200" y1="300" x2="340" y2="400"/><line x1="200" y1="300" x2="460" y2="400"/>
-      <line x1="200" y1="300" x2="600" y2="400"/>
+
+    <!-- прицел-снежинка -->
+    <g class="scope" filter="url(#glow)" stroke="#ff3d6e" stroke-width="2.5" fill="none" stroke-linecap="round">
+      <circle cx="330" cy="78" r="26"/>
+      <g transform="translate(330 78)">
+        <use href="#spoke"/><use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(120)"/>
+        <use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(240)"/><use href="#spoke" transform="rotate(300)"/>
+      </g>
+      <circle cx="330" cy="78" r="3" fill="#ff3d6e"/>
     </g>
-    <g clip-path="url(#floor)"><g class="grid" stroke="#e45fd0" stroke-width="1.2" opacity=".5">
-      <line x1="20" y1="290" x2="380" y2="290"/><line x1="20" y1="306" x2="380" y2="306"/>
-      <line x1="20" y1="322" x2="380" y2="322"/><line x1="20" y1="342" x2="380" y2="342"/>
-      <line x1="20" y1="366" x2="380" y2="366"/><line x1="20" y1="386" x2="380" y2="386"/>
+
+    <!-- геймпад -->
+    <g class="pad">
+      <path filter="url(#glow)" d="M118 196 C150 182 250 182 282 196 C326 206 348 292 326 320 C310 340 286 332 270 306 L130 306 C114 332 90 340 74 320 C52 292 74 206 118 196Z" fill="#0b1426" stroke="#5ee7ff" stroke-width="4" stroke-linejoin="round"/>
+      <!-- крестовина -->
+      <path filter="url(#glow)" d="M124 232 h14 v-14 h14 v14 h14 v14 h-14 v14 h-14 v-14 h-14z" fill="none" stroke="#ff3d6e" stroke-width="3" stroke-linejoin="round"/>
+      <!-- кнопки -->
+      <g filter="url(#glow)">
+        <circle class="blink" cx="268" cy="222" r="8" fill="#ffd166"/>
+        <circle class="blink k2" cx="288" cy="242" r="8" fill="#ff3d6e"/>
+        <circle class="blink k3" cx="268" cy="262" r="8" fill="#5ee7ff"/>
+        <circle class="blink" cx="248" cy="242" r="8" fill="#ffffff"/>
+      </g>
+      <!-- стики -->
+      <g fill="#0b1426" stroke="#5ee7ff" stroke-width="3" filter="url(#glow)">
+        <circle cx="168" cy="282" r="15"/><circle cx="232" cy="282" r="15"/>
+      </g>
+      <circle cx="168" cy="282" r="5" fill="#5ee7ff"/>
+      <circle cx="232" cy="282" r="5" fill="#5ee7ff"/>
+      <!-- индикатор -->
+      <rect x="186" y="214" width="28" height="6" rx="3" fill="#ff3d6e" class="blink k2"/>
+
+      <!-- новогодняя шапка на геймпаде -->
+      <g transform="translate(84 176) rotate(-22)">
+        <path d="M0 44 C8 14 34 -6 58 2 C70 8 74 28 72 46 Z" fill="#ff3d6e" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="-6" y="40" width="84" height="14" rx="7" fill="#ffffff"/>
+        <circle cx="76" cy="50" r="8" fill="#ffffff"/>
+      </g>
     </g>
-    </g>
-    <!-- неоновая ёлка -->
-    <g class="tree" filter="url(#glow)" fill="none" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M200 92 L152 168 L176 168 L132 238 L162 238 L116 316 L284 316 L238 238 L268 238 L224 168 L248 168 Z" stroke="#67d8ec" stroke-width="4" fill="#0e0820" fill-opacity=".55"/>
-      <path d="M190 316 V342 H210 V316" stroke="#67d8ec" stroke-width="4"/>
-      <path d="M200 64 L207 80 L224 81 L211 92 L215 109 L200 100 L185 109 L189 92 L176 81 L193 80 Z" stroke="#fde68a" stroke-width="3"/>
-      <path d="M160 200 Q200 214 236 194" stroke="#a78bfa" stroke-width="3"/>
-      <path d="M146 276 Q205 294 256 270" stroke="#a855f7" stroke-width="3"/>
-    </g>
-    <g filter="url(#glow)">
-      <circle class="blink" cx="186" cy="150" r="6" fill="#e45fd0"/>
-      <circle class="blink k2" cx="214" cy="186" r="6" fill="#fde68a"/>
-      <circle class="blink k3" cx="172" cy="222" r="6" fill="#67d8ec"/>
-      <circle class="blink" cx="228" cy="250" r="6" fill="#e45fd0"/>
-      <circle class="blink k2" cx="160" cy="290" r="6" fill="#a78bfa"/>
-      <circle class="blink k3" cx="244" cy="298" r="6" fill="#fde68a"/>
+
+    <!-- снежинки/пиксели -->
+    <g fill="#eef8ff" opacity=".8">
+      <rect x="60" y="70" width="4" height="4"/><rect x="110" y="40" width="3" height="3"/>
+      <rect x="352" y="170" width="4" height="4"/><rect x="48" y="350" width="3" height="3"/>
+      <rect x="340" y="350" width="4" height="4"/><rect x="40" y="200" width="3" height="3"/>
     </g>
   </g>
-  <rect x="20" y="20" width="360" height="360" rx="34" fill="none" stroke="#c084fc" stroke-width="2.5" filter="url(#glow)"/>
+  <rect x="20" y="20" width="360" height="360" rx="30" fill="none" stroke="#5ee7ff" stroke-width="2.5" filter="url(#glow)"/>
+  <!-- уголки рамки как в HUD -->
+  <g stroke="#ff3d6e" stroke-width="4" fill="none" filter="url(#glow)">
+    <path d="M28 70 V28 H70"/><path d="M330 28 H372 V70"/><path d="M28 330 V372 H70"/><path d="M330 372 H372 V330"/>
+  </g>
 </svg>

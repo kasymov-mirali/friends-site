@@ -1,72 +1,124 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-  <!-- Катя: корона королевы и бокалы шампанского -->
+  <!-- Катя: салон красоты — зеркало с лампочками, помада, кисть, духи, новогодний бант -->
   <defs>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff1c9"/>
-      <stop offset=".45" stop-color="#f7c873"/>
-      <stop offset="1" stop-color="#b9822c"/>
-    </linearGradient>
     <radialGradient id="halo" cx="50%" cy="45%" r="50%">
-      <stop offset="0" stop-color="#ff5fa2" stop-opacity=".5"/>
+      <stop offset="0" stop-color="#ff5fa2" stop-opacity=".3"/>
       <stop offset="1" stop-color="#ff5fa2" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff6dc" stop-opacity=".95"/>
-      <stop offset="1" stop-color="#f7c873" stop-opacity=".95"/>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1c9"/>
+      <stop offset=".5" stop-color="#f7c873"/>
+      <stop offset="1" stop-color="#c8913a"/>
     </linearGradient>
-    <path id="sp" d="M0,-14 Q1.8,-1.8 14,0 Q1.8,1.8 0,14 Q-1.8,1.8 -14,0 Q-1.8,-1.8 0,-14Z"/>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe4ef"/>
+      <stop offset=".5" stop-color="#f9c3d8"/>
+      <stop offset="1" stop-color="#e99bbb"/>
+    </linearGradient>
+    <linearGradient id="perfume" x1="0" x2="1">
+      <stop offset="0" stop-color="#ff8fbf" stop-opacity=".9"/>
+      <stop offset=".5" stop-color="#ffd1e3" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ff5fa2" stop-opacity=".9"/>
+    </linearGradient>
+    <path id="sp" d="M0,-10 Q1.3,-1.3 10,0 Q1.3,1.3 0,10 Q-1.3,1.3 -10,0 Q-1.3,-1.3 0,-10Z"/>
   </defs>
   <style>
-    .crown { transform-origin: 200px 190px; animation: bob 4s ease-in-out infinite; }
-    @keyframes bob { 0%,100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-8px); } }
+    .bulb { animation: bl 1.8s ease-in-out infinite; }
+    .b2 { animation-delay: .6s; } .b3 { animation-delay: 1.2s; }
+    @keyframes bl { 50% { opacity: .45; } }
     .tw { transform-box: fill-box; transform-origin: center; animation: tw 2s ease-in-out infinite; }
-    .d1 { animation-delay: .5s; } .d2 { animation-delay: 1s; } .d3 { animation-delay: 1.5s; }
-    @keyframes tw { 0%,100% { transform: scale(.3); opacity: .2; } 50% { transform: scale(1); opacity: 1; } }
-    .bub { animation: up 2.4s linear infinite; }
-    .u2 { animation-delay: .8s; } .u3 { animation-delay: 1.6s; }
-    @keyframes up { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-40px); opacity: 0; } }
+    .t2 { animation-delay: .7s; } .t3 { animation-delay: 1.4s; }
+    @keyframes tw { 0%, 100% { transform: scale(.3); opacity: .2; } 50% { transform: scale(1); opacity: 1; } }
+    .brush { transform-box: fill-box; transform-origin: 90% 90%; animation: dab 2.6s ease-in-out infinite; }
+    @keyframes dab { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-8deg); } }
+    .mist { animation: mist 2.6s ease-out infinite; }
+    @keyframes mist { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(-16px, -8px); } }
+    .glare { animation: glare 4s ease-in-out infinite; }
+    @keyframes glare { 0%, 100% { transform: translateX(-30px); opacity: 0; } 40% { opacity: .55; } 70% { transform: translateX(60px); opacity: 0; } }
   </style>
-  <circle cx="200" cy="190" r="185" fill="url(#halo)"/>
-  <!-- корона -->
-  <g class="crown">
-    <path d="M100 230 L84 104 L148 166 L200 76 L252 166 L316 104 L300 230 Z" fill="url(#gold)" stroke="#8a5a1c" stroke-width="3" stroke-linejoin="round"/>
-    <rect x="96" y="222" width="208" height="34" rx="8" fill="url(#gold)" stroke="#8a5a1c" stroke-width="3"/>
-    <circle cx="84" cy="100" r="11" fill="#ff5fa2" stroke="#fff" stroke-width="3"/>
-    <circle cx="200" cy="70" r="13" fill="#ff5fa2" stroke="#fff" stroke-width="3"/>
-    <circle cx="316" cy="100" r="11" fill="#ff5fa2" stroke="#fff" stroke-width="3"/>
-    <ellipse cx="200" cy="239" rx="15" ry="10" fill="#ff5fa2"/>
-    <ellipse cx="148" cy="239" rx="10" ry="7" fill="#f472b6"/>
-    <ellipse cx="252" cy="239" rx="10" ry="7" fill="#f472b6"/>
-    <circle cx="118" cy="239" r="5" fill="#fff"/>
-    <circle cx="282" cy="239" r="5" fill="#fff"/>
-    <path d="M200 120 l10 30 h-20z" fill="#ff5fa2" opacity=".8"/>
-    <path d="M110 212 Q200 190 290 212" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>
+
+  <circle cx="200" cy="180" r="190" fill="url(#halo)"/>
+
+  <!-- зеркало: золотая рамка, лампочки -->
+  <rect x="96" y="44" width="208" height="246" rx="104" fill="url(#gold)"/>
+  <rect x="110" y="58" width="180" height="218" rx="90" fill="url(#glass)"/>
+  <clipPath id="mir"><rect x="110" y="58" width="180" height="218" rx="90"/></clipPath>
+  <g clip-path="url(#mir)">
+    <rect class="glare" x="150" y="40" width="26" height="260" fill="#ffffff" transform="skewX(-18)"/>
+    <!-- отражение: силуэт с укладкой -->
+    <g opacity=".35" fill="#c2537f">
+      <path d="M152 276 C152 236 174 214 200 214 C226 214 248 236 248 276Z"/>
+      <ellipse cx="200" cy="170" rx="34" ry="40"/>
+      <path d="M160 176 C150 132 176 112 200 112 C228 112 252 134 240 178 C236 156 222 140 200 140 C178 140 164 156 160 176Z"/>
+    </g>
   </g>
-  <!-- бокалы -->
-  <g transform="rotate(-12 150 300)">
-    <path d="M128 262 h44 l-6 52 a16 16 0 0 1 -32 0 z" fill="url(#glass)" stroke="#fff" stroke-width="2"/>
-    <rect x="148" y="328" width="4" height="40" fill="#fff"/>
-    <rect x="134" y="366" width="32" height="5" rx="2" fill="#fff"/>
-    <circle class="bub" cx="146" cy="300" r="2.5" fill="#fff"/>
-    <circle class="bub u2" cx="156" cy="306" r="2" fill="#fff"/>
+  <g fill="#fff7e0" stroke="#e8b45c" stroke-width="1.5">
+    <circle class="bulb" cx="100" cy="132" r="8"/>
+    <circle class="bulb b2" cx="98" cy="170" r="8"/>
+    <circle class="bulb b3" cx="100" cy="208" r="8"/>
+    <circle class="bulb b2" cx="300" cy="132" r="8"/>
+    <circle class="bulb b3" cx="302" cy="170" r="8"/>
+    <circle class="bulb" cx="300" cy="208" r="8"/>
+    <circle class="bulb b3" cx="128" cy="76" r="8"/>
+    <circle class="bulb" cx="162" cy="52" r="8"/>
+    <circle class="bulb b2" cx="200" cy="46" r="8"/>
+    <circle class="bulb b3" cx="238" cy="52" r="8"/>
+    <circle class="bulb" cx="272" cy="76" r="8"/>
   </g>
-  <g transform="rotate(12 250 300)">
-    <path d="M228 262 h44 l-6 52 a16 16 0 0 1 -32 0 z" fill="url(#glass)" stroke="#fff" stroke-width="2"/>
-    <rect x="248" y="328" width="4" height="40" fill="#fff"/>
-    <rect x="234" y="366" width="32" height="5" rx="2" fill="#fff"/>
-    <circle class="bub u3" cx="246" cy="300" r="2.5" fill="#fff"/>
-    <circle class="bub" cx="256" cy="304" r="2" fill="#fff"/>
+  <!-- новогодний бант на зеркале -->
+  <g transform="translate(200 36)">
+    <path d="M0 0 C-26 -22 -42 -6 -30 6 C-20 14 -8 6 0 0 C8 6 20 14 30 6 C42 -6 26 -22 0 0Z" fill="#e11d74" stroke="#a3124f" stroke-width="2"/>
+    <path d="M-4 2 L-16 30 L-8 26 L-4 34 L0 6Z M4 2 L16 30 L8 26 L4 34 L0 6Z" fill="#e11d74" stroke="#a3124f" stroke-width="1.5"/>
+    <circle r="6" fill="#ff5fa2" stroke="#a3124f" stroke-width="2"/>
   </g>
-  <!-- блёстки -->
+
+  <!-- столик -->
+  <rect x="40" y="300" width="320" height="16" rx="8" fill="#f7c873"/>
+  <rect x="40" y="300" width="320" height="5" rx="2.5" fill="#fff1c9"/>
+  <path d="M60 316 H340 L330 400 H70Z" fill="#3a0f2a"/>
+
+  <!-- духи -->
+  <g transform="translate(96 248)">
+    <rect x="-8" y="-20" width="16" height="14" rx="2" fill="url(#gold)"/>
+    <path d="M-28 -6 H28 C34 -6 38 -2 38 4 V40 C38 48 32 52 26 52 H-26 C-32 52 -38 48 -38 40 V4 C-38 -2 -34 -6 -28 -6Z" fill="url(#perfume)" stroke="#ffffff" stroke-width="1.5"/>
+    <path d="M-28 2 V40" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+    <text x="2" y="30" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-size="12" font-weight="700" fill="#7a1747">Katya</text>
+    <g class="mist" fill="#ffffff">
+      <circle cx="-16" cy="-24" r="2"/><circle cx="-22" cy="-30" r="1.6"/><circle cx="-12" cy="-34" r="1.3"/><circle cx="-26" cy="-22" r="1.2"/>
+    </g>
+  </g>
+
+  <!-- помада -->
+  <g transform="translate(176 300) rotate(-8)">
+    <rect x="-12" y="-28" width="24" height="28" rx="3" fill="url(#gold)"/>
+    <rect x="-10" y="-46" width="20" height="20" rx="2" fill="#c9cdd6"/>
+    <path d="M-8 -46 V-64 C-8 -70 4 -74 8 -66 V-46Z" fill="#d1194f"/>
+    <path d="M-5 -48 V-62" stroke="#ff8fb1" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- палетка теней -->
+  <g transform="translate(232 284)">
+    <rect x="0" y="0" width="70" height="16" rx="5" fill="#2a0a1f" stroke="#f7c873" stroke-width="1.5"/>
+    <circle cx="12" cy="8" r="5" fill="#ff9ec4"/><circle cx="26" cy="8" r="5" fill="#f7c873"/>
+    <circle cx="40" cy="8" r="5" fill="#c2537f"/><circle cx="54" cy="8" r="5" fill="#ffe0ec"/>
+  </g>
+
+  <!-- кисть для макияжа -->
+  <g class="brush">
+    <path d="M354 300 L300 210" stroke="#2a0a1f" stroke-width="10" stroke-linecap="round"/>
+    <path d="M304 216 L294 200" stroke="url(#gold)" stroke-width="13" stroke-linecap="butt"/>
+    <path d="M296 202 C278 190 274 166 290 158 C306 150 318 172 306 196Z" fill="#ffb8d2" stroke="#e07aa4" stroke-width="1.5"/>
+    <circle cx="290" cy="168" r="3" fill="#fff" opacity=".7"/>
+  </g>
+
+  <!-- блёстки и снег -->
   <g fill="#f7c873">
-    <use class="tw" href="#sp" x="60" y="190"/>
-    <use class="tw d1" href="#sp" x="340" y="200"/>
-    <use class="tw d2" href="#sp" x="200" y="300"/>
-    <use class="tw d3" href="#sp" x="330" y="330"/>
+    <use class="tw" href="#sp" x="52" y="80"/>
+    <use class="tw t2" href="#sp" x="350" y="100"/>
+    <use class="tw t3" href="#sp" x="44" y="200"/>
   </g>
   <g fill="#ffffff">
-    <use class="tw d2" href="#sp" x="50" y="300"/>
-    <use class="tw d3" href="#sp" x="330" y="40"/>
-    <use class="tw d1" href="#sp" x="70" y="40"/>
+    <use class="tw t3" href="#sp" x="356" y="260" transform="scale(1)"/>
+    <circle cx="70" cy="140" r="2.5"/><circle cx="336" cy="40" r="2"/><circle cx="30" cy="40" r="2"/>
   </g>
 </svg>

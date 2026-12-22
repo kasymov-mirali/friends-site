@@ -5,16 +5,16 @@
 // ============================================================
 
 window.FRIENDS = [
-  { slug: "vadim",    name: "Вадим",   vibe: "монтажёр", colors: ["#0c0c0c", "#f2f2f2", "#bdbdbd"], font: "Oswald" },
+  { slug: "vadim",    name: "Вадим",   vibe: "клоун и монтажёр", colors: ["#0c0c0c", "#f2f2f2", "#bdbdbd"], font: "Oswald" },
   { slug: "zukha",    name: "Зуха",    vibe: "изумрудный парень",         colors: ["#06231c", "#10b981", "#a855f7"], font: "Raleway" },
   { slug: "lili",     name: "Лили",    vibe: "легенда",            colors: ["#2b1408", "#e07a1f", "#f4c95d"], font: "Lora" },
-  { slug: "slava",    name: "Слава",   vibe: "просто лучший)",            colors: ["#0e0820", "#e45fd0", "#67d8ec"], font: "Exo 2" },
+  { slug: "slava",    name: "Слава",   vibe: "просто лучший)",            colors: ["#070b18", "#ff3d6e", "#5ee7ff"], font: "Exo 2" },
   { slug: "anton",    name: "Антон",   vibe: "чистый вайбкодинг",        colors: ["#0b0f0c", "#39ff88", "#7dd3fc"], font: "JetBrains Mono" },
-  { slug: "ira",      name: "Ира",     vibe: "жёсткий вайб",             colors: ["#0e1013", "#c7d0db", "#38bdf8"], font: "Unbounded" },
-  { slug: "katya",    name: "Катя",    vibe: "slay queen",               colors: ["#2a0a1f", "#ff5fa2", "#f7c873"], font: "Playfair Display" },
+  { slug: "ira",      name: "Ира",     vibe: "мамми-вайб 💅",            colors: ["#1c0a10", "#d1193f", "#e8c4b0"], font: "Montserrat Alternates" },
+  { slug: "katya",    name: "Катя",    vibe: "салон красоты",               colors: ["#2a0a1f", "#ff5fa2", "#f7c873"], font: "Playfair Display" },
   { slug: "katyusha", name: "Катюша",  vibe: "добрая душа",              colors: ["#2b2224", "#d9a3ae", "#a9cfc2"], font: "Nunito" },
-  { slug: "lena",     name: "Лена",    vibe: "подруга-бомба",            colors: ["#1a0b2e", "#ff3e8a", "#ffe14d"], font: "Rubik" },
-  { slug: "lyokha",   name: "Лёха",    vibe: "богатый вайб",             colors: ["#0b0f1a", "#c9b282", "#e6dcc6"], font: "Prata" }
+  { slug: "lena",     name: "Лена",    vibe: "мемчик 6 7",            colors: ["#1a0b2e", "#ff3e8a", "#ffe14d"], font: "Rubik" },
+  { slug: "lyokha",   name: "Лёха",    vibe: "техподдержка",             colors: ["#0b1220", "#3b82f6", "#34d399"], font: "IBM Plex Sans" }
 ];
 
 // Момент Нового года (местное время). Меняется в одном месте.

@@ -15,16 +15,16 @@
   // Настройки частиц для каждой темы
   var STYLES = {
     home:     { kinds: ["snow"], colors: ["#ffffff"] },
-    vadim:    { kinds: ["snow"], colors: ["#ffffff", "#ffffff", "#ffffff", "#ffffff", "#9a9a9a", "#d11a1a"] },
+    vadim:    { kinds: ["snow", "snow", "confetti"], colors: ["#ffffff", "#ffffff", "#9a9a9a", "#d11a1a"] },
     zukha:    { kinds: ["snow", "gem"], colors: ["#d1fae5", "#10b981", "#c084fc"] },
     lili:     { kinds: ["leaf", "snow"], colors: ["#e07a1f", "#c2410c", "#f4c95d", "#9a3412", "#ffffff"] },
-    slava:    { kinds: ["glow", "snow"], colors: ["#e45fd0", "#67d8ec", "#a78bfa", "#f3ecff"] },
+    slava:    { kinds: ["glow", "snow"], colors: ["#ff3d6e", "#5ee7ff", "#ffd166", "#eef8ff"] },
     anton:    { kinds: ["code"], colors: ["#39ff88", "#7dd3fc"] },
-    ira:      { kinds: ["shard", "snow"], colors: ["#e5e7eb", "#94a3b8", "#38bdf8"] },
+    ira:      { kinds: ["heart", "sparkle", "snow"], colors: ["#d1193f", "#e8c4b0", "#ffd6a5", "#ffffff"] },
     katya:    { kinds: ["sparkle", "snow"], colors: ["#ff5fa2", "#f7c873", "#ffffff"] },
     katyusha: { kinds: ["snow", "snow", "heart"], colors: ["#f1e4dd", "#d9a3ae", "#a9cfc2"] },
     lena:     { kinds: ["confetti"], colors: ["#ff3e8a", "#ffe14d", "#3ee0ff", "#7c3aed", "#ffffff"] },
-    lyokha:   { kinds: ["snow", "snow", "sparkle"], colors: ["#efe9dd", "#c9b282", "#9aa6c4"] }
+    lyokha:   { kinds: ["snow", "snow", "code"], colors: ["#e6eefc", "#3b82f6", "#34d399"] }
   };
   var style = STYLES[theme] || STYLES.home;
   var CODE = ["0", "1", "{", "}", ";", "=>", "</>", "()", "*", "2027"];

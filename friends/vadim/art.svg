@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-  <!-- Вадим: пушистик-монтажёр в стиле Чихнят — новогодняя шапка и хлопушка -->
+  <!-- Вадим: пушистик-клоун в стиле Чихнят — красный нос, жабо, колпак, жонглирует ёлочными шарами -->
   <style>
-    .clap { transform-box: fill-box; transform-origin: 0% 100%; animation: clap 3.2s ease-in-out infinite; }
-    @keyframes clap { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-24deg); } 86% { transform: rotate(0); } }
+    .nose { transform-box: fill-box; transform-origin: center; animation: honk 2.8s ease-in-out infinite; }
+    @keyframes honk { 0%, 80%, 100% { transform: scale(1); } 86% { transform: scale(1.25); } 92% { transform: scale(.95); } }
     .blink { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
     @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
     .pom { transform-box: fill-box; transform-origin: center; animation: pom 2.6s ease-in-out infinite alternate; }
@@ -14,11 +14,9 @@
   <defs>
     <path id="sp" d="M0,-10 Q1.3,-1.3 10,0 Q1.3,1.3 0,10 Q-1.3,1.3 -10,0 Q-1.3,-1.3 0,-10Z"/>
   </defs>
-  <g opacity=".9">
-    <path d="M18 150 Q200 40 382 150" fill="none" stroke="#2b2b2b" stroke-width="34"/>
-    <path d="M18 150 Q200 40 382 150" fill="none" stroke="#f2f2f2" stroke-width="5" stroke-dasharray="7 11" transform="translate(0 -11)"/>
-    <path d="M18 150 Q200 40 382 150" fill="none" stroke="#f2f2f2" stroke-width="5" stroke-dasharray="7 11" transform="translate(0 11)"/>
-  </g>
+  <g opacity=".95"><path d="M200 200 L-30.0 200.0 A230 230 0 0 1 -22.2 140.5 Z" fill="#262626"/><path d="M200 200 L-22.2 140.5 A230 230 0 0 1 0.8 85.0 Z" fill="#1c1c1c"/><path d="M200 200 L0.8 85.0 A230 230 0 0 1 37.4 37.4 Z" fill="#262626"/><path d="M200 200 L37.4 37.4 A230 230 0 0 1 85.0 0.8 Z" fill="#1c1c1c"/><path d="M200 200 L85.0 0.8 A230 230 0 0 1 140.5 -22.2 Z" fill="#262626"/><path d="M200 200 L140.5 -22.2 A230 230 0 0 1 200.0 -30.0 Z" fill="#1c1c1c"/><path d="M200 200 L200.0 -30.0 A230 230 0 0 1 259.5 -22.2 Z" fill="#262626"/><path d="M200 200 L259.5 -22.2 A230 230 0 0 1 315.0 0.8 Z" fill="#1c1c1c"/><path d="M200 200 L315.0 0.8 A230 230 0 0 1 362.6 37.4 Z" fill="#262626"/><path d="M200 200 L362.6 37.4 A230 230 0 0 1 399.2 85.0 Z" fill="#1c1c1c"/><path d="M200 200 L399.2 85.0 A230 230 0 0 1 422.2 140.5 Z" fill="#262626"/><path d="M200 200 L422.2 140.5 A230 230 0 0 1 430.0 200.0 Z" fill="#1c1c1c"/></g>
+  <g opacity=".9"><circle cx="-14" cy="200" r="17" fill="#d11a1a"/><circle cx="20" cy="200" r="17" fill="#f2f2f2"/><circle cx="54" cy="200" r="17" fill="#d11a1a"/><circle cx="88" cy="200" r="17" fill="#f2f2f2"/><circle cx="122" cy="200" r="17" fill="#d11a1a"/><circle cx="156" cy="200" r="17" fill="#f2f2f2"/><circle cx="190" cy="200" r="17" fill="#d11a1a"/><circle cx="224" cy="200" r="17" fill="#f2f2f2"/><circle cx="258" cy="200" r="17" fill="#d11a1a"/><circle cx="292" cy="200" r="17" fill="#f2f2f2"/><circle cx="326" cy="200" r="17" fill="#d11a1a"/><circle cx="360" cy="200" r="17" fill="#f2f2f2"/><circle cx="394" cy="200" r="17" fill="#d11a1a"/></g>
+  <rect x="0" y="200" width="400" height="200" fill="#0c0c0c"/>
   <g stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round" fill="#cfcfd4">
     <path d="M166 344 l-5 30 l-14 6 h22 l4 -8 l4 8 h16 l-10 -6 l-3 -30z"/>
     <path d="M230 344 l5 30 l14 6 h-22 l-4 -8 l-4 8 h-16 l10 -6 l3 -30z"/>
@@ -30,50 +28,69 @@
   <polyline points="296.5,289.4 287.2,292.4 290.3,301.5 282.2,304.2 280.0,310.5 274.8,314.3 274.8,322.9 266.9,323.8 269.4,336.3 257.8,331.7 259.3,345.0 249.2,340.4 246.1,347.8 238.0,344.3 235.1,353.7 227.5,349.2 222.8,354.8 216.6,353.7 211.1,357.7 204.9,353.4 199.1,358.0 193.4,354.5 186.0,364.2 182.6,349.2 175.2,354.6 171.9,345.2 162.4,353.6 161.6,340.5 153.1,343.8 151.8,334.2 138.4,342.7 141.8,327.9 131.8,329.7 134.6,317.9 124.7,318.3 123.7,310.9 117.9,307.0 120.0,298.1 107.5,297.2 113.7,287.0 105.6,283.0" fill="none" stroke="#151515" stroke-width="1.4" stroke-linejoin="round" opacity=".7"/>
   <g fill="none" stroke="#151515" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M120.3 276.0 l9.9 12.8 l9.9 -12.8 l9.9 12.8"/><path d="M147.9 233.2 l7.3 9.3 l7.3 -9.3 l7.3 9.3 l7.3 -9.3 l7.3 9.3"/><path d="M192.2 318.1 l9.4 12.1 l9.4 -12.1 l9.4 12.1 l9.4 -12.1 l9.4 12.1"/><path d="M219.9 335.0 l10.0 12.9 l10.0 -12.9 l10.0 12.9 l10.0 -12.9 l10.0 12.9"/><path d="M239.9 290.9 l6.8 8.7 l6.8 -8.7 l6.8 8.7 l6.8 -8.7 l6.8 8.7"/><path d="M251.1 258.5 l9.3 11.9 l9.3 -11.9 l9.3 11.9 l9.3 -11.9"/><path d="M118.9 302.3 l8.4 10.8 l8.4 -10.8 l8.4 10.8 l8.4 -10.8 l8.4 10.8"/></g>
   <g fill="none" stroke="#8d8d99" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M252.5 327.2 l6.6 8.5 l6.6 -8.5 l6.6 8.5"/><path d="M166.3 282.4 l8.9 11.4 l8.9 -11.4 l8.9 11.4"/><path d="M212.5 337.4 l7.2 9.2 l7.2 -9.2 l7.2 9.2"/><path d="M272.8 296.3 l7.3 9.4 l7.3 -9.4 l7.3 9.4"/><path d="M248.1 319.3 l8.7 11.2 l8.7 -11.2 l8.7 11.2"/><path d="M263.1 298.9 l8.2 10.5 l8.2 -10.5 l8.2 10.5 l8.2 -10.5"/></g>
+  <g fill="#151515">
+    <path d="M172 188 l5 9 l-5 9 l-5 -9z"/><path d="M172 222 l5 9 l-5 9 l-5 -9z"/>
+    <path d="M228 188 l5 9 l-5 9 l-5 -9z"/><path d="M228 222 l5 9 l-5 9 l-5 -9z"/>
+  </g>
   <g class="blink">
     <ellipse cx="172" cy="214" rx="11" ry="13" fill="#111"/>
     <ellipse cx="228" cy="214" rx="11" ry="13" fill="#111"/>
     <circle cx="176" cy="209" r="3.5" fill="#fff"/>
     <circle cx="232" cy="209" r="3.5" fill="#fff"/>
   </g>
-  <ellipse cx="200" cy="240" rx="12" ry="10" fill="#b48e98"/>
-  <path d="M192 236 l16 8 M194 244 l12 -8 M197 233 l6 14" stroke="#3a2a30" stroke-width="1.3" stroke-linecap="round"/>
-  <path d="M200 250 v8 M192 262 q8 -6 16 0" stroke="#151515" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <g transform="translate(200 288)">
-    <path d="M0 0 L-20 -11 L-20 11 Z M0 0 L20 -11 L20 11 Z" fill="#d11a1a" stroke="#151515" stroke-width="2" stroke-linejoin="round"/>
-    <circle r="5" fill="#a01010" stroke="#151515" stroke-width="2"/>
+  <path d="M174 256 Q200 284 226 256" fill="#d11a1a" stroke="#151515" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M182 260 Q200 272 218 260" fill="#ffffff"/>
+  <g class="nose">
+    <circle cx="200" cy="240" r="15" fill="#d11a1a" stroke="#151515" stroke-width="2"/>
+    <ellipse cx="195" cy="234" rx="5" ry="3.5" fill="#ffffff" opacity=".7"/>
   </g>
-  <g transform="translate(96 296) rotate(-10) scale(.74)">
-    <rect x="0" y="16" width="96" height="62" rx="4" fill="#151515" stroke="#f2f2f2" stroke-width="2"/>
-    <line x1="8" y1="38" x2="88" y2="38" stroke="#f2f2f2" stroke-width="1.2" opacity=".6"/>
-    <line x1="8" y1="58" x2="88" y2="58" stroke="#f2f2f2" stroke-width="1.2" opacity=".6"/>
-    <text x="10" y="33" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#f2f2f2">СЦЕНА 2027</text>
-    <text x="10" y="53" font-family="Arial, sans-serif" font-size="10" fill="#f2f2f2">ДУБЛЬ 1</text>
-    <text x="10" y="72" font-family="Arial, sans-serif" font-size="10" fill="#d11a1a" font-weight="700">НОВЫЙ ГОД</text>
-    <rect x="0" y="4" width="96" height="12" fill="#f2f2f2" stroke="#151515" stroke-width="1.5"/>
-    <path d="M10 4 l8 12 M28 4 l8 12 M46 4 l8 12 M64 4 l8 12 M82 4 l8 12" stroke="#151515" stroke-width="6"/>
-    <g class="clap">
-      <rect x="0" y="-9" width="96" height="12" fill="#f2f2f2" stroke="#151515" stroke-width="1.5"/>
-      <path d="M8 -9 l8 12 M26 -9 l8 12 M44 -9 l8 12 M62 -9 l8 12 M80 -9 l8 12" stroke="#151515" stroke-width="6"/>
+  <g><ellipse cx="132.2" cy="296.0" rx="15" ry="11" fill="#f2f2f2" stroke="#151515" stroke-width="2"/><ellipse cx="139.1" cy="299.9" rx="15" ry="11" fill="#ffffff" stroke="#151515" stroke-width="2"/><ellipse cx="150.2" cy="303.2" rx="15" ry="11" fill="#f2f2f2" stroke="#151515" stroke-width="2"/><ellipse cx="164.7" cy="305.8" rx="15" ry="11" fill="#ffffff" stroke="#151515" stroke-width="2"/><ellipse cx="181.7" cy="307.4" rx="15" ry="11" fill="#f2f2f2" stroke="#151515" stroke-width="2"/><ellipse cx="200.0" cy="308.0" rx="15" ry="11" fill="#ffffff" stroke="#151515" stroke-width="2"/><ellipse cx="218.3" cy="307.4" rx="15" ry="11" fill="#f2f2f2" stroke="#151515" stroke-width="2"/><ellipse cx="235.3" cy="305.8" rx="15" ry="11" fill="#ffffff" stroke="#151515" stroke-width="2"/><ellipse cx="249.8" cy="303.2" rx="15" ry="11" fill="#f2f2f2" stroke="#151515" stroke-width="2"/><ellipse cx="260.9" cy="299.9" rx="15" ry="11" fill="#ffffff" stroke="#151515" stroke-width="2"/><ellipse cx="267.8" cy="296.0" rx="15" ry="11" fill="#f2f2f2" stroke="#151515" stroke-width="2"/></g>
+  <g fill="#d11a1a" stroke="#151515" stroke-width="1.6">
+    <circle cx="160" cy="292" r="3.5"/><circle cx="200" cy="300" r="3.5"/><circle cx="240" cy="292" r="3.5"/>
+  </g>
+  <circle cx="200" cy="322" r="7" fill="#151515"/>
+  <circle cx="200" cy="344" r="7" fill="#d11a1a" stroke="#151515" stroke-width="1.6"/>
+  <polygon points="111.7,214.0 108.6,218.4 109.5,226.1 101.1,224.5 96.0,230.5 90.7,224.9 84.5,224.0 83.2,218.5 75.3,214.0 83.9,209.8 85.2,204.6 90.7,203.0 96.0,199.0 101.0,203.7 108.1,203.3 108.4,209.6 114.1,214.0" fill="#ffffff" stroke="#151515" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="319.9,214.0 316.7,218.5 316.1,224.7 309.2,224.8 304.0,229.4 298.7,225.0 291.2,225.4 290.8,218.7 287.9,214.0 291.1,209.4 293.2,204.6 298.8,203.4 304.0,199.4 308.8,204.2 316.6,202.8 316.0,209.8 321.3,214.0" fill="#ffffff" stroke="#151515" stroke-width="2" stroke-linejoin="round"/>
+  <defs>
+    <clipPath id="cone"><path d="M168 138 L212 54 L242 132 Z"/></clipPath>
+  </defs>
+  <g transform="rotate(8 206 110)">
+    <path d="M168 138 L212 54 L242 132 Z" fill="#f2f2f2" stroke="#151515" stroke-width="2.4" stroke-linejoin="round"/>
+    <g clip-path="url(#cone)" fill="#d11a1a">
+      <path d="M150 120 L260 80 L260 96 L150 136Z"/><path d="M150 92 L260 52 L260 68 L150 108Z"/>
     </g>
+    <path d="M168 138 L212 54 L242 132 Z" fill="none" stroke="#151515" stroke-width="2.4" stroke-linejoin="round"/>
+    <g class="pom"><circle cx="212" cy="50" r="10" fill="#d11a1a" stroke="#151515" stroke-width="2"/></g>
+    <circle cx="166.0" cy="138.0" r="9.2" fill="#ffffff" stroke="#151515" stroke-width="1.6"/>
+    <circle cx="181.0" cy="136.8" r="9.5" fill="#ffffff" stroke="#151515" stroke-width="1.6"/>
+    <circle cx="196.0" cy="135.6" r="9.6" fill="#ffffff" stroke="#151515" stroke-width="1.6"/>
+    <circle cx="211.0" cy="134.4" r="9.9" fill="#ffffff" stroke="#151515" stroke-width="1.6"/>
+    <circle cx="226.0" cy="133.2" r="9.5" fill="#ffffff" stroke="#151515" stroke-width="1.6"/>
+    <circle cx="241.0" cy="132.0" r="9.8" fill="#ffffff" stroke="#151515" stroke-width="1.6"/>
   </g>
-  <polygon points="111.7,352.0 108.6,356.4 109.5,364.1 101.1,362.5 96.0,368.5 90.7,362.9 84.5,362.0 83.2,356.5 75.3,352.0 83.9,347.8 85.2,342.6 90.7,341.0 96.0,337.0 101.0,341.7 108.1,341.3 108.4,347.6 114.1,352.0" fill="#ffffff" stroke="#151515" stroke-width="2" stroke-linejoin="round"/>
-  <polygon points="187.9,336.0 184.7,340.5 184.1,346.7 177.2,346.8 172.0,351.4 166.7,347.0 159.2,347.4 158.8,340.7 155.9,336.0 159.1,331.4 161.2,326.6 166.8,325.4 172.0,321.4 176.8,326.2 184.6,324.8 184.0,331.8 189.3,336.0" fill="#ffffff" stroke="#151515" stroke-width="2" stroke-linejoin="round"/>
-  <g transform="translate(248 118) rotate(18) scale(.66) translate(-245 -110)">
-    <path d="M150 140 C170 70 250 40 300 60 C330 72 340 110 338 150 C320 140 300 132 280 128 Z" fill="#d11a1a" stroke="#151515" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M300 64 C312 72 318 92 316 118" stroke="#8f0d0d" stroke-width="6" fill="none" opacity=".5"/>
-    <circle cx="148.0" cy="142.0" r="13.4" fill="#ffffff" stroke="#151515" stroke-width="1.8"/>
-    <circle cx="165.0" cy="144.2" r="13.7" fill="#ffffff" stroke="#151515" stroke-width="1.8"/>
-    <circle cx="182.0" cy="145.0" r="13.9" fill="#ffffff" stroke="#151515" stroke-width="1.8"/>
-    <circle cx="199.0" cy="144.0" r="14.3" fill="#ffffff" stroke="#151515" stroke-width="1.8"/>
-    <circle cx="216.0" cy="141.8" r="13.7" fill="#ffffff" stroke="#151515" stroke-width="1.8"/>
-    <circle cx="233.0" cy="139.7" r="14.3" fill="#ffffff" stroke="#151515" stroke-width="1.8"/>
-    <circle cx="250.0" cy="139.0" r="11.6" fill="#ffffff" stroke="#151515" stroke-width="1.8"/>
-    <circle cx="267.0" cy="140.1" r="12.9" fill="#ffffff" stroke="#151515" stroke-width="1.8"/>
-    <circle cx="284.0" cy="142.3" r="14.3" fill="#ffffff" stroke="#151515" stroke-width="1.8"/>
-    <rect x="146" y="138" width="146" height="12" fill="#ffffff"/>
-    <g class="pom"><circle cx="338" cy="156" r="15" fill="#ffffff" stroke="#151515" stroke-width="2"/>
-    <path d="M330 150 l6 4 l-4 4 M342 160 l4 -6" stroke="#9a9aa5" stroke-width="1.3" fill="none"/></g>
+  <!-- кудрявый парик по бокам головы -->
+  <g fill="#d11a1a" stroke="#151515" stroke-width="2">
+    <circle cx="104" cy="168" r="16"/><circle cx="94" cy="190" r="14"/><circle cx="112" cy="148" r="12"/>
+    <circle cx="296" cy="168" r="16"/><circle cx="306" cy="190" r="14"/><circle cx="288" cy="148" r="12"/>
+  </g>
+  <g>
+    <rect x="-4" y="-17" width="8" height="5" rx="1" fill="#9a9a9a" stroke="#151515" stroke-width="1"/>
+    <circle r="12" fill="#d11a1a" stroke="#151515" stroke-width="2"/>
+    <ellipse cx="-4" cy="-4" rx="3" ry="4.5" fill="#ffffff" opacity=".6"/>
+    <animateMotion dur="2.4s" repeatCount="indefinite" begin="0s" path="M96 196 Q200 -150 304 196" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"/>
+  </g>
+  <g>
+    <rect x="-4" y="-17" width="8" height="5" rx="1" fill="#9a9a9a" stroke="#151515" stroke-width="1"/>
+    <circle r="12" fill="#ffffff" stroke="#151515" stroke-width="2"/>
+    <ellipse cx="-4" cy="-4" rx="3" ry="4.5" fill="#d11a1a" opacity=".6"/>
+    <animateMotion dur="2.4s" repeatCount="indefinite" begin="-0.8s" path="M96 196 Q200 -150 304 196" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"/>
+  </g>
+  <g>
+    <rect x="-4" y="-17" width="8" height="5" rx="1" fill="#9a9a9a" stroke="#151515" stroke-width="1"/>
+    <circle r="12" fill="#151515" stroke="#f2f2f2" stroke-width="2"/>
+    <ellipse cx="-4" cy="-4" rx="3" ry="4.5" fill="#ffffff" opacity=".6"/>
+    <animateMotion dur="2.4s" repeatCount="indefinite" begin="-1.6s" path="M96 196 Q200 -150 304 196" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear"/>
   </g>
   <g fill="#f2f2f2">
     <use class="tw" href="#sp" x="54" y="230"/>
