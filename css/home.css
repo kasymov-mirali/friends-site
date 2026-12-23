@@ -419,7 +419,7 @@ body[data-theme="home"] {
   position: relative;
   max-width: 1000px;
   margin: 60px auto 0;
-  padding-bottom: 110px;
+  padding-bottom: 170px;
   text-align: center;
 }
 
@@ -627,19 +627,77 @@ body[data-theme="home"] {
 }
 .ball:hover img { transform: scale(1.08) rotate(-4deg); }
 
-/* Ствол и подарки */
+/* Сугроб и подарки под ёлкой */
+.xtree-snow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 70px;
+  z-index: 1;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: radial-gradient(ellipse at 50% 0%, #ffffff, #dfe8f5 70%);
+  box-shadow: 0 -6px 30px rgba(255, 255, 255, 0.15);
+}
+
 .xtree-foot {
   position: absolute;
   left: 50%;
-  bottom: 0;
+  bottom: 22px;
   transform: translateX(-50%);
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: flex-end;
-  gap: 10px;
-  font-size: clamp(30px, 5vw, 48px);
-  line-height: 1;
+  gap: 2px;
 }
+
+.gift {
+  --s: clamp(44px, 7vw, 74px);
+  width: calc(var(--s) * var(--k));
+  height: calc(var(--s) * var(--k));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+  transition: transform 0.2s;
+}
+.gift svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.gift .lid { transform-box: fill-box; transform-origin: 50% 100%; }
+.gift:hover { transform: translateY(-4px) rotate(-3deg); }
+.gift:hover .lid { animation: lid-peek 0.6s ease-in-out infinite alternate; }
+.gift.pop { animation: gift-jump 0.5s ease-out; }
+.gift.pop .lid { animation: lid-pop 0.9s cubic-bezier(.2, .9, .3, 1.2); }
+
+@keyframes lid-peek { to { transform: translateY(-4px) rotate(-4deg); } }
+@keyframes lid-pop {
+  0% { transform: none; }
+  35% { transform: translateY(-38px) rotate(-18deg); }
+  100% { transform: none; }
+}
+@keyframes gift-jump {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.15, 0.85); }
+  60% { transform: scale(0.95, 1.08) translateY(-6px); }
+  100% { transform: none; }
+}
+
+/* Конфетти и сюрпризы из подарков */
+.gift-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+.gift-conf, .gift-fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+}
+.gift-conf { width: 9px; height: 13px; margin: -6px 0 0 -4px; border-radius: 2px; }
+.gift-fly { font-size: 30px; line-height: 1; margin: -15px 0 0 -15px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4)); }
 
 @media (max-width: 700px) {
   .xtree { --b: clamp(54px, 15vw, 90px); }
