@@ -188,13 +188,14 @@ a {
 /* стекло и ореол лампочки; цвет задаётся через --c */
 .garland .glass {
   fill: var(--c);
+  filter: saturate(1.3) brightness(1.15);
   animation: bulb-on 2.4s ease-in-out infinite;
   animation-delay: var(--d);
 }
 
 .garland .halo {
   fill: var(--c);
-  opacity: 0.55;
+  opacity: 0.9;
   filter: url(#bulb-blur);
   animation: halo-on 2.4s ease-in-out infinite;
   animation-delay: var(--d);
@@ -202,17 +203,25 @@ a {
 
 .garland .shine {
   fill: #fff;
-  opacity: 0.55;
+  opacity: 0.7;
+}
+
+/* раскалённая серединка — лампочка будто светится изнутри */
+.garland .core {
+  fill: #fff;
+  opacity: 0.75;
+  animation: bulb-on 2.4s ease-in-out infinite;
+  animation-delay: var(--d);
 }
 
 @keyframes bulb-on {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+  50% { opacity: 0.55; }
 }
 
 @keyframes halo-on {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 0; }
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.25; }
 }
 
 /* ---------- Основной контейнер ---------- */

@@ -74,6 +74,9 @@ window.timeLeft = function () {
   garland.setAttribute("aria-hidden", "true");
   nav.insertAdjacentElement("afterend", garland);
 
+  // Яркие разноцветные лампочки (одинаковые на всех страницах)
+  var BULBS = ["#ff2d55", "#ffcc00", "#2bff88", "#1ec8ff", "#b45cff", "#ff8a1f", "#ff4fd8"];
+
   function drawGarland() {
     var w = window.innerWidth;
     var span = w < 600 ? 96 : 140;           // длина одной дуги
@@ -90,19 +93,20 @@ window.timeLeft = function () {
       path += " Q" + cx + " " + cy + " " + x1 + " " + top;
       hooks += '<circle class="hook" cx="' + x1 + '" cy="' + top + '" r="2.5"/>';
 
-      // 3 лампочки на дугу: точка на кривой и наклон по касательной
-      [0.22, 0.5, 0.78].forEach(function (t) {
+      // 4 лампочки на дугу: точка на кривой и наклон по касательной
+      [0.17, 0.39, 0.61, 0.83].forEach(function (t) {
         var x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
         var y = (1 - t) * (1 - t) * top + 2 * (1 - t) * t * cy + t * t * top;
         var dy = 2 * (1 - t) * (cy - top) + 2 * t * (top - cy);
         var ang = Math.atan2(dy, span) * 57.3 * 0.6;
-        var color = "var(--g" + ((k % 3) + 1) + ")";
-        var delay = ((k % 6) * 0.4).toFixed(1) + "s"; // огоньки «бегут» волной
+        var color = BULBS[k % BULBS.length];
+        var delay = ((k % 7) * 0.35).toFixed(2) + "s"; // огоньки «бегут» волной
         bulbs +=
           '<g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + ang.toFixed(1) + ')" style="--c:' + color + ";--d:" + delay + '">' +
-          '<ellipse class="halo" cx="0" cy="13" rx="9" ry="12"/>' +
+          '<ellipse class="halo" cx="0" cy="13" rx="12" ry="15"/>' +
           '<rect class="cap" x="-3" y="0" width="6" height="5" rx="1"/>' +
           '<path class="glass" d="M0 4 C5 6 6 12 4.5 17 C3.5 20 -3.5 20 -4.5 17 C-6 12 -5 6 0 4Z"/>' +
+          '<ellipse class="core" cx="0" cy="12" rx="2.2" ry="3.6"/>' +
           '<ellipse class="shine" cx="-1.8" cy="10" rx="1.2" ry="2.6"/>' +
           "</g>";
         k++;
@@ -111,7 +115,7 @@ window.timeLeft = function () {
 
     garland.innerHTML =
       '<svg width="' + w + '" height="52" viewBox="0 0 ' + w + ' 52">' +
-      '<defs><filter id="bulb-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter></defs>' +
+      '<defs><filter id="bulb-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4.5"/></filter></defs>' +
       '<path class="wire" d="' + path + '"/>' + hooks + bulbs +
       "</svg>";
   }

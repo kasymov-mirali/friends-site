@@ -31,6 +31,49 @@
       "</a>";
   }).join("");
 
+  // ---------- Дождик (мишура) пучками под верёвкой ----------
+  var rope = document.querySelector(".tree-wrap .rope");
+  if (rope) {
+    var tinsel = document.createElement("div");
+    tinsel.className = "tinsel";
+    tinsel.setAttribute("aria-hidden", "true");
+    rope.insertAdjacentElement("afterend", tinsel);
+
+    // серебро и золото чаще, цветной дождик — пореже
+    var TINSEL = ["#e9eef7", "#e9eef7", "#cfd8e6", "#ffd76a", "#ffd76a", "#ff4fd8", "#1ec8ff", "#2bff88", "#ff2d55"];
+    var rnd = function (a, b) { return a + Math.random() * (b - a); };
+
+    var drawTinsel = function () {
+      var w = rope.offsetWidth;
+      var defs = TINSEL.map(function (c, i) {
+        return '<linearGradient id="tn' + i + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="' + c + '"/><stop offset="1" stop-color="' + c + '" stop-opacity="0.15"/></linearGradient>';
+      }).join("");
+      var html = "";
+      for (var cx = rnd(10, 30); cx < w - 6; cx += rnd(26, 46)) {
+        var strands = "";
+        var n = Math.round(rnd(5, 9));
+        for (var i = 0; i < n; i++) {
+          var x = cx + rnd(-7, 7), len = rnd(26, 110), ci = Math.floor(Math.random() * TINSEL.length);
+          // нить с мелким изломом, как настоящий дождик
+          var d = "M" + x.toFixed(1) + " 0";
+          for (var y = 5, s = 1; y < len; y += 5, s = -s) d += " L" + (x + s * rnd(0.8, 1.8)).toFixed(1) + " " + y;
+          strands += '<path class="t" stroke="url(#tn' + ci + ')" d="' + d + '"/>';
+          if (Math.random() < 0.45) strands += '<path class="glint" style="animation-delay:-' + rnd(0, 2).toFixed(2) + 's" d="' + d + '"/>';
+        }
+        html += '<g class="tuft" style="transform-origin:' + cx.toFixed(1) + "px 0px;animation-duration:" + rnd(2.4, 4.2).toFixed(2) +
+          "s;animation-delay:-" + rnd(0, 4).toFixed(2) + 's">' + strands + "</g>";
+      }
+      tinsel.innerHTML = '<svg width="' + w + '" height="120" viewBox="0 0 ' + w + ' 120"><defs>' + defs + "</defs>" + html + "</svg>";
+    };
+    drawTinsel();
+    var tTimer;
+    window.addEventListener("resize", function () {
+      clearTimeout(tTimer);
+      tTimer = setTimeout(drawTinsel, 200);
+    });
+  }
+
   // ---------- Большой отсчёт ----------
   var cd = document.getElementById("countdown");
   function cell(n, label) {

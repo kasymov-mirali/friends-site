@@ -124,11 +124,13 @@ body[data-theme="home"] {
 /* ---------- Плитки друзей: ёлочные игрушки на нитках ---------- */
 .tree-wrap {
   position: relative;
-  margin-top: 50px;
+  margin-top: 140px; /* место для снеговиков на верёвке */
 }
 
 /* Верёвка-гирлянда, на которой всё висит */
 .rope {
+  position: relative;
+  z-index: 2;
   height: 6px;
   margin: 0 -20px;
   border-radius: 6px;
@@ -137,7 +139,58 @@ body[data-theme="home"] {
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
 }
 
+/* Подсказка про снежки */
+.snow-hint {
+  max-width: 640px;
+  margin: 40px auto 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Дождик-мишура под верёвкой (рисует js/home.js) */
+.tinsel {
+  position: absolute;
+  top: 6px;
+  left: -20px;
+  right: -20px;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+.tinsel svg {
+  display: block;
+  overflow: visible;
+}
+.tinsel .tuft {
+  animation: tinsel-sway 3s ease-in-out infinite alternate;
+}
+.tinsel .t {
+  fill: none;
+  stroke-width: 1.3;
+}
+/* бегущие блики по нитям */
+.tinsel .glint {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.7;
+  stroke-dasharray: 2 16;
+  opacity: 0.9;
+  animation: tinsel-glint 1.8s linear infinite;
+}
+@keyframes tinsel-sway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+@keyframes tinsel-glint {
+  to { stroke-dashoffset: -36; }
+}
+
 .friends-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 0 18px;
@@ -216,11 +269,35 @@ body[data-theme="home"] {
 }
 
 /* Снежная шапка на шарике (рисует js/snow.js), колпачок — поверх снега */
-.friend-card .snowcap {
+.friend-card .snowcap,
+.rope .snowcap {
   position: absolute;
   left: 0;
   z-index: 2;
   pointer-events: none;
+}
+/* за снег можно взяться (js/snowballs.js) */
+.friend-card .snowgrip,
+.rope .snowgrip {
+  position: absolute;
+  z-index: 4;
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Снежки летают поверх страницы, но под салютом */
+#snowballs {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+.holding-snow,
+.holding-snow * {
+  cursor: grabbing !important;
+  user-select: none;
 }
 .friend-card .cap {
   z-index: 3;

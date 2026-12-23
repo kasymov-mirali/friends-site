@@ -248,20 +248,35 @@
   var REPOSE = 0.75;  // насколько крутой склон держит снег
   var MAXH = 18;      // выше этого сугроб обваливается
 
+  // el — на чём лежит снег, host — куда положить холст со снегом,
+  // flat — ровная поверхность (верёвка), иначе купол шарика
+  function addPile(el, host, flat) {
+    var cv = document.createElement("canvas");
+    cv.className = "snowcap";
+    cv.setAttribute("aria-hidden", "true");
+    host.appendChild(cv);
+    // узкая полоска над снегом, за которую можно взяться (страница при этом прокручивается как обычно)
+    var grip = document.createElement("div");
+    grip.className = "snowgrip";
+    grip.setAttribute("aria-hidden", "true");
+    host.appendChild(grip);
+    var pile = { toy: el, cv: cv, grip: grip, cx: cv.getContext("2d"), flat: flat, n: 0, h: null, base: null, spillL: 0, spillR: 0, nextDrop: 0, dirty: true };
+    piles.push(pile);
+    return pile;
+  }
+
   function setupPiles() {
     if (theme !== "home") return;
+    // красно-белая верёвка, на которой висят шарики
+    var rope = document.querySelector(".rope");
+    if (rope) piles.rope = addPile(rope, rope, true);
     var cards = document.querySelectorAll(".friend-card");
     Array.prototype.forEach.call(cards, function (card) {
       var toy = card.querySelector(".toy");
       if (!toy) return;
-      var cv = document.createElement("canvas");
-      cv.className = "snowcap";
-      cv.setAttribute("aria-hidden", "true");
-      card.appendChild(cv);
-      var pile = { card: card, toy: toy, cv: cv, cx: cv.getContext("2d"), n: 0, h: null, base: null, spillL: 0, spillR: 0, nextDrop: 0, dirty: true };
-      // Навёл на шарик — снег с него осыпается
-      card.addEventListener("mouseenter", function () { shake(pile, 0.75); });
-      piles.push(pile);
+      var pile = addPile(toy, card, false);
+      // Задел сам шарик — снег с него осыпается (над снегом можно спокойно водить, чтобы взять снежок)
+      toy.addEventListener("mouseenter", function () { shake(pile, 0.5); });
     });
     layoutPiles(true);
   }
@@ -274,7 +289,7 @@
       var cs = getComputedStyle(p.toy);
       var rt = parseFloat(cs.borderTopLeftRadius) || 0;
       var rb = parseFloat(cs.borderBottomLeftRadius) || 0;
-      var r = rt ? rt * Math.min(1, w / (2 * rt), hh / (rt + rb)) : 0;
+      var r = p.flat ? 0 : (rt ? rt * Math.min(1, w / (2 * rt), hh / (rt + rb)) : 0);
       var n = Math.ceil(w / COL);
       var old = p.h;
       p.h = new Float32Array(n);
@@ -285,13 +300,19 @@
         p.base[i] = r - Math.sqrt(Math.max(0, r * r - d * d));
         if (old && old.length) p.h[i] = old[Math.min(old.length - 1, Math.round(i * old.length / n))];
         // Сразу немного снега на макушке, чтобы было зимне с первой секунды
-        else if (first) p.h[i] = Math.max(0, 8 - p.base[i] * 0.4);
+        else if (first) p.h[i] = p.flat ? 4 + Math.sin(i * 0.07) * 1.5 + Math.sin(i * 0.23) : Math.max(0, 8 - p.base[i] * 0.4);
       }
       p.n = n; p.w = w; p.r = r;
       // неровности кромки, чтобы снег выглядел пушистым, а не как линейка
       p.fluff = new Float32Array(n);
       var ph1 = Math.random() * 6, ph2 = Math.random() * 6;
       for (i = 0; i < n; i++) p.fluff[i] = Math.sin(i * 0.55 + ph1) * 0.6 + Math.sin(i * 1.7 + ph2) * 0.35;
+      // зона захвата: над верёвкой целиком, у шарика — только макушка
+      var gw = p.flat ? w : Math.max(40, w - r * 1.1);
+      p.grip.style.left = (w - gw) / 2 + "px";
+      p.grip.style.width = gw + "px";
+      p.grip.style.top = -22 + "px";
+      p.grip.style.height = (p.flat ? 30 : 40) + "px";
       p.cv.style.top = -CAP + "px";
       p.cv.style.width = w + "px";
       p.cv.style.height = CAP + r + 4 + "px";
@@ -486,6 +507,56 @@
     c.lineWidth = 1.2;
     c.stroke();
   }
+
+  // ---------- Для снежков (js/snowballs.js): найти снег под пальцем и взять его ----------
+  function pileAt(cx, cy) {
+    for (var q = 0; q < piles.length; q++) {
+      var p = piles[q];
+      if (!p.n || p.left == null) continue;
+      var x = cx - p.left;
+      if (x < 0 || x >= p.w) continue;
+      var col = Math.floor(x / COL);
+      var surf = p.top + p.base[col] - p.h[col];
+      if (cy >= surf - 14 && cy <= p.top + p.base[col] + 14) return { p: p, col: col };
+    }
+    return null;
+  }
+  window.snowApi = {
+    // есть ли тут снег, которого хватит на снежок
+    hasSnow: function (cx, cy) {
+      var hit = pileAt(cx, cy);
+      if (!hit) return false;
+      var sum = 0;
+      for (var k = -5; k <= 5; k++) {
+        var j = hit.col + k;
+        if (j >= 0 && j < hit.p.n) sum += hit.p.h[j];
+      }
+      return sum > 8;
+    },
+    // забрать снег вокруг точки; возвращает «объём» (px²)
+    take: function (cx, cy, reach) {
+      var hit = pileAt(cx, cy);
+      if (!hit) return 0;
+      var p = hit.p, n = Math.round(reach / COL), total = 0;
+      for (var k = -n; k <= n; k++) {
+        var j = hit.col + k;
+        if (j < 0 || j >= p.n) continue;
+        var t = p.h[j] * 0.9;
+        p.h[j] -= t;
+        total += t * COL;
+      }
+      p.dirty = true;
+      return total;
+    },
+    // верёвка: где её верх (на экране) и сколько на ней снега в точке x
+    rope: function (cx) {
+      var p = piles.rope;
+      if (!p || !p.n || p.left == null) return null;
+      var x = cx - p.left;
+      var col = Math.max(0, Math.min(p.n - 1, Math.floor(x / COL)));
+      return { top: p.top, left: p.left, right: p.left + p.w, snow: p.h[col] };
+    }
+  };
 
   // ---------- Главный цикл ----------
   var last = 0;
