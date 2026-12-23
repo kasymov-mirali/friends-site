@@ -21,6 +21,9 @@
     repeat: '<svg viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h12M16.5 3.5 19 6l-2.5 2.5M20 13v2a3 3 0 0 1-3 3H5M7.5 20.5 5 18l2.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     list: '<svg viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h7M17 14v6M14 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    volHi: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    volLo: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    volOff: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
   };
 
@@ -133,6 +136,8 @@
             '<span class="sbar-time dur">0:00</span></div>' +
         "</div>" +
         '<div class="sbar-right">' +
+          '<div class="sbar-vol"><button class="sbar-btn volb" type="button" aria-label="Громкость"></button>' +
+            '<input class="sbar-vol-range" type="range" min="0" max="100" step="1" aria-label="Громкость"></div>' +
           '<button class="sbar-btn pl" type="button" aria-label="Плейлист">' + I.list + "</button>" +
           '<button class="sbar-btn hide" type="button" aria-label="Скрыть плеер">' + I.down + "</button>" +
         "</div>" +
@@ -148,7 +153,9 @@
     var list = $(".sbar-list"), items = $(".sbar-items"), count = $(".sbar-count"), file = $(".sbar-file");
 
     var audio = new Audio();
-    audio.volume = opts.volume || 0.4; // средняя громкость
+    // громкость: по умолчанию средняя, выбранная запоминается для всех страниц
+    var savedVol = parseFloat(ls("playerVolume"));
+    audio.volume = savedVol >= 0 && savedVol <= 1 ? savedVol : (opts.volume || 0.4);
     audio.preload = "auto";
 
     // ---------- Порядок ----------
@@ -350,6 +357,33 @@
       var k = order.indexOf(+li.getAttribute("data-i"));
       if (k > -1) { load(k); play(); }
     });
+
+    // ---------- Громкость ----------
+    var volBox = $(".sbar-vol"), volBtn = $(".volb"), volRange = $(".sbar-vol-range");
+    var lastVol = audio.volume || 0.4;
+    function renderVol() {
+      var v = audio.volume;
+      volRange.value = Math.round(v * 100);
+      volRange.style.setProperty("--p", Math.round(v * 100) + "%");
+      volBtn.innerHTML = v === 0 ? I.volOff : v < 0.5 ? I.volLo : I.volHi;
+      volBtn.title = "Громкость: " + Math.round(v * 100) + "%";
+    }
+    function setVol(v) {
+      audio.volume = Math.max(0, Math.min(1, v));
+      if (audio.volume > 0) lastVol = audio.volume;
+      ls("playerVolume", String(audio.volume));
+      renderVol();
+    }
+    volRange.addEventListener("input", function () { setVol(volRange.value / 100); });
+    volBtn.addEventListener("click", function () {
+      // на телефоне кнопка открывает ползунок, на компьютере — выключает/включает звук
+      if (window.matchMedia("(max-width: 640px)").matches) { volBox.classList.toggle("open"); return; }
+      setVol(audio.volume > 0 ? 0 : lastVol);
+    });
+    document.addEventListener("pointerdown", function (e) {
+      if (volBox.classList.contains("open") && !volBox.contains(e.target)) volBox.classList.remove("open");
+    });
+    renderVol();
 
     // кнопки перемешать/повтор в шапке плейлиста (на телефоне их нет в панели)
     bar.querySelectorAll("[data-proxy]").forEach(function (b) {

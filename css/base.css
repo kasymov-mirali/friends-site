@@ -607,6 +607,30 @@ body.has-sbar:has(.sbar.collapsed) footer { padding-bottom: 90px; }
 .sbar-btn.pl.on { color: var(--accent); background: var(--card); }
 .sbar-right { display: flex; gap: 2px; }
 
+/* Громкость в плеере */
+.sbar-vol { position: relative; display: flex; align-items: center; gap: 4px; margin-right: 4px; }
+.sbar-btn.volb svg { width: 20px; height: 20px; }
+.sbar-vol-range {
+  --p: 40%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 90px;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) var(--p), var(--border) var(--p));
+  outline: none;
+  cursor: pointer;
+}
+.sbar-vol-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.sbar-vol-range::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--text); }
+.sbar-right { align-items: center; }
+
 /* Плейлист над панелью */
 .sbar-list {
   position: absolute;
@@ -1093,6 +1117,25 @@ footer {
   .sbar-list { width: 100%; }
   .sbar-add span { display: none; }
   .sbar-add { padding: 7px; }
+  /* громкость на телефоне: ползунок всплывает над кнопкой */
+  .sbar-vol { margin-right: 0; }
+  .sbar-vol-range {
+    display: none;
+    position: absolute;
+    right: -40px;
+    bottom: calc(100% + 18px);
+    width: 150px;
+    padding: 14px 12px;
+    height: 5px;
+    box-sizing: content-box;
+    border-radius: 12px;
+    background:
+      linear-gradient(90deg, var(--accent) var(--p), var(--border) var(--p)) center / calc(100% - 24px) 5px no-repeat,
+      var(--nav-bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .sbar-vol.open .sbar-vol-range { display: block; }
   body.has-sbar footer { padding-bottom: 110px; }
 }
 
