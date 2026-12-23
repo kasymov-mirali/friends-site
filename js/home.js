@@ -61,7 +61,7 @@
   }
 
   var F = window.FRIENDS;
-  var rows = [[0, 1], [2, 3, 4, 5], [6, 7, 8, 9, 10]];
+  var rows = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9, 10, 11]];
   tree.innerHTML =
     treeSvg() +
     '<div class="xstar" title="Создатель сайта">' + STAR + "<b>Мирали</b></div>" +

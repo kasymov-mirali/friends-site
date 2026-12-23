@@ -30,7 +30,8 @@
     katyusha: { kinds: ["snow", "snow", "heart"], colors: ["#f1e4dd", "#d9a3ae", "#a9cfc2"] },
     lena:     { kinds: ["confetti"], colors: ["#ff3e8a", "#ffe14d", "#3ee0ff", "#7c3aed", "#ffffff"] },
     lyokha:   { kinds: ["snow", "snow", "code"], colors: ["#e6eefc", "#3b82f6", "#34d399"] },
-    vadik:    { kinds: ["snow", "snow", "coin", "sparkle"], colors: ["#ffffff", "#f5c542", "#ff5a36"] }
+    vadik:    { kinds: ["snow", "snow", "coin", "sparkle"], colors: ["#ffffff", "#f5c542", "#ff5a36"] },
+    lera:     { kinds: ["snow", "heart", "sparkle"], colors: ["#ffffff", "#ff4fd8", "#c084fc"] }
   };
   var style = STYLES[theme] || STYLES.home;
   var CODE = ["0", "1", "{", "}", ";", "=>", "</>", "()", "*", "2027"];

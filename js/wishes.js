@@ -1,24 +1,22 @@
 // ============================================================
 // Стена пожеланий для Мирали (на главной, под ёлкой).
 // Пожелания хранятся в бесплатной базе Supabase.
-// Чтобы включить: впиши ниже адрес проекта и публичный anon-ключ
-// (Supabase → Project Settings → API). Ключ anon — публичный,
+// Чтобы включить: впиши ниже адрес проекта и публичный ключ
+// (Supabase → Project Settings → API Keys → Publishable key). Он публичный,
 // его можно держать на сайте: права задаются правилами в базе.
 // ============================================================
 (function () {
   var SUPABASE_URL = "";       // например: https://abcd1234.supabase.co
-  var SUPABASE_ANON_KEY = "";  // длинная строка «anon public»
+  var SUPABASE_ANON_KEY = "sb_publishable_i5icD1WyYAPyrKF5VkC4pg_DerETSUA"; // публичный ключ (Publishable key)
 
   var box = document.getElementById("wishes");
   if (!box) return;
 
   var ready = SUPABASE_URL && SUPABASE_ANON_KEY;
   var API = SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/wishes";
-  var HEADERS = {
-    apikey: SUPABASE_ANON_KEY,
-    Authorization: "Bearer " + SUPABASE_ANON_KEY,
-    "Content-Type": "application/json"
-  };
+  var HEADERS = { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+  // Старый ключ anon (JWT) нужно дублировать в Authorization; новый sb_publishable_ — нет
+  if (SUPABASE_ANON_KEY.indexOf("sb_") !== 0) HEADERS.Authorization = "Bearer " + SUPABASE_ANON_KEY;
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {

@@ -19,6 +19,7 @@
 | `lena.html` | Лена | `friends/lena/` |
 | `lyokha.html` | Лёха | `friends/lyokha/` |
 | `vadik.html` | Вадик | `friends/vadik/` |
+| `lera.html` | Лера | `friends/lera/` |
 
 В папке каждого человека:
 

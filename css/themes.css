@@ -365,7 +365,7 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   --nav-bg: rgba(18, 15, 28, 0.85);
   --radius: 14px;
   --g1: #f5c542; --g2: #ff5a36; --g3: #ffffff;
-  --h2-prefix: "🎤 ";
+  --h2-prefix: "📚 ";
 }
 /* Имя — как тег граффити: золото с оранжевой тенью */
 [data-theme="vadik"] .hero h1 {
@@ -374,7 +374,7 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
   transform: rotate(-2deg);
 }
 [data-theme="vadik"] h2 { text-transform: uppercase; }
-[data-theme="vadik"] .eyebrow::before { content: "♪ на бите · "; color: #ff5a36; }
+[data-theme="vadik"] .eyebrow::before { content: "📚 сессия · "; color: #ff5a36; }
 [data-theme="vadik"] .chip { transform: skewX(-8deg); }
 [data-theme="vadik"] .card { border-left: 4px solid #f5c542; }
 [data-theme="vadik"] .countdown-mini b { color: #f5c542; }
@@ -384,3 +384,37 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 
 [data-theme="vadim"] { --head-weight: 700; }
 [data-theme="lili"] { --head-weight: 700; }
+
+/* ---------- Лера: стримерша — фиолетовый и розовый неон, «эфир» ---------- */
+[data-theme="lera"] {
+  --font-head: "Russo One", sans-serif;
+  --head-weight: 400;
+  --bg: #120a24;
+  --bg-image:
+    radial-gradient(900px 500px at 80% 0%, rgba(192, 132, 252, 0.3), transparent 70%),
+    radial-gradient(700px 500px at 0% 100%, rgba(255, 79, 216, 0.2), transparent 70%);
+  --text: #f5f3ff;
+  --muted: #c4b5fd;
+  --accent: #c084fc;
+  --accent2: #ff4fd8;
+  --on-accent: #120a24;
+  --card: rgba(192, 132, 252, 0.07);
+  --border: rgba(192, 132, 252, 0.3);
+  --nav-bg: rgba(18, 10, 36, 0.85);
+  --radius: 14px;
+  --g1: #c084fc; --g2: #ff4fd8; --g3: #ffffff;
+  --h2-prefix: "🎮 ";
+}
+[data-theme="lera"] .hero h1 {
+  background: linear-gradient(90deg, #c084fc, #ff4fd8 55%, #ffd1f4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 16px rgba(255, 79, 216, 0.45));
+}
+[data-theme="lera"] .eyebrow::before { content: "● LIVE · "; color: #ef233c; }
+[data-theme="lera"] .card { box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.08), 0 10px 36px rgba(255, 79, 216, 0.12); }
+[data-theme="lera"] .countdown-mini b { color: #ff4fd8; }
+[data-theme="lera"] .wish .ny { color: #ff4fd8; }
+[data-theme="lera"] .sbar-fill { background: linear-gradient(90deg, #c084fc, #ff4fd8); }
+[data-theme="lera"] .tab.active { background: linear-gradient(135deg, #c084fc, #ff4fd8); color: #120a24; }

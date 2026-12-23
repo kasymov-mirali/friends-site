@@ -487,9 +487,10 @@ body[data-theme="home"] {
   margin: 0 auto;
 }
 
-.xrow.r1 { width: 46%; margin-top: 26px; }
+.xrow.r1 { width: 54%; margin-top: 26px; }
 .xrow.r2 { width: 74%; margin-top: 18px; }
 .xrow.r3 { width: 92%; margin-top: 18px; }
+.xrow.r1 .ball:nth-child(2),
 .xrow.r2 .ball:nth-child(2n),
 .xrow.r3 .ball:nth-child(2n) { margin-top: 26px; }
 
@@ -628,7 +629,8 @@ body[data-theme="home"] {
 
 @media (max-width: 700px) {
   .xtree { --b: clamp(54px, 15vw, 90px); }
-  .xrow.r1 { width: 52%; }
+  .xrow.r1 { width: 62%; }
+  .xrow.r1 .ball { width: calc(var(--b) + 6px); }
   .xrow.r2 { width: 84%; }
   .xrow.r2 .ball { width: calc(var(--b) + 6px); }
   .xrow.r3 { width: 100%; }
