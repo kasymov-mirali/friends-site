@@ -215,6 +215,17 @@ body[data-theme="home"] {
   transition: box-shadow 0.3s, transform 0.3s;
 }
 
+/* Снежная шапка на шарике (рисует js/snow.js), колпачок — поверх снега */
+.friend-card .snowcap {
+  position: absolute;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.friend-card .cap {
+  z-index: 3;
+}
+
 /* Блик на «стекле» */
 .friend-card .toy::after {
   content: "";

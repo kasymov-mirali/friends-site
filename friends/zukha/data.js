@@ -21,7 +21,10 @@ window.FRIEND = {
   ],
 
   photos: [
-    // { file: "photos/1.jpg", caption: "Подпись к фото" },
+    { file: "photos/1.jpg", caption: "" },
+    { file: "photos/2.jpg", caption: "" },
+    { file: "photos/3.jpg", caption: "" },
+    // { file: "photos/4.jpg", caption: "Подпись к фото" },
   ],
 
   stories: [

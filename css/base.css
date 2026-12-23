@@ -603,7 +603,7 @@ body.has-sbar:has(.sbar.collapsed) { padding-bottom: 60px; }
 /* ---------- Галерея ---------- */
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
 }
 
@@ -861,7 +861,7 @@ footer {
 }
 
 .gallery {
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
 }
 
 @media (max-width: 500px) {
@@ -933,4 +933,12 @@ footer {
   .sbar-line { height: 3px; border-radius: 0; }
   .sbar-ctrl { gap: 2px; }
   body.has-sbar { padding-bottom: 84px; }
+}
+
+/* Телефон: фото по 3 в ряд, чтобы не оставалось одно внизу */
+@media (max-width: 600px) {
+  .gallery {
+    grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
+    gap: 8px;
+  }
 }
