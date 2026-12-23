@@ -348,6 +348,40 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 [data-theme="lyokha"] .countdown-mini b { color: #34d399; }
 [data-theme="lyokha"] .wish .ny { color: #3b82f6; }
 
+/* ---------- Вадик: рэп-вайб — ночная улица, золото и граффити-оранжевый ---------- */
+[data-theme="vadik"] {
+  --font-head: "Unbounded", sans-serif;
+  --bg: #120f1c;
+  --bg-image:
+    radial-gradient(800px 500px at 85% 5%, rgba(245, 197, 66, 0.22), transparent 70%),
+    radial-gradient(700px 500px at 5% 95%, rgba(255, 90, 54, 0.22), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 60px);
+  --text: #fbf6ec;
+  --muted: #c9bfae;
+  --accent: #f5c542;
+  --accent2: #ff5a36;
+  --on-accent: #120f1c;
+  --card: rgba(255, 255, 255, 0.05);
+  --border: rgba(245, 197, 66, 0.28);
+  --nav-bg: rgba(18, 15, 28, 0.85);
+  --radius: 14px;
+  --g1: #f5c542; --g2: #ff5a36; --g3: #ffffff;
+  --h2-prefix: "🎤 ";
+}
+/* Имя — как тег граффити: золото с оранжевой тенью */
+[data-theme="vadik"] .hero h1 {
+  color: #f5c542;
+  text-shadow: 4px 4px 0 #ff5a36, 8px 8px 0 rgba(0, 0, 0, 0.45);
+  transform: rotate(-2deg);
+}
+[data-theme="vadik"] h2 { text-transform: uppercase; }
+[data-theme="vadik"] .eyebrow::before { content: "♪ на бите · "; color: #ff5a36; }
+[data-theme="vadik"] .chip { transform: skewX(-8deg); }
+[data-theme="vadik"] .card { border-left: 4px solid #f5c542; }
+[data-theme="vadik"] .countdown-mini b { color: #f5c542; }
+[data-theme="vadik"] .wish .ny { color: #f5c542; text-shadow: 4px 4px 0 #ff5a36; }
+[data-theme="vadik"] .sbar-fill { background: linear-gradient(90deg, #f5c542, #ff5a36); }
+[data-theme="vadik"] .tab.active { background: linear-gradient(135deg, #f5c542, #ff5a36); color: #120f1c; }
 
 [data-theme="vadim"] { --head-weight: 700; }
 [data-theme="lili"] { --head-weight: 700; }

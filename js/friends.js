@@ -14,7 +14,8 @@ window.FRIENDS = [
   { slug: "katya",    name: "Катя",    vibe: "салон красоты",               colors: ["#2a0a1f", "#ff5fa2", "#f7c873"], font: "Playfair Display" },
   { slug: "katyusha", name: "Катюша",  vibe: "добрая душа",              colors: ["#2b2224", "#d9a3ae", "#a9cfc2"], font: "Nunito" },
   { slug: "lena",     name: "Лена",    vibe: "мемчик 6 7",            colors: ["#1a0b2e", "#ff3e8a", "#ffe14d"], font: "Rubik" },
-  { slug: "lyokha",   name: "Лёха",    vibe: "техподдержка",             colors: ["#0b1220", "#3b82f6", "#34d399"], font: "IBM Plex Sans" }
+  { slug: "lyokha",   name: "Лёха",    vibe: "техподдержка",             colors: ["#0b1220", "#3b82f6", "#34d399"], font: "IBM Plex Sans" },
+  { slug: "vadik",    name: "Вадик",   vibe: "рэп-вайб и кудри 🎤",      colors: ["#120f1c", "#f5c542", "#ff5a36"], font: "Unbounded" }
 ];
 
 // Момент Нового года (местное время). Меняется в одном месте.

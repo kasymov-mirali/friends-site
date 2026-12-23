@@ -18,6 +18,7 @@
 | `katyusha.html` | Катюша | `friends/katyusha/` |
 | `lena.html` | Лена | `friends/lena/` |
 | `lyokha.html` | Лёха | `friends/lyokha/` |
+| `vadik.html` | Вадик | `friends/vadik/` |
 
 В папке каждого человека:
 

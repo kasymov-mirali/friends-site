@@ -272,7 +272,12 @@ body[data-theme="home"] {
   to { transform: rotate(2.2deg); }
 }
 
-/* Планшеты и телефоны: по 2 в ряд — 5 ровных рядов */
+/* Если в последнем ряду одна карточка — ставим её по центру */
+.friend-card:last-child:nth-child(5n+1) {
+  grid-column: 3;
+}
+
+/* Планшеты и телефоны: по 2 в ряд */
 @media (max-width: 860px) {
   .friends-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -283,6 +288,12 @@ body[data-theme="home"] {
   }
   .friend-card:nth-child(even) {
     --drop: 60px;
+  }
+  /* Нечётное число друзей: последняя карточка одна по центру */
+  .friend-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 8px);
   }
 }
 
