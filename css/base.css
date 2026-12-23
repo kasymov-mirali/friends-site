@@ -395,7 +395,7 @@ h1, h2, h3 {
 }
 
 /* ---------- Плеер-панель внизу экрана (как в Spotify) ---------- */
-body.has-sbar { padding-bottom: 96px; }
+body.has-sbar footer { padding-bottom: 130px; }
 
 .sbar {
   position: fixed;
@@ -572,7 +572,7 @@ body.has-sbar { padding-bottom: 96px; }
 .sbar.collapsed { width: auto; }
 .sbar.collapsed .sbar-inner { display: none; }
 .sbar.collapsed .sbar-tab { display: flex; }
-body.has-sbar:has(.sbar.collapsed) { padding-bottom: 60px; }
+body.has-sbar:has(.sbar.collapsed) footer { padding-bottom: 90px; }
 
 .sbar-tab .eq { height: 14px; }
 .sbar.playing .sbar-tab .eq i { animation: eq 0.9s ease-in-out infinite alternate; }
@@ -898,8 +898,8 @@ footer::before {
   height: 100%;
   z-index: -1;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 60' preserveAspectRatio='none'%3E%3Cpath d='M0 40 Q40 10 90 28 T190 22 T300 30 T420 18 T520 30 T600 22 V60 H0Z' fill='white' fill-opacity='.92'/%3E%3C/svg%3E") top / 600px 60px repeat-x,
-    linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)) 0 58px / 100% 100% no-repeat;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 C40 30 70 10 120 12 C180 14 200 38 260 36 C320 34 350 8 420 10 C490 12 540 30 600 30 V60 H0Z' fill='%23eceff4'/%3E%3C/svg%3E") top / 600px 60px repeat-x,
+    linear-gradient(#eceff4, #eceff4) 0 59px / 100% 100% no-repeat;
 }
 
 footer {
@@ -913,13 +913,14 @@ footer {
 }
 
 .wish::before {
+  border-radius: 13px;
   content: "";
   position: absolute;
   left: 18px;
   right: 18px;
   top: -12px;
   height: 26px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 26' preserveAspectRatio='none'%3E%3Cpath d='M0 14 C20 0 40 4 60 10 C80 2 100 2 120 10 C140 0 165 2 185 11 C205 1 230 3 250 10 C268 2 288 4 300 14 C298 22 290 20 280 18 C270 26 258 18 250 22 C240 16 230 26 220 18 C205 24 195 16 185 20 C175 26 160 18 150 22 C135 16 125 26 110 18 C100 24 85 16 75 20 C60 26 50 16 40 20 C28 26 15 18 8 22 C2 22 0 18 0 14Z' fill='white'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 26'%3E%3Cpath d='M0 12 C8 2 22 2 30 10 C38 2 52 2 60 12 C60 18 56 22 50 18 C44 24 36 22 30 18 C24 24 14 22 10 18 C4 22 0 18 0 12Z' fill='white'/%3E%3C/svg%3E") left top / 60px 26px repeat-x;
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2));
   pointer-events: none;
 }
@@ -941,7 +942,7 @@ footer {
   .sbar-time { display: none; }
   .sbar-line { height: 3px; border-radius: 0; }
   .sbar-ctrl { gap: 2px; }
-  body.has-sbar { padding-bottom: 84px; }
+  body.has-sbar footer { padding-bottom: 110px; }
 }
 
 /* Телефон: фото по 3 в ряд, чтобы не оставалось одно внизу */

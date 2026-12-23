@@ -1,61 +1,109 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-  <!-- Зуха: ёлочная игрушка-изумруд на фиолетовой ленте -->
+  <!-- Зуха: изумрудная планета — гранёный камень с фиолетовым кольцом-орбитой, вокруг кружат снежинки и звёздочки -->
   <defs>
-    <radialGradient id="glow" cx="50%" cy="60%" r="50%">
-      <stop offset="0" stop-color="#a855f7" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#10b981" stop-opacity=".45"/>
+      <stop offset=".6" stop-color="#7c3aed" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="cap" x1="0" x2="1">
-      <stop offset="0" stop-color="#7c3aed"/>
+    <linearGradient id="f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#10b981"/></linearGradient>
+    <linearGradient id="f2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#047857"/></linearGradient>
+    <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#064e3b"/></linearGradient>
+    <linearGradient id="f4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7f3d0"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+    <linearGradient id="ring" x1="0" x2="1">
+      <stop offset="0" stop-color="#c084fc" stop-opacity=".2"/>
       <stop offset=".5" stop-color="#e9d5ff"/>
-      <stop offset="1" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#a855f7" stop-opacity=".2"/>
     </linearGradient>
-    <path id="sp" d="M0,-14 Q1.8,-1.8 14,0 Q1.8,1.8 0,14 Q-1.8,1.8 -14,0 Q-1.8,-1.8 0,-14Z"/>
+    <clipPath id="front"><rect x="0" y="200" width="400" height="200"/></clipPath>
+    <clipPath id="back"><rect x="0" y="0" width="400" height="200"/></clipPath>
+    <path id="sp" d="M0,-10 Q1.3,-1.3 10,0 Q1.3,1.3 0,10 Q-1.3,1.3 -10,0 Q-1.3,-1.3 0,-10Z"/>
+    <g id="flake" stroke="#e9d5ff" stroke-width="2" stroke-linecap="round">
+      <path d="M0 -8 V8 M-7 -4 L7 4 M-7 4 L7 -4"/>
+    </g>
   </defs>
   <style>
-    .swing { transform-origin: 200px 0px; animation: swing 5s ease-in-out infinite; }
-    @keyframes swing { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-    .tw { transform-box: fill-box; transform-origin: center; animation: tw 2.4s ease-in-out infinite; }
-    .d1 { animation-delay: .6s; } .d2 { animation-delay: 1.2s; } .d3 { animation-delay: 1.8s; }
-    @keyframes tw { 0%,100% { transform: scale(.4); opacity: .3; } 50% { transform: scale(1); opacity: 1; } }
-    .shine { animation: shine 4s ease-in-out infinite; }
-    @keyframes shine { 0%,100% { opacity: .15; } 50% { opacity: .6; } }
+    .gem { transform-box: fill-box; transform-origin: center; animation: float 4s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
+    .shine { animation: shine 3s ease-in-out infinite; }
+    @keyframes shine { 0%, 100% { opacity: .15; } 50% { opacity: .85; } }
+    .rays { transform-box: fill-box; transform-origin: center; animation: spin 24s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .tw { transform-box: fill-box; transform-origin: center; animation: tw 2s ease-in-out infinite; }
+    .t2 { animation-delay: .7s; } .t3 { animation-delay: 1.4s; }
+    @keyframes tw { 0%, 100% { transform: scale(.3); opacity: .2; } 50% { transform: scale(1); opacity: 1; } }
   </style>
-  <circle cx="200" cy="245" r="150" fill="url(#glow)"/>
-  <g class="swing">
-    <!-- лента и бант -->
-    <path d="M200 0 V120" stroke="#a855f7" stroke-width="6"/>
-    <path d="M200 112 C170 90 150 110 170 122 C182 128 194 120 200 116 C206 120 218 128 230 122 C250 110 230 90 200 112Z" fill="#c084fc"/>
-    <!-- колпачок -->
-    <rect x="176" y="122" width="48" height="26" rx="5" fill="url(#cap)"/>
-    <!-- изумруд: контур -->
-    <polygon points="140,150 260,150 310,200 310,320 260,370 140,370 90,320 90,200" fill="#047857"/>
-    <!-- грани -->
-    <polygon points="140,150 260,150 240,185 160,185" fill="#34d399"/>
-    <polygon points="260,150 310,200 275,215 240,185" fill="#10b981"/>
-    <polygon points="310,200 310,320 275,305 275,215" fill="#059669"/>
-    <polygon points="310,320 260,370 240,335 275,305" fill="#065f46"/>
-    <polygon points="260,370 140,370 160,335 240,335" fill="#064e3b"/>
-    <polygon points="140,370 90,320 125,305 160,335" fill="#065f46"/>
-    <polygon points="90,320 90,200 125,215 125,305" fill="#059669"/>
-    <polygon points="90,200 140,150 160,185 125,215" fill="#6ee7b7"/>
-    <!-- центральная площадка -->
-    <polygon points="160,185 240,185 275,215 275,305 240,335 160,335 125,305 125,215" fill="#10b981"/>
-    <polygon points="175,205 225,205 250,228 250,292 225,315 175,315 150,292 150,228" fill="#34d399" opacity=".55"/>
-    <polygon class="shine" points="160,185 200,185 150,290 125,305 125,215" fill="#ecfdf5"/>
-    <!-- фиолетовые искры внутри камня -->
-    <circle cx="225" cy="270" r="4" fill="#e9d5ff"/>
-    <circle cx="185" cy="300" r="3" fill="#e9d5ff"/>
+
+  <circle cx="200" cy="200" r="190" fill="url(#halo)"/>
+
+  <!-- лучи света от камня -->
+  <g class="rays" opacity=".14" fill="#a7f3d0">
+    <path d="M200 200 L188 10 L212 10Z"/><path d="M200 200 L390 188 L390 212Z"/>
+    <path d="M200 200 L212 390 L188 390Z"/><path d="M200 200 L10 212 L10 188Z"/>
+    <path d="M200 200 L330 50 L346 66Z" fill="#d8b4fe"/><path d="M200 200 L350 334 L334 350Z" fill="#d8b4fe"/>
+    <path d="M200 200 L70 350 L54 334Z" fill="#d8b4fe"/><path d="M200 200 L50 70 L66 54Z" fill="#d8b4fe"/>
   </g>
-  <!-- мерцание вокруг -->
-  <g fill="#c084fc">
-    <use class="tw" href="#sp" x="70" y="120"/>
-    <use class="tw d1" href="#sp" x="335" y="150"/>
-    <use class="tw d2" href="#sp" x="345" y="345"/>
-    <use class="tw d3" href="#sp" x="55" y="330"/>
+
+  <!-- задняя половина орбиты (за камнем) -->
+  <g transform="rotate(-18 200 200)">
+    <g clip-path="url(#back)">
+      <ellipse cx="200" cy="200" rx="170" ry="44" fill="none" stroke="url(#ring)" stroke-width="10"/>
+      <ellipse cx="200" cy="200" rx="150" ry="36" fill="none" stroke="#a855f7" stroke-width="2" opacity=".5"/>
+    </g>
   </g>
-  <g fill="#6ee7b7">
-    <use class="tw d2" href="#sp" x="310" y="80"/>
-    <use class="tw d1" href="#sp" x="100" y="60"/>
+
+  <!-- изумруд: огранка «эмеральд» (восьмиугольник со ступенчатыми гранями) -->
+  <g class="gem">
+    <polygon points="146,92 254,92 300,138 300,262 254,308 146,308 100,262 100,138" fill="#064e3b" stroke="#022c22" stroke-width="3"/>
+    <!-- внешние грани -->
+    <polygon points="146,92 254,92 238,116 162,116" fill="url(#f4)"/>
+    <polygon points="254,92 300,138 276,150 238,116" fill="url(#f1)"/>
+    <polygon points="300,138 300,262 276,250 276,150" fill="url(#f2)"/>
+    <polygon points="300,262 254,308 238,284 276,250" fill="url(#f3)"/>
+    <polygon points="254,308 146,308 162,284 238,284" fill="url(#f3)"/>
+    <polygon points="146,308 100,262 124,250 162,284" fill="url(#f2)"/>
+    <polygon points="100,262 100,138 124,150 124,250" fill="url(#f1)"/>
+    <polygon points="100,138 146,92 162,116 124,150" fill="url(#f4)"/>
+    <!-- внутренние ступени -->
+    <polygon points="162,116 238,116 276,150 276,250 238,284 162,284 124,250 124,150" fill="url(#f2)"/>
+    <polygon points="176,136 224,136 254,164 254,236 224,264 176,264 146,236 146,164" fill="url(#f1)" opacity=".9"/>
+    <polygon points="188,156 212,156 232,176 232,224 212,244 188,244 168,224 168,176" fill="#10b981"/>
+    <!-- фиолетовое сердце внутри камня -->
+    <path d="M200 232 C176 214 178 192 192 190 C198 189 200 194 200 198 C200 194 202 189 208 190 C222 192 224 214 200 232Z" fill="#a855f7" opacity=".8"/>
+    <!-- блики -->
+    <polygon class="shine" points="150,100 200,100 186,112 164,112" fill="#ffffff"/>
+    <polygon class="shine" points="108,146 118,152 118,200 108,196" fill="#ffffff" style="animation-delay:1s"/>
+    <path class="shine" d="M182 170 l12 -10" stroke="#ffffff" stroke-width="5" stroke-linecap="round" style="animation-delay:.5s"/>
+    <polygon points="146,92 254,92 300,138 300,262 254,308 146,308 100,262 100,138" fill="none" stroke="#a7f3d0" stroke-width="1.5" opacity=".6"/>
   </g>
+
+  <!-- передняя половина орбиты (перед камнем) + спутники -->
+  <g transform="rotate(-18 200 200)">
+    <g clip-path="url(#front)">
+      <ellipse cx="200" cy="200" rx="170" ry="44" fill="none" stroke="url(#ring)" stroke-width="10"/>
+      <ellipse cx="200" cy="200" rx="150" ry="36" fill="none" stroke="#a855f7" stroke-width="2" opacity=".5"/>
+    </g>
+    <!-- снежинка-спутник бежит по орбите (SMIL работает и внутри <img>) -->
+    <g>
+      <circle r="11" fill="#7c3aed" stroke="#e9d5ff" stroke-width="2"/>
+      <use href="#flake"/>
+      <animateMotion dur="6s" repeatCount="indefinite" path="M370 200 A170 44 0 1 1 30 200 A170 44 0 1 1 370 200"/>
+    </g>
+    <g>
+      <circle r="8" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+      <animateMotion dur="6s" begin="-3s" repeatCount="indefinite" path="M370 200 A170 44 0 1 1 30 200 A170 44 0 1 1 370 200"/>
+    </g>
+  </g>
+
+  <!-- звёздочки и снежинки -->
+  <g fill="#a7f3d0">
+    <use class="tw" href="#sp" x="64" y="70"/>
+    <use class="tw t2" href="#sp" x="340" y="330"/>
+  </g>
+  <g fill="#d8b4fe">
+    <use class="tw t3" href="#sp" x="336" y="64"/>
+    <use class="tw" href="#sp" x="60" y="330"/>
+  </g>
+  <use class="tw t2" href="#flake" x="200" y="40"/>
+  <use class="tw t3" href="#flake" x="200" y="370"/>
 </svg>
