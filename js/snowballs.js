@@ -123,6 +123,7 @@
     while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
     // упёрся в край экрана — прижимается, а если сильно — разбивается
     if (pressWall()) return;
+    ropeTouch();
     // водишь по снегу — снежок налипает
     if (!held.wall && held.r < MAXR && window.snowApi) {
       var add = window.snowApi.take(held.x, held.y, 4);
@@ -161,6 +162,24 @@
     return true;
   }
 
+  // Снежок в руке касается верёвки: лежит на ней сверху (или упирается снизу)
+  // и чуть сплющивается. Сильно продавил — проскальзывает на другую сторону.
+  function ropeTouch() {
+    held.rope = null;
+    if (held.wall) return; // край экрана важнее
+    var el = document.querySelector(".rope");
+    var info = window.snowApi && window.snowApi.rope(held.x);
+    if (!el || !info) { held.side = null; return; } // не над верёвкой
+    var rc = el.getBoundingClientRect();
+    var top = rc.top - info.snow, bot = rc.bottom, R = held.r;
+    // с какой стороны верёвки снежок (запоминаем при первом касании)
+    if (held.side == null) held.side = held.y < (top + bot) / 2 ? -1 : 1;
+    var d = held.side < 0 ? held.y + R - top : bot - (held.y - R);
+    if (d <= 0) return;
+    if (d > R + 55) { held.side = -held.side; return; } // сильно продавил — проскочил
+    held.rope = { nx: 0, ny: held.side < 0 ? -1 : 1, d: d, at: held.side < 0 ? top : bot, soft: true };
+  }
+
   function letGo(e, cancel) {
     if (!held || e.pointerId !== held.id) return;
     if (!cancel && e.clientX != null) { held.x = e.clientX; held.y = e.clientY; }
@@ -169,6 +188,8 @@
       held.x = Math.max(held.r, Math.min(W - held.r, held.x));
       held.y = Math.max(held.r, Math.min(H - held.r, held.y));
     }
+    // отпустил на верёвке — снежок с её поверхности, а не из-под неё
+    if (held.rope) held.y = held.rope.at + held.rope.ny * held.r;
     var vx = 0, vy = 0;
     var lastT = samples.length ? samples[samples.length - 1].t : 0;
     // если перед броском рука замерла — снежок просто падает
@@ -610,9 +631,9 @@
 
     // снежок в руке: чуть «мнётся», пока лепишь; у края — плющится о кромку
     if (held) {
-      var w = held.wall;
+      var w = held.wall || held.rope;
       if (w) {
-        var press = Math.min(1, w.d / held.r);
+        var press = Math.min(1, w.d / held.r) * (w.soft ? 0.6 : 1);
         var flat = 1 - 0.5 * press, wide = 1 + 0.3 * press;
         if (w.nx) ball(w.at + w.nx * held.r * flat, held.y, held.r, flat, wide);
         else ball(held.x, w.at + w.ny * held.r * flat, held.r, wide, flat);

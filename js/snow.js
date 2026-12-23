@@ -66,7 +66,7 @@
 
   // ---------- Ветерок от курсора: снег рядом с мышкой/пальцем летит туда же ----------
   var cur = { x: -9999, y: -9999, vx: 0, vy: 0, t: 0 };
-  var BREEZE_R = 230; // радиус, в котором чувствуется ветерок
+  var BREEZE_R = 200; // радиус, в котором чувствуется ветерок
   window.addEventListener("pointermove", function (e) {
     var now = performance.now();
     if (cur.t && now - cur.t < 120) {
@@ -85,16 +85,16 @@
       if (d2 < BREEZE_R * BREEZE_R) {
         var f = 1 - Math.sqrt(d2) / BREEZE_R;
         f *= f * (0.5 + p.z) * dt;
-        p.wx += cur.vx * f * 0.2;
-        p.wy += cur.vy * f * 0.13;
-        if (p.wx > 18) p.wx = 18; else if (p.wx < -18) p.wx = -18;
-        if (p.wy > 14) p.wy = 14; else if (p.wy < -14) p.wy = -14;
+        p.wx += cur.vx * f * 0.06;
+        p.wy += cur.vy * f * 0.035;
+        if (p.wx > 5) p.wx = 5; else if (p.wx < -5) p.wx = -5;
+        if (p.wy > 3) p.wy = 3; else if (p.wy < -3) p.wy = -3;
       }
     }
     if (p.wx || p.wy) {
       p.x += p.wx * dt;
       p.y += p.wy * dt;
-      var damp = Math.pow(0.965, dt); // толчок затухает плавно
+      var damp = Math.pow(0.955, dt); // толчок затухает плавно
       p.wx *= damp;
       p.wy *= damp;
       if (Math.abs(p.wx) < 0.01) p.wx = 0;
