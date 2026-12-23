@@ -16,8 +16,31 @@ window.FRIEND = {
   // Песни: играют сами, когда открываешь страницу. Можно сколько угодно —
   // в плеере их можно переключать. Файлы клади в папку friends/lili/
   songs: [
-    { file: "song.mp3", title: "", artist: "" },
-    // { file: "song2.mp3", title: "Название", artist: "Исполнитель" },
+    { file: "music/01.m4a", title: "In His Eyes", artist: "Jekyll & Hyde" },
+    { file: "music/02.m4a", title: "Been Through", artist: "LIL H" },
+    { file: "music/03.m4a", title: "BEEN THROUGH", artist: "808 BEEZY" },
+    { file: "music/04.m4a", title: "Jekyll And Hyde (2022 Remaster)", artist: "Renaissance" },
+    { file: "music/05.m4a", title: "Alive", artist: "Jekyll and Hyde" },
+    { file: "music/06.m4a", title: "Been Through That", artist: "Majid Jordan" },
+    { file: "music/07.m4a", title: "Been Through It", artist: "TobyMac" },
+    { file: "music/08.m4a", title: "Bows", artist: "Jekyll & Hyde (Korean Cast 2021)" },
+    { file: "music/09.m4a", title: "Monster", artist: "EXO" },
+    { file: "music/10.m4a", title: "GOING CRAZY", artist: "Ktlyn" },
+    { file: "music/11.m4a", title: "Going Crazy", artist: "Jean Grae" },
+    { file: "music/12.m4a", title: "Going Crazy", artist: "Alphascan" },
+    { file: "music/13.m4a", title: "Horololo", artist: "EXO-CBX" },
+    { file: "music/14.m4a", title: "Jekyll and Hyde", artist: "Renaissance" },
+    { file: "music/15.m4a", title: "Overdose", artist: "EXO-M" },
+    { file: "music/16.m4a", title: "미쳐가네 (Going Crazy)", artist: "Treasure 13" },
+    { file: "music/17.m4a", title: "Been Through (slowed + reverb)", artist: "EXO" },
+    { file: "music/18.m4a", title: "Been Through", artist: "Shotta Mu" },
+    { file: "music/19.m4a", title: "Going Crazy!", artist: "bpbcore" },
+    { file: "music/20.m4a", title: "Goin' Crazy", artist: "Dizzee Rascal, Robbie Williams" },
+    { file: "music/21.m4a", title: "지나갈 테니 (Been Through)", artist: "EXO" },
+    { file: "music/22.m4a", title: "Going Crazy", artist: "mxbeats, DRYFTMODE, Suzi" },
+    { file: "music/23.m4a", title: "GOING CRAZY (Live, Osaka)", artist: "TREASURE" },
+    { file: "music/24.m4a", title: "미쳐가네 (Going Crazy)", artist: "TREASURE" },
+    { file: "music/25.m4a", title: "지나갈 테니 Been Through", artist: "EXO" },
   ],
 
   photos: [

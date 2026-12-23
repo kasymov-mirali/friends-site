@@ -16,8 +16,10 @@ window.FRIEND = {
   // Песни: играют сами, когда открываешь страницу. Можно сколько угодно —
   // в плеере их можно переключать. Файлы клади в папку friends/lera/
   songs: [
-    { file: "song.mp3", title: "", artist: "" },
-    // { file: "song2.mp3", title: "Название", artist: "Исполнитель" },
+    { file: "music/01.m4a", title: "40", artist: "rizza" },
+    { file: "music/02.m4a", title: "I Smoked Away My Brain", artist: "A$AP Rocky (I'm God x Demons)" },
+    { file: "music/03.m4a", title: "Wasted", artist: "Juice WRLD, Lil Uzi Vert" },
+    { file: "music/04.m4a", title: "Nope your too late i already died", artist: "wifiskeleton" },
   ],
 
   photos: [

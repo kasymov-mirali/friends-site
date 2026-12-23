@@ -16,8 +16,7 @@ window.FRIEND = {
   // Песни: играют сами, когда открываешь страницу. Можно сколько угодно —
   // в плеере их можно переключать. Файлы клади в папку friends/lyokha/
   songs: [
-    { file: "song.mp3", title: "", artist: "" },
-    // { file: "song2.mp3", title: "Название", artist: "Исполнитель" },
+    { file: "music/01.mp3", title: "Хочу к тебе", artist: "ЕГОР НАТС" },
   ],
 
   photos: [

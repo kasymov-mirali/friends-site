@@ -16,8 +16,7 @@ window.FRIEND = {
   // Песни: играют сами, когда открываешь страницу. Можно сколько угодно —
   // в плеере их можно переключать. Файлы клади в папку friends/vadik/
   songs: [
-    { file: "song.mp3", title: "", artist: "" },
-    // { file: "song2.mp3", title: "Название", artist: "Исполнитель" },
+    { file: "music/01.m4a", title: "Заново завоевать", artist: "Pepel Nahudi" },
   ],
 
   photos: [

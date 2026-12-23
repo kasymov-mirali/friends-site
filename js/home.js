@@ -236,3 +236,16 @@
   update();
   setInterval(update, 1000);
 })();
+
+// ---------- Новогодняя музыка на главной (средняя громкость) ----------
+(function () {
+  if (!window.initPlayer) return;
+  window.initPlayer({
+    songs: [{ src: "assets/music/new-year.mp3", title: "First Snow", artist: "Ikson · новогоднее настроение" }],
+    cover: "assets/chihnyata-icon.png",
+    name: "Чихнята",
+    nameTo: "Чихнят",
+    volume: 0.4,
+    hint: "🎵 Нажми, чтобы включить музыку"
+  });
+})();

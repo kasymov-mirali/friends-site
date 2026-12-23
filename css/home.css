@@ -286,20 +286,6 @@ body[data-theme="home"] {
   touch-action: none;
 }
 
-/* Снежки летают поверх страницы, но под салютом */
-#snowballs {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 50;
-}
-.holding-snow,
-.holding-snow * {
-  cursor: grabbing !important;
-  user-select: none;
-}
 .friend-card .cap {
   z-index: 3;
 }

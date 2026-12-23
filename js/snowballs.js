@@ -1,17 +1,14 @@
 // ============================================================
-// Снежки (только на главной).
-//  - Зажми снег на верёвке или на шарике — в руке появится снежок.
-//    Води по снегу, не отпуская, — снежок растёт.
-//  - Брось его за край экрана — он красиво разлетается.
-//  - Отпусти над верёвкой — снежок ляжет на неё. Ниже верёвки снежок падает
-//    на сугроб внизу страницы — там тоже можно лепить.
+// Снежки и снеговик (на всех страницах).
+//  - Зажми сугроб внизу страницы — в руке появится снежок.
+//    Води по сугробу, не отпуская, — снежок растёт.
+//  - Брось его в край экрана — он сплющивается и разлетается.
+//  - Отпусти — снежок падает на сугроб.
 //  - Из двух или трёх снежков получается снеговик, четвёртый —
 //    и башня качается и разваливается.
 //  - Лежащий снежок можно снова взять в руку.
-// Снег на шариках и верёвке считает js/snow.js (window.snowApi).
 // ============================================================
 (function () {
-  if (document.body.getAttribute("data-theme") !== "home") return;
 
   var cv = document.createElement("canvas");
   cv.id = "snowballs";
@@ -51,7 +48,7 @@
   // ---------- Где «земля» ----------
   // верёвка (с учётом снега на ней), в координатах страницы
   function ropeAt(x) {
-    var r = window.snowApi && window.snowApi.rope(x);
+    var r = window.snowApi && window.snowApi.rope && window.snowApi.rope(x);
     if (!r || x < r.left || x > r.right) return null;
     return r.top + sy() - r.snow + 3;
   }
@@ -79,6 +76,13 @@
   }
 
   // ---------- Взять снег ----------
+  // сугроб внизу страницы (весь белый подвал), точка в координатах экрана
+  function onDrift(x, y) {
+    var f = document.querySelector("footer");
+    if (!f) return false;
+    var r = f.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top + 16 && y <= r.bottom;
+  }
   function topBallAt(x, y) {
     for (var i = stacks.length - 1; i >= 0; i--) {
       if (stacks[i].collapse) continue;
@@ -100,7 +104,9 @@
       V = volume(hit.ball.r);
       hit.st.balls.pop();
       if (!hit.st.balls.length) stacks.splice(hit.i, 1);
-    } else if (window.snowApi && window.snowApi.hasSnow(x, y)) {
+    } else if (onDrift(x, y) && !(e.target.closest && e.target.closest("a, button, input, textarea"))) {
+      V = 160;
+    } else if (window.snowApi && window.snowApi.hasSnow && window.snowApi.hasSnow(x, y)) {
       V = window.snowApi.take(x, y, 10);
     }
     if (V <= 0) return;
@@ -125,8 +131,8 @@
     if (pressWall()) return;
     ropeTouch();
     // водишь по снегу — снежок налипает
-    if (!held.wall && held.r < MAXR && window.snowApi) {
-      var add = window.snowApi.take(held.x, held.y, 4);
+    if (!held.wall && held.r < MAXR) {
+      var add = onDrift(held.x, held.y) ? 7 : (window.snowApi && window.snowApi.take ? window.snowApi.take(held.x, held.y, 4) : 0);
       if (add > 0) {
         held.V += add * 0.8;
         held.r = radius(held.V);
@@ -168,7 +174,7 @@
     held.rope = null;
     if (held.wall) return; // край экрана важнее
     var el = document.querySelector(".rope");
-    var info = window.snowApi && window.snowApi.rope(held.x);
+    var info = window.snowApi && window.snowApi.rope && window.snowApi.rope(held.x);
     if (!el || !info) { held.side = null; return; } // не над верёвкой
     var rc = el.getBoundingClientRect();
     var top = rc.top - info.snow, bot = rc.bottom, R = held.r;

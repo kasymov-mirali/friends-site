@@ -16,8 +16,12 @@ window.FRIEND = {
   // Песни: играют сами, когда открываешь страницу. Можно сколько угодно —
   // в плеере их можно переключать. Файлы клади в папку friends/vadim/
   songs: [
-    { file: "song.mp3", title: "", artist: "" },
-    // { file: "song2.mp3", title: "Название", artist: "Исполнитель" },
+    { file: "music/01.m4a", title: "25 кадр", artist: "dabbackwood" },
+    { file: "music/02.m4a", title: "Тетива", artist: "OG Buda, MAYOT, LOVV66" },
+    { file: "music/03.m4a", title: "Порнхаб Крисмас Клаб", artist: "Пошлая Молли" },
+    { file: "music/04.m4a", title: "Ты любишь травку", artist: "CUPSIZE" },
+    { file: "music/05.m4a", title: "Юра, Юра", artist: "CUPSIZE" },
+    { file: "music/06.m4a", title: "заебало", artist: "dabbackwood, volhey" },
   ],
 
   photos: [

@@ -16,8 +16,9 @@ window.FRIEND = {
   // Песни: играют сами, когда открываешь страницу. Можно сколько угодно —
   // в плеере их можно переключать. Файлы клади в папку friends/slava/
   songs: [
-    { file: "song.mp3", title: "", artist: "" },
-    // { file: "song2.mp3", title: "Название", artist: "Исполнитель" },
+    { file: "music/01.m4a", title: "ACIDO III (Super Slowed)", artist: "UdieNnx" },
+    { file: "music/02.m4a", title: "Golden Brown", artist: "NIGHTREIGN, NORWXXD REAPER, Ryutqc" },
+    { file: "music/03.m4a", title: "Моска Бизнес", artist: "idonower" },
   ],
 
   photos: [

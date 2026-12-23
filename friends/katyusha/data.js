@@ -16,8 +16,9 @@ window.FRIEND = {
   // Песни: играют сами, когда открываешь страницу. Можно сколько угодно —
   // в плеере их можно переключать. Файлы клади в папку friends/katyusha/
   songs: [
-    { file: "song.mp3", title: "", artist: "" },
-    // { file: "song2.mp3", title: "Название", artist: "Исполнитель" },
+    { file: "music/01.m4a", title: "Time Away", artist: "T-Fest" },
+    { file: "music/02.m4a", title: "Есенин", artist: "Navai, MONA" },
+    { file: "music/03.m4a", title: "Сгореть", artist: "NAVAI" },
   ],
 
   photos: [
