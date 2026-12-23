@@ -1,109 +1,119 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-  <!-- Зуха: изумрудная планета — гранёный камень с фиолетовым кольцом-орбитой, вокруг кружат снежинки и звёздочки -->
+  <!-- Зуха: изумрудная жеода — расколотый камень с друзой изумрудов, аметисты, магические искры, снег -->
   <defs>
-    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#10b981" stop-opacity=".45"/>
-      <stop offset=".6" stop-color="#7c3aed" stop-opacity=".12"/>
+    <radialGradient id="halo" cx="50%" cy="55%" r="50%">
+      <stop offset="0" stop-color="#10b981" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#7c3aed" stop-opacity=".16"/>
       <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#10b981"/></linearGradient>
-    <linearGradient id="f2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#047857"/></linearGradient>
-    <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#064e3b"/></linearGradient>
-    <linearGradient id="f4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7f3d0"/><stop offset="1" stop-color="#34d399"/></linearGradient>
-    <linearGradient id="ring" x1="0" x2="1">
-      <stop offset="0" stop-color="#c084fc" stop-opacity=".2"/>
-      <stop offset=".5" stop-color="#e9d5ff"/>
-      <stop offset="1" stop-color="#a855f7" stop-opacity=".2"/>
+    <radialGradient id="inner" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#34d399" stop-opacity=".9"/>
+      <stop offset=".6" stop-color="#065f46"/>
+      <stop offset="1" stop-color="#022c22"/>
+    </radialGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b5470"/>
+      <stop offset=".5" stop-color="#3b3550"/>
+      <stop offset="1" stop-color="#221d33"/>
     </linearGradient>
-    <clipPath id="front"><rect x="0" y="200" width="400" height="200"/></clipPath>
-    <clipPath id="back"><rect x="0" y="0" width="400" height="200"/></clipPath>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
     <path id="sp" d="M0,-10 Q1.3,-1.3 10,0 Q1.3,1.3 0,10 Q-1.3,1.3 -10,0 Q-1.3,-1.3 0,-10Z"/>
-    <g id="flake" stroke="#e9d5ff" stroke-width="2" stroke-linecap="round">
-      <path d="M0 -8 V8 M-7 -4 L7 4 M-7 4 L7 -4"/>
-    </g>
   </defs>
   <style>
-    .gem { transform-box: fill-box; transform-origin: center; animation: float 4s ease-in-out infinite; }
-    @keyframes float { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
-    .shine { animation: shine 3s ease-in-out infinite; }
-    @keyframes shine { 0%, 100% { opacity: .15; } 50% { opacity: .85; } }
-    .rays { transform-box: fill-box; transform-origin: center; animation: spin 24s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .pulse { animation: pulse 2.8s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+    .big { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
+    @keyframes breathe { 50% { transform: scale(1.04); } }
+    .rise { animation: rise 3.4s ease-in infinite; opacity: 0; }
+    @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-150px); opacity: 0; } }
     .tw { transform-box: fill-box; transform-origin: center; animation: tw 2s ease-in-out infinite; }
     .t2 { animation-delay: .7s; } .t3 { animation-delay: 1.4s; }
     @keyframes tw { 0%, 100% { transform: scale(.3); opacity: .2; } 50% { transform: scale(1); opacity: 1; } }
+    .orbit { transform-box: view-box; transform-origin: 200px 230px; animation: orbit 14s linear infinite; }
+    @keyframes orbit { to { transform: rotate(360deg); } }
   </style>
 
-  <circle cx="200" cy="200" r="190" fill="url(#halo)"/>
+  <circle cx="200" cy="220" r="190" fill="url(#halo)"/>
 
-  <!-- лучи света от камня -->
-  <g class="rays" opacity=".14" fill="#a7f3d0">
-    <path d="M200 200 L188 10 L212 10Z"/><path d="M200 200 L390 188 L390 212Z"/>
-    <path d="M200 200 L212 390 L188 390Z"/><path d="M200 200 L10 212 L10 188Z"/>
-    <path d="M200 200 L330 50 L346 66Z" fill="#d8b4fe"/><path d="M200 200 L350 334 L334 350Z" fill="#d8b4fe"/>
-    <path d="M200 200 L70 350 L54 334Z" fill="#d8b4fe"/><path d="M200 200 L50 70 L66 54Z" fill="#d8b4fe"/>
-  </g>
-
-  <!-- задняя половина орбиты (за камнем) -->
-  <g transform="rotate(-18 200 200)">
-    <g clip-path="url(#back)">
-      <ellipse cx="200" cy="200" rx="170" ry="44" fill="none" stroke="url(#ring)" stroke-width="10"/>
-      <ellipse cx="200" cy="200" rx="150" ry="36" fill="none" stroke="#a855f7" stroke-width="2" opacity=".5"/>
+  <!-- руны-кольцо вокруг жеоды -->
+  <g class="orbit" fill="none" stroke="#c084fc" stroke-width="1.5" opacity=".55">
+    <circle cx="200" cy="230" r="168" stroke-dasharray="2 10"/>
+    <g font-family="Georgia, serif" font-size="14" fill="#d8b4fe" stroke="none">
+      <text x="200" y="68" text-anchor="middle">✦</text>
+      <text x="368" y="235" text-anchor="middle">✧</text>
+      <text x="200" y="402" text-anchor="middle">✦</text>
+      <text x="32" y="235" text-anchor="middle">✧</text>
     </g>
   </g>
 
-  <!-- изумруд: огранка «эмеральд» (восьмиугольник со ступенчатыми гранями) -->
-  <g class="gem">
-    <polygon points="146,92 254,92 300,138 300,262 254,308 146,308 100,262 100,138" fill="#064e3b" stroke="#022c22" stroke-width="3"/>
-    <!-- внешние грани -->
-    <polygon points="146,92 254,92 238,116 162,116" fill="url(#f4)"/>
-    <polygon points="254,92 300,138 276,150 238,116" fill="url(#f1)"/>
-    <polygon points="300,138 300,262 276,250 276,150" fill="url(#f2)"/>
-    <polygon points="300,262 254,308 238,284 276,250" fill="url(#f3)"/>
-    <polygon points="254,308 146,308 162,284 238,284" fill="url(#f3)"/>
-    <polygon points="146,308 100,262 124,250 162,284" fill="url(#f2)"/>
-    <polygon points="100,262 100,138 124,150 124,250" fill="url(#f1)"/>
-    <polygon points="100,138 146,92 162,116 124,150" fill="url(#f4)"/>
-    <!-- внутренние ступени -->
-    <polygon points="162,116 238,116 276,150 276,250 238,284 162,284 124,250 124,150" fill="url(#f2)"/>
-    <polygon points="176,136 224,136 254,164 254,236 224,264 176,264 146,236 146,164" fill="url(#f1)" opacity=".9"/>
-    <polygon points="188,156 212,156 232,176 232,224 212,244 188,244 168,224 168,176" fill="#10b981"/>
-    <!-- фиолетовое сердце внутри камня -->
-    <path d="M200 232 C176 214 178 192 192 190 C198 189 200 194 200 198 C200 194 202 189 208 190 C222 192 224 214 200 232Z" fill="#a855f7" opacity=".8"/>
-    <!-- блики -->
-    <polygon class="shine" points="150,100 200,100 186,112 164,112" fill="#ffffff"/>
-    <polygon class="shine" points="108,146 118,152 118,200 108,196" fill="#ffffff" style="animation-delay:1s"/>
-    <path class="shine" d="M182 170 l12 -10" stroke="#ffffff" stroke-width="5" stroke-linecap="round" style="animation-delay:.5s"/>
-    <polygon points="146,92 254,92 300,138 300,262 254,308 146,308 100,262 100,138" fill="none" stroke="#a7f3d0" stroke-width="1.5" opacity=".6"/>
+  <!-- внешняя скорлупа камня -->
+  <path d="M60 250 C52 176 104 112 186 104 C262 96 340 140 346 222 C352 300 300 352 210 356 C120 360 66 318 60 250Z" fill="url(#rock)" stroke="#16121f" stroke-width="3"/>
+  <!-- фактура камня -->
+  <g stroke="#6b6385" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round">
+    <path d="M80 214 q10 -14 24 -16 M300 150 q14 6 22 20 M98 300 q14 10 30 12 M312 296 q-8 14 -22 22"/>
   </g>
-
-  <!-- передняя половина орбиты (перед камнем) + спутники -->
-  <g transform="rotate(-18 200 200)">
-    <g clip-path="url(#front)">
-      <ellipse cx="200" cy="200" rx="170" ry="44" fill="none" stroke="url(#ring)" stroke-width="10"/>
-      <ellipse cx="200" cy="200" rx="150" ry="36" fill="none" stroke="#a855f7" stroke-width="2" opacity=".5"/>
-    </g>
-    <!-- снежинка-спутник бежит по орбите (SMIL работает и внутри <img>) -->
-    <g>
-      <circle r="11" fill="#7c3aed" stroke="#e9d5ff" stroke-width="2"/>
-      <use href="#flake"/>
-      <animateMotion dur="6s" repeatCount="indefinite" path="M370 200 A170 44 0 1 1 30 200 A170 44 0 1 1 370 200"/>
-    </g>
-    <g>
-      <circle r="8" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
-      <animateMotion dur="6s" begin="-3s" repeatCount="indefinite" path="M370 200 A170 44 0 1 1 30 200 A170 44 0 1 1 370 200"/>
-    </g>
+  <path d="M104 132 C130 104 176 92 214 96 C256 100 300 120 318 146 C306 152 296 144 286 150 C272 140 262 152 248 146 C236 138 224 150 210 142 C196 134 184 146 170 140 C156 134 142 146 130 140 C120 146 110 142 104 132Z" fill="#f4f8ff"/>
+  <path d="M120 132 C150 112 200 106 240 112" stroke="#ffffff" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"/>
+  <g transform="translate(206 66)">
+    <use class="tw" href="#sp" fill="#ffd166" transform="scale(1.6)"/>
   </g>
-
-  <!-- звёздочки и снежинки -->
+  <!-- агатовые слои по краю разлома -->
+  <ellipse cx="203" cy="238" rx="124" ry="100" fill="#c4b5fd" opacity=".55"/>
+  <ellipse cx="203" cy="238" rx="116" ry="92" fill="#7c3aed"/>
+  <ellipse cx="203" cy="238" rx="108" ry="85" fill="#e9d5ff" opacity=".7"/>
+  <!-- полость с изумрудным светом -->
+  <ellipse cx="203" cy="240" rx="102" ry="79" fill="url(#inner)"/>
+  <ellipse class="pulse" cx="203" cy="230" rx="70" ry="54" fill="#34d399" filter="url(#glow)" opacity=".7"/>
+  <g><polygon points="107.7,246.8 108.3,251.9 120.4,250.5 119.8,245.4" fill="#4c1d95"/><polygon points="108.3,251.9 108.7,255.7 120.9,254.3 120.4,250.5" fill="#a855f7"/><polygon points="119.8,245.4 120.4,250.5 125.1,249.3" fill="#6d28d9"/><polygon points="120.4,250.5 120.9,254.3 125.1,249.3" fill="#e9d5ff"/><polyline points="108.3,251.9 120.4,250.5 125.1,249.3" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="110.8,258.2 112.2,263.6 124.4,260.5 123.1,255.2" fill="#4c1d95"/><polygon points="112.2,263.6 113.1,267.5 125.4,264.4 124.4,260.5" fill="#a855f7"/><polygon points="123.1,255.2 124.4,260.5 129.0,258.6" fill="#6d28d9"/><polygon points="124.4,260.5 125.4,264.4 129.0,258.6" fill="#e9d5ff"/><polyline points="112.2,263.6 124.4,260.5 129.0,258.6" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="116.7,270.0 118.5,274.4 131.9,269.1 130.1,264.7" fill="#4c1d95"/><polygon points="118.5,274.4 119.8,277.7 133.2,272.4 131.9,269.1" fill="#a855f7"/><polygon points="130.1,264.7 131.9,269.1 136.9,266.4" fill="#6d28d9"/><polygon points="131.9,269.1 133.2,272.4 136.9,266.4" fill="#e9d5ff"/><polyline points="118.5,274.4 131.9,269.1 136.9,266.4" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="124.0,278.9 127.4,284.7 142.3,276.0 139.0,270.2" fill="#4c1d95"/><polygon points="127.4,284.7 129.8,289.0 144.8,280.3 142.3,276.0" fill="#a855f7"/><polygon points="139.0,270.2 142.3,276.0 147.7,271.9" fill="#6d28d9"/><polygon points="142.3,276.0 144.8,280.3 147.7,271.9" fill="#e9d5ff"/><polyline points="127.4,284.7 142.3,276.0 147.7,271.9" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="134.2,288.5 138.2,293.4 148.4,285.2 144.4,280.2" fill="#4c1d95"/><polygon points="138.2,293.4 141.1,297.1 151.4,288.8 148.4,285.2" fill="#a855f7"/><polygon points="144.4,280.2 148.4,285.2 151.8,281.3" fill="#6d28d9"/><polygon points="148.4,285.2 151.4,288.8 151.8,281.3" fill="#e9d5ff"/><polyline points="138.2,293.4 148.4,285.2 151.8,281.3" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="146.4,296.8 150.8,300.6 159.7,290.5 155.3,286.6" fill="#4c1d95"/><polygon points="150.8,300.6 154.0,303.5 162.9,293.3 159.7,290.5" fill="#a855f7"/><polygon points="155.3,286.6 159.7,290.5 162.6,286.0" fill="#6d28d9"/><polygon points="159.7,290.5 162.9,293.3 162.6,286.0" fill="#e9d5ff"/><polyline points="150.8,300.6 159.7,290.5 162.6,286.0" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="160.5,303.7 164.8,306.2 171.0,295.6 166.7,293.1" fill="#4c1d95"/><polygon points="164.8,306.2 168.0,308.1 174.2,297.5 171.0,295.6" fill="#a855f7"/><polygon points="166.7,293.1 171.0,295.6 172.9,291.2" fill="#6d28d9"/><polygon points="171.0,295.6 174.2,297.5 172.9,291.2" fill="#e9d5ff"/><polyline points="164.8,306.2 171.0,295.6 172.9,291.2" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="175.1,308.3 179.9,310.0 185.8,292.8 181.0,291.1" fill="#4c1d95"/><polygon points="179.9,310.0 183.5,311.2 189.3,294.0 185.8,292.8" fill="#a855f7"/><polygon points="181.0,291.1 185.8,292.8 187.4,285.8" fill="#6d28d9"/><polygon points="185.8,292.8 189.3,294.0 187.4,285.8" fill="#e9d5ff"/><polyline points="179.9,310.0 185.8,292.8 187.4,285.8" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="189.4,311.1 195.9,311.8 197.8,294.6 191.3,293.9" fill="#4c1d95"/><polygon points="195.9,311.8 200.6,312.4 202.6,295.2 197.8,294.6" fill="#a855f7"/><polygon points="191.3,293.9 197.8,294.6 197.7,287.8" fill="#6d28d9"/><polygon points="197.8,294.6 202.6,295.2 197.7,287.8" fill="#e9d5ff"/><polyline points="195.9,311.8 197.8,294.6 197.7,287.8" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="205.4,312.4 211.8,311.7 210.4,298.8 204.0,299.5" fill="#4c1d95"/><polygon points="211.8,311.7 216.5,311.1 215.1,298.3 210.4,298.8" fill="#a855f7"/><polygon points="204.0,299.5 210.4,298.8 209.0,293.9" fill="#6d28d9"/><polygon points="210.4,298.8 215.1,298.3 209.0,293.9" fill="#e9d5ff"/><polyline points="211.8,311.7 210.4,298.8 209.0,293.9" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="222.3,311.3 227.4,309.5 222.2,294.4 217.2,296.1" fill="#4c1d95"/><polygon points="227.4,309.5 231.1,308.3 225.9,293.1 222.2,294.4" fill="#a855f7"/><polygon points="217.2,296.1 222.2,294.4 219.5,288.7" fill="#6d28d9"/><polygon points="222.2,294.4 225.9,293.1 219.5,288.7" fill="#e9d5ff"/><polyline points="227.4,309.5 222.2,294.4 219.5,288.7" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="237.1,308.6 242.5,305.4 233.5,290.2 228.1,293.4" fill="#4c1d95"/><polygon points="242.5,305.4 246.5,303.1 237.5,287.9 233.5,290.2" fill="#a855f7"/><polygon points="228.1,293.4 233.5,290.2 229.3,284.7" fill="#6d28d9"/><polygon points="233.5,290.2 237.5,287.9 229.3,284.7" fill="#e9d5ff"/><polyline points="242.5,305.4 233.5,290.2 229.3,284.7" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="251.5,303.9 256.4,299.6 248.4,290.4 243.4,294.8" fill="#4c1d95"/><polygon points="256.4,299.6 260.1,296.3 252.1,287.2 248.4,290.4" fill="#a855f7"/><polygon points="243.4,294.8 248.4,290.4 244.7,287.5" fill="#6d28d9"/><polygon points="248.4,290.4 252.1,287.2 244.7,287.5" fill="#e9d5ff"/><polyline points="256.4,299.6 248.4,290.4 244.7,287.5" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="265.1,296.8 268.8,292.1 256.1,281.9 252.3,286.5" fill="#4c1d95"/><polygon points="268.8,292.1 271.6,288.7 258.9,278.4 256.1,281.9" fill="#a855f7"/><polygon points="252.3,286.5 256.1,281.9 250.7,278.5" fill="#6d28d9"/><polygon points="256.1,281.9 258.9,278.4 250.7,278.5" fill="#e9d5ff"/><polyline points="268.8,292.1 256.1,281.9 250.7,278.5" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="276.6,288.3 279.4,283.3 268.4,276.9 265.5,281.9" fill="#4c1d95"/><polygon points="279.4,283.3 281.6,279.6 270.5,273.2 268.4,276.9" fill="#a855f7"/><polygon points="265.5,281.9 268.4,276.9 263.7,275.0" fill="#6d28d9"/><polygon points="268.4,276.9 270.5,273.2 263.7,275.0" fill="#e9d5ff"/><polyline points="279.4,283.3 268.4,276.9 263.7,275.0" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="285.9,278.5 288.0,273.2 276.7,268.7 274.6,273.9" fill="#4c1d95"/><polygon points="288.0,273.2 289.6,269.3 278.3,264.8 276.7,268.7" fill="#a855f7"/><polygon points="274.6,273.9 276.7,268.7 272.0,267.6" fill="#6d28d9"/><polygon points="276.7,268.7 278.3,264.8 272.0,267.6" fill="#e9d5ff"/><polyline points="288.0,273.2 276.7,268.7 272.0,267.6" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="292.6,268.6 294.2,262.0 277.0,257.7 275.4,264.2" fill="#4c1d95"/><polygon points="294.2,262.0 295.5,257.2 278.2,252.9 277.0,257.7" fill="#a855f7"/><polygon points="275.4,264.2 277.0,257.7 270.1,256.9" fill="#6d28d9"/><polygon points="277.0,257.7 278.2,252.9 270.1,256.9" fill="#e9d5ff"/><polyline points="294.2,262.0 277.0,257.7 270.1,256.9" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="297.2,256.3 297.9,250.5 284.3,248.9 283.6,254.7" fill="#4c1d95"/><polygon points="297.9,250.5 298.4,246.2 284.8,244.6 284.3,248.9" fill="#a855f7"/><polygon points="283.6,254.7 284.3,248.9 278.9,249.0" fill="#6d28d9"/><polygon points="284.3,248.9 284.8,244.6 278.9,249.0" fill="#e9d5ff"/><polyline points="297.9,250.5 284.3,248.9 278.9,249.0" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="135.5,262.3 141.8,257.4 119.7,229.0 113.3,233.9" fill="#064e3b"/><polygon points="141.8,257.4 146.5,253.7 124.4,225.3 119.7,229.0" fill="#34d399"/><polygon points="113.3,233.9 119.7,229.0 110.2,218.6" fill="#065f46"/><polygon points="119.7,229.0 124.4,225.3 110.2,218.6" fill="#a7f3d0"/><polyline points="141.8,257.4 119.7,229.0 110.2,218.6" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="151.7,269.3 160.1,265.5 141.4,223.4 132.9,227.2" fill="#05402f"/><polygon points="160.1,265.5 166.3,262.7 147.6,220.6 141.4,223.4" fill="#22c55e"/><polygon points="132.9,227.2 141.4,223.4 133.0,207.5" fill="#15803d"/><polygon points="141.4,223.4 147.6,220.6 133.0,207.5" fill="#86efac"/><polyline points="160.1,265.5 141.4,223.4 133.0,207.5" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="168.2,271.9 178.3,269.7 166.0,212.0 155.9,214.1" fill="#05402f"/><polygon points="178.3,269.7 185.8,268.1 173.5,210.4 166.0,212.0" fill="#22c55e"/><polygon points="155.9,214.1 166.0,212.0 160.0,189.8" fill="#15803d"/><polygon points="166.0,212.0 173.5,210.4 160.0,189.8" fill="#86efac"/><polyline points="178.3,269.7 166.0,212.0 160.0,189.8" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="222.2,268.1 232.3,270.3 244.3,213.9 234.2,211.8" fill="#064e3b"/><polygon points="232.3,270.3 239.8,271.9 251.8,215.5 244.3,213.9" fill="#34d399"/><polygon points="234.2,211.8 244.3,213.9 247.6,191.7" fill="#065f46"/><polygon points="244.3,213.9 251.8,215.5 247.6,191.7" fill="#a7f3d0"/><polyline points="232.3,270.3 244.3,213.9 247.6,191.7" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="241.7,262.7 250.1,266.5 268.3,225.7 259.8,222.0" fill="#05402f"/><polygon points="250.1,266.5 256.3,269.3 274.5,228.5 268.3,225.7" fill="#22c55e"/><polygon points="259.8,222.0 268.3,225.7 274.2,209.4" fill="#15803d"/><polygon points="268.3,225.7 274.5,228.5 274.2,209.4" fill="#86efac"/><polyline points="250.1,266.5 268.3,225.7 274.2,209.4" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="261.5,251.7 267.8,256.6 289.1,229.4 282.8,224.5" fill="#065f46"/><polygon points="267.8,256.6 272.5,260.3 293.8,233.1 289.1,229.4" fill="#10b981"/><polygon points="282.8,224.5 289.1,229.4 296.6,218.2" fill="#047857"/><polygon points="289.1,229.4 293.8,233.1 296.6,218.2" fill="#6ee7b7"/><polyline points="267.8,256.6 289.1,229.4 296.6,218.2" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="184.0,276.7 192.0,275.9 187.7,234.4 179.7,235.2" fill="#064e3b"/><polygon points="192.0,275.9 198.0,275.3 193.6,233.7 187.7,234.4" fill="#34d399"/><polygon points="179.7,235.2 187.7,234.4 184.9,218.3" fill="#065f46"/><polygon points="187.7,234.4 193.6,233.7 184.9,218.3" fill="#a7f3d0"/><polyline points="192.0,275.9 187.7,234.4 184.9,218.3" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="210.1,275.0 218.0,276.1 223.7,236.2 215.7,235.1" fill="#064e3b"/><polygon points="218.0,276.1 223.9,277.0 229.5,237.0 223.7,236.2" fill="#34d399"/><polygon points="215.7,235.1 223.7,236.2 224.8,220.5" fill="#065f46"/><polygon points="223.7,236.2 229.5,237.0 224.8,220.5" fill="#a7f3d0"/><polyline points="218.0,276.1 223.7,236.2 224.8,220.5" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="120.1,246.1 123.4,241.4 105.7,229.0 102.4,233.7" fill="#05402f"/><polygon points="123.4,241.4 125.9,237.9 108.2,225.5 105.7,229.0" fill="#22c55e"/><polygon points="102.4,233.7 105.7,229.0 98.4,224.8" fill="#15803d"/><polygon points="105.7,229.0 108.2,225.5 98.4,224.8" fill="#86efac"/><polyline points="123.4,241.4 105.7,229.0 98.4,224.8" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g><polygon points="282.1,237.9 285.4,242.6 303.1,230.2 299.8,225.5" fill="#064e3b"/><polygon points="285.4,242.6 287.9,246.1 305.6,233.7 303.1,230.2" fill="#34d399"/><polygon points="299.8,225.5 303.1,230.2 309.6,224.8" fill="#065f46"/><polygon points="303.1,230.2 305.6,233.7 309.6,224.8" fill="#a7f3d0"/><polyline points="285.4,242.6 303.1,230.2 309.6,224.8" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <g class="big"><polygon points="186.0,280.0 205.6,280.0 205.6,172.0 186.0,172.0" fill="#047857"/><polygon points="205.6,280.0 220.0,280.0 220.0,172.0 205.6,172.0" fill="#34d399"/><polygon points="186.0,172.0 205.6,172.0 203.0,130.0" fill="#059669"/><polygon points="205.6,172.0 220.0,172.0 203.0,130.0" fill="#d1fae5"/><polyline points="205.6,280.0 205.6,172.0 203.0,130.0" fill="none" stroke="#ecfdf5" stroke-width="1.2" opacity=".55"/></g>
+  <polygon class="pulse" points="210,160 216,150 222,180 214,186" fill="#ffffff" opacity=".7"/>
+  <circle class="rise" cx="197" cy="215" r="2.4" fill="#d8b4fe" style="animation-delay:-2.71s"/>
+  <circle class="rise" cx="159" cy="224" r="2.8" fill="#d8b4fe" style="animation-delay:-2.20s"/>
+  <circle class="rise" cx="227" cy="214" r="2.1" fill="#a7f3d0" style="animation-delay:-3.11s"/>
+  <circle class="rise" cx="220" cy="223" r="2.6" fill="#a7f3d0" style="animation-delay:-2.54s"/>
+  <circle class="rise" cx="185" cy="227" r="2.2" fill="#d8b4fe" style="animation-delay:-0.21s"/>
+  <circle class="rise" cx="175" cy="233" r="2.2" fill="#a7f3d0" style="animation-delay:-3.18s"/>
+  <circle class="rise" cx="182" cy="211" r="3.1" fill="#d8b4fe" style="animation-delay:-3.05s"/>
+  <circle class="rise" cx="255" cy="232" r="2.0" fill="#d8b4fe" style="animation-delay:-0.98s"/>
+  <circle class="rise" cx="256" cy="233" r="3.4" fill="#c084fc" style="animation-delay:-2.96s"/>
   <g fill="#a7f3d0">
-    <use class="tw" href="#sp" x="64" y="70"/>
-    <use class="tw t2" href="#sp" x="340" y="330"/>
+    <use class="tw" href="#sp" x="64" y="104"/>
+    <use class="tw t2" href="#sp" x="344" y="320"/>
   </g>
   <g fill="#d8b4fe">
-    <use class="tw t3" href="#sp" x="336" y="64"/>
-    <use class="tw" href="#sp" x="60" y="330"/>
+    <use class="tw t3" href="#sp" x="340" y="96"/>
+    <use class="tw" href="#sp" x="52" y="330"/>
   </g>
-  <use class="tw t2" href="#flake" x="200" y="40"/>
-  <use class="tw t3" href="#flake" x="200" y="370"/>
+  <g fill="#ffffff" opacity=".85">
+    <circle cx="110" cy="60" r="2.5"/><circle cx="300" cy="40" r="2"/><circle cx="30" cy="180" r="2"/><circle cx="376" cy="190" r="2.5"/>
+  </g>
 </svg>
