@@ -6,7 +6,7 @@
 // его можно держать на сайте: права задаются правилами в базе.
 // ============================================================
 (function () {
-  var SUPABASE_URL = "";       // например: https://abcd1234.supabase.co
+  var SUPABASE_URL = "https://ymlkrvrlhkyeenxuwlin.supabase.co"; // адрес проекта Supabase
   var SUPABASE_ANON_KEY = "sb_publishable_i5icD1WyYAPyrKF5VkC4pg_DerETSUA"; // публичный ключ (Publishable key)
 
   var box = document.getElementById("wishes");
