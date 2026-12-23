@@ -3,9 +3,10 @@
 //  - Зажми снег на верёвке или на шарике — в руке появится снежок.
 //    Води по снегу, не отпуская, — снежок растёт.
 //  - Брось его за край экрана — он красиво разлетается.
-//  - Отпусти над верёвкой — снежок ляжет на неё. Три снежка друг
-//    на друге превращаются в снеговика. Ниже верёвки снежок падает
+//  - Отпусти над верёвкой — снежок ляжет на неё. Ниже верёвки снежок падает
 //    на сугроб внизу страницы — там тоже можно лепить.
+//  - Из двух или трёх снежков получается снеговик, четвёртый —
+//    и башня качается и разваливается.
 //  - Лежащий снежок можно снова взять в руку.
 // Снег на шариках и верёвке считает js/snow.js (window.snowApi).
 // ============================================================
@@ -23,6 +24,7 @@
   var flying = [];    // летящие снежки (координаты страницы)
   var stacks = [];    // лежащие стопки: { x, on: "rope" | "ground", balls: [{ r }] }
   var bits = [];      // осколки и снежная пыль
+  var impacts = [];   // снежок сплющивается о край экрана перед тем, как разлететься
   var rings = [];     // волны от удара
   var splats = [];    // снежные следы на краю экрана
   var samples = [];   // последние положения пальца — чтобы понять силу броска
@@ -79,6 +81,7 @@
   // ---------- Взять снег ----------
   function topBallAt(x, y) {
     for (var i = stacks.length - 1; i >= 0; i--) {
+      if (stacks[i].collapse) continue;
       var ps = positions(stacks[i]);
       var t = ps[ps.length - 1];
       if (t && Math.hypot(x - t.x, y - t.y) <= t.r + 6) return { st: stacks[i], i: i, ball: t };
@@ -96,7 +99,6 @@
       // берём лежащий снежок обратно в руку
       V = volume(hit.ball.r);
       hit.st.balls.pop();
-      hit.st.snowman = false;
       if (!hit.st.balls.length) stacks.splice(hit.i, 1);
     } else if (window.snowApi && window.snowApi.hasSnow(x, y)) {
       V = window.snowApi.take(x, y, 10);
@@ -191,9 +193,8 @@
     for (var i = 0; i < stacks.length; i++) {
       var st = stacks[i];
       if (st.on === on && Math.abs(st.x - b.x) < st.balls[0].r + b.r * 0.6) {
-        if (st.balls.length < 3) { stackOn(st, b); return; }
-        var t = positions(st).pop();
-        shatter(b.x, t.y - t.r, b.r, 0, -1, 4, false);
+        if (st.collapse) { shatter(b.x, b.y, b.r, 0, -1, 4, false); return; }
+        stackOn(st, b);
         return;
       }
     }
@@ -208,11 +209,91 @@
   function stackOn(st, b) {
     // снежок встаёт ровно по центру, чуть «прилипая»
     st.balls.push({ r: b.r, wobble: 1 });
-    if (st.balls.length === 3 && !st.snowman) {
-      st.snowman = true;
+    // больше трёх — башня качается и разваливается
+    if (st.balls.length > 3) {
+      st.collapse = 1;
+      st.dir = Math.random() < 0.5 ? -1 : 1;
+      return;
+    }
+    // из двух и из трёх снежков — снеговик
+    if (st.balls.length >= 2) {
       var top = positions(st).pop();
       if (window.fxBurst) window.fxBurst(top.x, top.y - sy() - top.r, 0.6);
     }
+  }
+
+  // наклон башни, которая вот-вот развалится
+  function tilt(st) {
+    if (!st.collapse) return 0;
+    var k = st.collapse / 26;
+    return st.dir * (k * k * 0.55) + Math.sin(st.collapse * 0.9) * 0.05 * (1 - k);
+  }
+
+  // башня развалилась: снежки скатываются в стороны и разбиваются
+  function crumble(st) {
+    var ps = positions(st), base = baseOf(st), a = tilt(st);
+    ps.forEach(function (p, i) {
+      var dx = p.x - st.x, dy = p.y - base;
+      flying.push({
+        x: st.x + dx * Math.cos(a) - dy * Math.sin(a),
+        y: base + dx * Math.sin(a) + dy * Math.cos(a),
+        vx: st.dir * rand(1, 2.2) * (0.6 + i * 0.8) + rand(-0.5, 0.5),
+        vy: -rand(0.5, 2.5) - i * 0.4,
+        r: p.r, spin: 0, crumble: true
+      });
+    });
+  }
+
+  // удар о край экрана: снежок долетает до кромки и сплющивается
+  function hitWall(b, wx, wy, nx, ny, sp) {
+    impacts.push({ x: wx, y: wy, r: b.r, nx: nx, ny: ny, sp: sp, t: 0 });
+  }
+
+  // столкновения на одном маленьком шаге; true — снежок «закончился»
+  function collide(b, sp, s, gy) {
+    // край экрана
+    if (b.x - b.r <= 0) { hitWall(b, 0, b.y, 1, 0, sp); return true; }
+    if (b.x + b.r >= W) { hitWall(b, W, b.y, -1, 0, sp); return true; }
+    if (b.y - b.r - s <= 0 && b.vy < 0) { hitWall(b, b.x, s, 0, 1, sp); return true; }
+
+    // попал в стопку / снеговика
+    for (var k = stacks.length - 1; k >= 0; k--) {
+      var st = stacks[k], ps = positions(st);
+      if (st.collapse) continue;
+      for (var m = 0; m < ps.length; m++) {
+        var p = ps[m];
+        if (Math.hypot(b.x - p.x, b.y - p.y) >= b.r + p.r * 0.85) continue;
+        var isTop = m === ps.length - 1;
+        if (!b.crumble && isTop && b.vy > 0 && b.y < p.y && sp < 15) {
+          stackOn(st, b);
+        } else {
+          // сильный удар сбивает верхний снежок
+          shatter(b.x, b.y, b.r, (b.x - p.x) / p.r, -0.6, sp, false);
+          if (sp > 14 && !b.crumble) {
+            var t = ps[ps.length - 1];
+            st.balls.pop();
+            shatter(t.x, t.y, t.r, b.vx > 0 ? 1 : -1, -0.5, sp, false);
+            if (!st.balls.length) stacks.splice(k, 1);
+          }
+        }
+        return true;
+      }
+    }
+
+    // верёвка (только если летит сверху вниз)
+    var ry = ropeAt(b.x);
+    if (ry != null && b.vy > 0 && b.py + b.r <= ry && b.y + b.r >= ry) {
+      if (sp > 17 || b.crumble) shatter(b.x, ry, b.r, 0, -1, Math.max(sp, 6), false);
+      else place(b, "rope");
+      return true;
+    }
+    // сугроб внизу страницы
+    if (b.y + b.r >= gy) {
+      if (sp > 22 || b.crumble) shatter(b.x, gy, b.r, 0, -1, Math.max(sp, 6), false);
+      else place(b, "ground");
+      return true;
+    }
+    return false;
   }
 
   // ---------- Обновление ----------
@@ -221,60 +302,37 @@
 
     for (var i = flying.length - 1; i >= 0; i--) {
       var b = flying[i];
-      b.py = b.y;
       b.vy += G;
       b.vx *= 0.995;
-      b.x += b.vx;
-      b.y += b.vy;
       b.spin += b.vx * 0.03;
       var sp = Math.hypot(b.vx, b.vy);
-
-      // край экрана — бах!
-      if (b.x - b.r <= 0) { shatter(0, b.y, b.r, 1, -0.2, sp, true); flying.splice(i, 1); continue; }
-      if (b.x + b.r >= W) { shatter(W, b.y, b.r, -1, -0.2, sp, true); flying.splice(i, 1); continue; }
-      if (b.y - b.r - s <= 0 && b.vy < 0) { shatter(b.x, s, b.r, 0, 1, sp, true); flying.splice(i, 1); continue; }
-
-      // попал в стопку / снеговика
-      var done = false;
-      for (var k = stacks.length - 1; k >= 0 && !done; k--) {
-        var st = stacks[k], ps = positions(st);
-        for (var m = 0; m < ps.length; m++) {
-          var p = ps[m];
-          if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + p.r * 0.85) {
-            var isTop = m === ps.length - 1;
-            if (isTop && b.vy > 0 && b.y < p.y && sp < 15 && st.balls.length < 3) {
-              stackOn(st, b);
-            } else {
-              // сильный удар сбивает верхний снежок
-              shatter(b.x, b.y, b.r, (b.x - p.x) / p.r, -0.6, sp, false);
-              if (sp > 14) {
-                var t = ps[ps.length - 1];
-                st.balls.pop();
-                st.snowman = false;
-                shatter(t.x, t.y, t.r, b.vx > 0 ? 1 : -1, -0.5, sp, false);
-                if (!st.balls.length) stacks.splice(k, 1);
-              }
-            }
-            done = true;
-            break;
-          }
-        }
+      // быстрый снежок двигаем мелкими шагами — так он честно касается края
+      var n = Math.max(1, Math.ceil(sp / Math.max(3, b.r * 0.4)));
+      var gone = false;
+      for (var q = 0; q < n && !gone; q++) {
+        b.py = b.y;
+        b.x += b.vx / n;
+        b.y += b.vy / n;
+        gone = collide(b, sp, s, gy);
       }
-      if (done) { flying.splice(i, 1); continue; }
+      if (gone) flying.splice(i, 1);
+    }
 
-      // верёвка (только если летит сверху вниз)
-      var ry = ropeAt(b.x);
-      if (ry != null && b.vy > 0 && b.py + b.r <= ry && b.y + b.r >= ry) {
-        if (sp > 17) shatter(b.x, ry, b.r, 0, -1, sp, false);
-        else place(b, "rope");
-        flying.splice(i, 1);
-        continue;
+    // сплющивание о край, потом — разлетается
+    for (var w = impacts.length - 1; w >= 0; w--) {
+      var im = impacts[w];
+      if (++im.t >= 6) {
+        shatter(im.x, im.y, im.r, im.nx, im.ny === 0 ? -0.25 : im.ny, im.sp, true);
+        impacts.splice(w, 1);
       }
-      // сугроб внизу страницы
-      if (b.y + b.r >= gy) {
-        if (sp > 22) shatter(b.x, gy, b.r, 0, -1, sp, false);
-        else place(b, "ground");
-        flying.splice(i, 1);
+    }
+
+    // башни выше трёх снежков качаются и падают
+    for (var c2 = stacks.length - 1; c2 >= 0; c2--) {
+      var stc = stacks[c2];
+      if (stc.collapse && ++stc.collapse > 26) {
+        crumble(stc);
+        stacks.splice(c2, 1);
       }
     }
 
@@ -335,7 +393,8 @@
 
   // лицо, пуговицы, руки-веточки, шарф и шапка
   function snowman(ps) {
-    var mid = ps[1], top = ps[2];
+    // из двух снежков: нижний — тело, верхний — голова
+    var mid = ps.length === 2 ? ps[0] : ps[1], top = ps[ps.length - 1];
     // руки
     ctx.strokeStyle = "#6b4226";
     ctx.lineWidth = Math.max(1.5, mid.r * 0.09);
@@ -453,19 +512,39 @@
       var by = ps[0].y + ps[0].r * 0.92 - s;
       if (by < -100 || ps[ps.length - 1].y - s > H + 100) return;
       shadow(st.x, by, ps[0].r);
+      var a = tilt(st);
+      ctx.save();
+      if (a) {
+        // качается вокруг нижней точки
+        ctx.translate(st.x, by);
+        ctx.rotate(a);
+        ctx.translate(-st.x, -by);
+      }
       ps.forEach(function (p, i) {
         var b = st.balls[i], sq = 1;
         if (b.wobble) { b.wobble *= 0.85; if (b.wobble < 0.02) b.wobble = 0; sq = 1 - b.wobble * 0.15; }
         ball(p.x, p.y - s, p.r, 2 - sq, sq);
       });
-      if (st.snowman && ps.length === 3) {
-        ctx.save();
+      if (ps.length >= 2 && ps.length <= 3 && !st.collapse) {
         ctx.translate(0, -s);
         snowman(ps);
-        ctx.restore();
       }
+      ctx.restore();
     });
     ctx.restore();
+
+    // снежок прижался к краю: со стороны края он плоский, вдоль края — шире
+    impacts.forEach(function (im) {
+      var k = im.t / 6;
+      var flat = 1 - 0.55 * k, wide = 1 + 0.4 * k;
+      var cx = im.x + im.nx * im.r * flat, cy = im.y - s + im.ny * im.r * flat;
+      if (im.nx) ball(cx, cy, im.r, flat, wide);
+      else ball(cx, cy, im.r, wide, flat);
+      // белая вспышка в месте касания
+      ctx.fillStyle = "rgba(255, 255, 255, " + (0.6 * k) + ")";
+      if (im.nx) ctx.fillRect(im.x - (im.nx > 0 ? 0 : 3), cy - im.r * wide, 3, im.r * wide * 2);
+      else ctx.fillRect(cx - im.r * wide, im.y - s, im.r * wide * 2, 3);
+    });
 
     // летящие
     flying.forEach(function (b) {
