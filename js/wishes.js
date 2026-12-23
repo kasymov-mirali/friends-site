@@ -32,7 +32,8 @@
   }
 
   box.innerHTML =
-    '<h2 class="wishes-title">💌 Пожелания Мирали</h2>' +
+    '<h2 class="wishes-title">💌 Пожелание для Мирали</h2>' +
+    '<div class="wishes-opt">(не обязательно)</div>' +
     '<p class="wishes-lead">Мирали сделал этот сайт для всех нас. Оставь ему пару тёплых слов на Новый год ✨</p>' +
     '<form class="wish-form" id="wish-form" autocomplete="off">' +
       '<input name="name" maxlength="40" placeholder="Твоё имя" required>' +

@@ -434,12 +434,26 @@ body[data-theme="home"] {
   overflow: visible;
 }
 
-.xtree-bg .lamp { animation: lamp 1.6s ease-in-out infinite; }
-.xtree-bg .lamp:nth-child(3n) { animation-delay: 0.5s; }
-.xtree-bg .lamp:nth-child(3n + 1) { animation-delay: 1s; }
+/* Лампочки гирлянды: мигают по очереди, ярко светятся */
+.xtree-bg .lamp { animation: lamp 1.4s ease-in-out infinite; }
+.xtree-bg .lamp.lb { animation-delay: -0.7s; }
 
 @keyframes lamp {
-  50% { opacity: 0.25; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Дождик переливается, нити покачиваются, искорки вспыхивают */
+.xtree-bg .tinsel { animation: tinsel 1.2s linear infinite; }
+@keyframes tinsel { to { stroke-dashoffset: -12; } }
+
+.xtree-bg .drip { animation: drip 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes drip { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+
+.xtree-bg .spark { animation: spark 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes spark {
+  0%, 100% { opacity: 0; transform: scale(0.3); }
+  50% { opacity: 1; transform: scale(1); }
 }
 
 /* Звезда-Мирали */
@@ -650,6 +664,12 @@ body[data-theme="home"] {
   font-size: clamp(26px, 4vw, 38px);
   color: #ffe7a3;
   text-shadow: 0 0 18px rgba(255, 209, 102, 0.45);
+}
+
+.wishes-opt {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .wishes-lead {
