@@ -64,6 +64,44 @@
     return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
   }
 
+  // ---------- Ветерок от курсора: снег рядом с мышкой/пальцем летит туда же ----------
+  var cur = { x: -9999, y: -9999, vx: 0, vy: 0, t: 0 };
+  var BREEZE_R = 170; // радиус, в котором чувствуется ветерок
+  window.addEventListener("pointermove", function (e) {
+    var now = performance.now();
+    if (cur.t && now - cur.t < 120) {
+      var k = 16.67 / Math.max(8, now - cur.t);
+      cur.vx = cur.vx * 0.4 + (e.clientX - cur.x) * k * 0.6;
+      cur.vy = cur.vy * 0.4 + (e.clientY - cur.y) * k * 0.6;
+    }
+    cur.x = e.clientX;
+    cur.y = e.clientY;
+    cur.t = now;
+  }, { passive: true });
+
+  function breeze(p, dt) {
+    if (Math.abs(cur.vx) + Math.abs(cur.vy) > 0.4) {
+      var dx = p.x - cur.x, dy = p.y - cur.y, d2 = dx * dx + dy * dy;
+      if (d2 < BREEZE_R * BREEZE_R) {
+        var f = 1 - Math.sqrt(d2) / BREEZE_R;
+        f *= f * (0.5 + p.z) * dt;
+        p.wx += cur.vx * f * 0.09;
+        p.wy += cur.vy * f * 0.06;
+        if (p.wx > 14) p.wx = 14; else if (p.wx < -14) p.wx = -14;
+        if (p.wy > 10) p.wy = 10; else if (p.wy < -10) p.wy = -10;
+      }
+    }
+    if (p.wx || p.wy) {
+      p.x += p.wx * dt;
+      p.y += p.wy * dt;
+      var damp = Math.pow(0.95, dt);
+      p.wx *= damp;
+      p.wy *= damp;
+      if (Math.abs(p.wx) < 0.01) p.wx = 0;
+      if (Math.abs(p.wy) < 0.01) p.wy = 0;
+    }
+  }
+
   // ---------- Ветер: плавные волны + редкие порывы ----------
   var wind = 0, gust = 0, gustTarget = 0, nextGust = 0;
   function updateWind(t, dt) {
@@ -107,6 +145,7 @@
       swaySpeed: snow ? rand(0.008, 0.03) : 0.015,
       swayAmp: snow ? rand(0.12, 0.55) : 0.4,
       alpha: snow ? 0.3 + z * 0.65 : 0.5 + Math.random() * 0.5,
+      wx: 0, wy: 0, // толчок от ветерка курсора
       text: pick(CODE)
     };
   }
@@ -230,6 +269,7 @@
       p.y += p.vy * dt;
       p.rot += p.vr * dt;
     }
+    breeze(p, dt);
   }
 
   function count() {
@@ -564,6 +604,10 @@
     var dt = last ? Math.min(3, (t - last) / 16.67) : 1;
     last = t;
     updateWind(t, dt);
+    // мышка остановилась — ветерок стихает
+    var calm = Math.pow(0.86, dt);
+    cur.vx *= calm;
+    cur.vy *= calm;
     ctx.clearRect(0, 0, W, H);
 
     var need = count();

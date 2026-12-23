@@ -121,8 +121,10 @@
     var now = performance.now();
     samples.push({ x: held.x, y: held.y, t: now });
     while (samples.length > 2 && now - samples[0].t > 90) samples.shift();
+    // упёрся в край экрана — прижимается, а если сильно — разбивается
+    if (pressWall()) return;
     // водишь по снегу — снежок налипает
-    if (held.r < MAXR && window.snowApi) {
+    if (!held.wall && held.r < MAXR && window.snowApi) {
       var add = window.snowApi.take(held.x, held.y, 4);
       if (add > 0) {
         held.V += add * 0.8;
@@ -131,9 +133,42 @@
     }
   }, true);
 
+  // Снежок в руке у края экрана: сплющивается о кромку, дальше не идёт.
+  // Резко ткнул или продавил — разбивается. true — снежка больше нет.
+  function pressWall() {
+    var r = held.r, w = null;
+    if (held.x < r) w = { nx: 1, ny: 0, d: r - held.x, at: 0 };
+    else if (held.x > W - r) w = { nx: -1, ny: 0, d: held.x - (W - r), at: W };
+    else if (held.y < r) w = { nx: 0, ny: 1, d: r - held.y, at: 0 };
+    else if (held.y > H - r) w = { nx: 0, ny: -1, d: held.y - (H - r), at: H };
+    held.wall = w;
+    if (!w) return false;
+    // скорость, с которой рука давит в край
+    var v = 0;
+    if (samples.length > 1) {
+      var a = samples[samples.length - 2], b = samples[samples.length - 1];
+      var dt = Math.max(8, b.t - a.t);
+      v = -((b.x - a.x) * w.nx + (b.y - a.y) * w.ny) / dt * 16.67;
+    }
+    if (w.d < r * 0.9 && v < 24) return false;
+    // бах о край
+    var s = sy();
+    if (w.nx) hitWall({ r: r }, w.at, held.y + s, w.nx, 0, Math.max(v, 8));
+    else hitWall({ r: r }, held.x, w.at + s, 0, w.ny, Math.max(v, 8));
+    held = null;
+    document.documentElement.classList.remove("holding-snow");
+    setTimeout(function () { suppressClick = false; }, 60);
+    return true;
+  }
+
   function letGo(e, cancel) {
     if (!held || e.pointerId !== held.id) return;
     if (!cancel && e.clientX != null) { held.x = e.clientX; held.y = e.clientY; }
+    // отпустил, прижав к краю, — снежок остаётся у кромки, а не за ней
+    if (held.wall) {
+      held.x = Math.max(held.r, Math.min(W - held.r, held.x));
+      held.y = Math.max(held.r, Math.min(H - held.r, held.y));
+    }
     var vx = 0, vy = 0;
     var lastT = samples.length ? samples[samples.length - 1].t : 0;
     // если перед броском рука замерла — снежок просто падает
@@ -573,11 +608,19 @@
     });
     ctx.globalAlpha = 1;
 
-    // снежок в руке: чуть «мнётся», пока лепишь
+    // снежок в руке: чуть «мнётся», пока лепишь; у края — плющится о кромку
     if (held) {
-      var t = (performance.now() - held.born) / 1000;
-      var k = 1 + Math.sin(t * 9) * 0.04;
-      ball(held.x, held.y, held.r, k, 2 - k);
+      var w = held.wall;
+      if (w) {
+        var press = Math.min(1, w.d / held.r);
+        var flat = 1 - 0.5 * press, wide = 1 + 0.3 * press;
+        if (w.nx) ball(w.at + w.nx * held.r * flat, held.y, held.r, flat, wide);
+        else ball(held.x, w.at + w.ny * held.r * flat, held.r, wide, flat);
+      } else {
+        var t = (performance.now() - held.born) / 1000;
+        var k = 1 + Math.sin(t * 9) * 0.04;
+        ball(held.x, held.y, held.r, k, 2 - k);
+      }
     }
   }
 
