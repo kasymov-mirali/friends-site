@@ -237,15 +237,74 @@
   setInterval(update, 1000);
 })();
 
-// ---------- Новогодняя музыка на главной (средняя громкость) ----------
+// ---------- Новогодняя музыка на главной ----------
+// Без панели плеера: только регулятор громкости слева сверху.
 (function () {
-  if (!window.initPlayer) return;
-  window.initPlayer({
-    songs: [{ src: "assets/music/new-year.mp3", title: "First Snow", artist: "Ikson · новогоднее настроение" }],
-    cover: "assets/chihnyata-icon.png",
-    name: "Чихнята",
-    nameTo: "Чихнят",
-    volume: 0.4,
-    hint: "🎵 Нажми, чтобы включить музыку"
+  var KEY = "homeVolume";
+  var vol = 0.4; // средняя громкость по умолчанию
+  try { var v = parseFloat(localStorage.getItem(KEY)); if (v >= 0 && v <= 1) vol = v; } catch (e) {}
+
+  var audio = new Audio("assets/music/new-year.mp3");
+  audio.loop = true;
+  audio.volume = vol;
+
+  var ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var ICON_LOW = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  var box = document.createElement("div");
+  box.className = "vol";
+  box.innerHTML =
+    '<button class="vol-btn" type="button" aria-label="Выключить звук"></button>' +
+    '<input class="vol-range" type="range" min="0" max="100" step="1" aria-label="Громкость">';
+  document.body.appendChild(box);
+  var btn = box.querySelector(".vol-btn");
+  var range = box.querySelector(".vol-range");
+  var lastVol = vol || 0.4;
+
+  function render() {
+    var v = audio.muted ? 0 : audio.volume;
+    range.value = Math.round(v * 100);
+    range.style.setProperty("--p", Math.round(v * 100) + "%");
+    btn.innerHTML = v === 0 ? ICON_OFF : v < 0.5 ? ICON_LOW : ICON_ON;
+    btn.setAttribute("aria-label", v === 0 ? "Включить звук" : "Выключить звук");
+  }
+  function save() { try { localStorage.setItem(KEY, String(audio.muted ? 0 : audio.volume)); } catch (e) {} }
+
+  range.addEventListener("input", function () {
+    var v = range.value / 100;
+    audio.muted = false;
+    audio.volume = v;
+    if (v > 0) lastVol = v;
+    if (v > 0 && audio.paused) play();
+    render(); save();
   });
+  btn.addEventListener("click", function () {
+    if (audio.muted || audio.volume === 0) {
+      audio.muted = false;
+      audio.volume = lastVol || 0.4;
+      if (audio.paused) play();
+    } else {
+      lastVol = audio.volume;
+      audio.volume = 0;
+    }
+    render(); save();
+  });
+
+  // Автозапуск; если браузер не разрешил звук — включаем от первого касания страницы
+  function play() {
+    var pr = audio.play();
+    if (pr && pr.catch) pr.catch(function () {
+      var once = function (e) {
+        if (e.target.closest && e.target.closest(".vol")) return;
+        document.removeEventListener("pointerdown", once, true);
+        document.removeEventListener("keydown", once, true);
+        if (audio.paused && audio.volume > 0) audio.play().catch(function () {});
+      };
+      document.addEventListener("pointerdown", once, true);
+      document.addEventListener("keydown", once, true);
+    });
+  }
+  render();
+  if (vol > 0) play();
 })();
