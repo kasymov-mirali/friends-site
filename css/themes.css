@@ -46,7 +46,6 @@
 [data-theme="vadim"] .wish .ny { text-shadow: -3px 0 0 rgba(209, 26, 26, 0.5); }
 [data-theme="vadim"] .sbar-fill { background: linear-gradient(90deg, #f2f2f2, var(--red)); }
 [data-theme="vadim"] .neighbors a:hover { box-shadow: 0 0 0 2px var(--red); }
-[data-theme="vadim"] .tab.active { border-radius: 0; }
 
 /* ---------- Зуха: изумрудный и фиолетовый ---------- */
 [data-theme="zukha"] {
