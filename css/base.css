@@ -577,6 +577,134 @@ body.has-sbar:has(.sbar.collapsed) footer { padding-bottom: 90px; }
 .sbar-tab .eq { height: 14px; }
 .sbar.playing .sbar-tab .eq i { animation: eq 0.9s ease-in-out infinite alternate; }
 
+/* Кнопки «вперемешку» и «повтор»: включены — цвет акцента и точка снизу */
+.sbar-btn.tg { position: relative; color: var(--muted); }
+.sbar-btn.tg svg { width: 18px; height: 18px; }
+.sbar-btn.tg.on { color: var(--accent); }
+.sbar-btn.tg.on::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.sbar-btn.tg em {
+  display: none;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+.sbar-btn.tg.one em { display: block; }
+.sbar-btn.pl svg { width: 20px; height: 20px; }
+.sbar-btn.pl.on { color: var(--accent); background: var(--card); }
+.sbar-right { display: flex; gap: 2px; }
+
+/* Плейлист над панелью */
+.sbar-list {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: min(380px, 100%);
+  max-height: min(60vh, 460px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.sbar-list[hidden] { display: none; }
+.sbar-list-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sbar-list-head b { font-size: 15px; }
+.sbar-count { font-size: 12px; color: var(--muted); }
+.sbar-list-tg { display: none; }
+.sbar-add {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent, #000);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sbar-add svg { width: 14px; height: 14px; }
+.sbar-add:hover { filter: brightness(1.1); }
+.sbar-items {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+.sbar-items li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.sbar-items li:hover { background: var(--card); }
+.sbar-items li.now { background: var(--card); }
+.sbar-items li.now b { color: var(--accent); }
+.sbar-items li.none { justify-content: center; color: var(--muted); cursor: default; padding: 18px; }
+.sbar-items .n {
+  flex: none;
+  width: 22px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sbar-items .n .eq { height: 12px; justify-content: center; }
+.sbar-items .n .eq i { animation: eq 0.9s ease-in-out infinite alternate; }
+.sbar-items .t { min-width: 0; display: flex; flex-direction: column; }
+.sbar-items .t b, .sbar-items .t small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sbar-items .t b { font-size: 13px; }
+.sbar-items .t small { font-size: 11px; color: var(--muted); }
+.sbar-items .del {
+  margin-left: auto;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sbar-items .del:hover { background: var(--border); color: var(--text); }
+.sbar-items .del svg { width: 14px; height: 14px; }
+.sbar-note { margin: 0; padding: 8px 16px 10px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); }
+
 /* Браузер не дал включить звук сам — просим нажать */
 .sbar-hint {
   position: absolute;
@@ -960,6 +1088,11 @@ footer {
   .sbar-time { display: none; }
   .sbar-line { height: 3px; border-radius: 0; }
   .sbar-ctrl { gap: 2px; }
+  .sbar-ctrl .tg { display: none; }
+  .sbar-list-tg { display: flex; }
+  .sbar-list { width: 100%; }
+  .sbar-add span { display: none; }
+  .sbar-add { padding: 7px; }
   body.has-sbar footer { padding-bottom: 110px; }
 }
 

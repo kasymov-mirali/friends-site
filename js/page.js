@@ -118,9 +118,10 @@
   updateCountdown();
   setInterval(updateCountdown, 1000);
 
-  // ---------- Плеер (js/player.js): песни в случайном порядке, сразу играют ----------
+  // ---------- Плеер (js/player.js): вперемешку, повтор, плейлист, свои песни ----------
   window.initPlayer({
-    songs: window.shuffleSongs(songs),
+    key: F.slug,
+    songs: songs,
     cover: dir + "art.svg",
     name: F.name,
     nameTo: F.nameTo,
