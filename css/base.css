@@ -38,6 +38,7 @@ html {
 }
 
 body {
+  position: relative; /* от него отсчитывается рамка со снежками */
   min-height: 100vh;
   background-color: var(--bg);
   color: var(--text);
@@ -1265,15 +1266,16 @@ footer {
 }
 
 /* ---------- Сугроб внизу страницы ---------- */
-/* Снежки летают поверх страницы, но под салютом */
+/* Снежки и снеговики — поверх страницы, но под салютом. Холст внутри рамки едет вместе со страницей */
 #snowballs {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  overflow: hidden;
+  overflow: clip;
   pointer-events: none;
   z-index: 50;
 }
+#snowballs canvas { position: absolute; left: 0; top: 0; }
 .holding-snow,
 .holding-snow * {
   cursor: grabbing !important;

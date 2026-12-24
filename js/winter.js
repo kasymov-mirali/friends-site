@@ -19,13 +19,15 @@
     var p = hex(c1), q = hex(c2);
     return "rgba(" + p.map(function (v, i) { return Math.round(mix(v, q[i], t)); }).join() + "," + (a == null ? 1 : a) + ")";
   }
-  function canvas(cls, w, h, dpr) {
+  // read — холст, с которого потом читаем точки: такой браузер держит в памяти, а не в видеокарте.
+  // Иначе чтение заставляет страницу ждать видеокарту — иногда больше секунды
+  function canvas(cls, w, h, dpr, read) {
     var c = document.createElement("canvas");
     c.className = cls;
     c.setAttribute("aria-hidden", "true");
     c.width = Math.max(1, Math.round(w * dpr));
     c.height = Math.max(1, Math.round(h * dpr));
-    var g = c.getContext("2d");
+    var g = c.getContext("2d", read ? { willReadFrequently: true } : undefined);
     g.scale(dpr, dpr);
     return { el: c, g: g };
   }
@@ -69,7 +71,7 @@
       var K = 2, s = Math.max.apply(null, line.map(function (l) { return l.s; }));
       var x0 = Math.min.apply(null, line.map(function (l) { return l.x; })) - s * 0.15, y0 = Math.min.apply(null, line.map(function (l) { return l.y; })) - 2;
       var x1 = Math.max.apply(null, line.map(function (l) { return l.x + l.w; })) + s * 0.2, y1 = Math.max.apply(null, line.map(function (l) { return l.y + l.h; }));
-      var c = canvas("", x1 - x0, y1 - y0, K), W = c.el.width, H = c.el.height;
+      var c = canvas("", x1 - x0, y1 - y0, K, true), W = c.el.width, H = c.el.height;
       c.g.textBaseline = "alphabetic";
       line.forEach(function (l) {
         c.g.font = l.f;
@@ -162,7 +164,7 @@
       try { lines.forEach(function (l) { heaps = heaps.concat(scan(l.list)); }); } catch (e) { return; }
 
       var pad = Math.round(list[0].s * 0.3), dpr = Math.min(window.devicePixelRatio || 1, 2), w = el.offsetWidth + pad * 2, h = el.offsetHeight + pad * 2;
-      var fresh = canvas("snowcap", w, h, dpr);
+      var fresh = canvas("snowcap", w, h, dpr, true);
       fresh.g.translate(pad, pad);
       fresh.pad = pad; fresh.w = w; fresh.h = h; fresh.dpr = dpr;
       fresh.el.style.cssText = "position:absolute;left:" + -pad + "px;top:" + -pad + "px;width:" + w + "px;height:" + h + "px;pointer-events:none;will-change:transform";
@@ -200,7 +202,8 @@
     wrap.setAttribute("aria-hidden", "true");
     document.body.insertBefore(wrap, document.body.firstChild);
 
-    var jobs = ["tl", "tr", "br", "bl"].map(function (name, n) {
+    var jobs = [];
+    function corner(name, n) {
       var c = canvas(name, S, S, dpr), g = c.g, r = rng(4242 + n * 977), list = [];
       c.el.style.width = c.el.style.height = S + "px";
       wrap.appendChild(c.el);
@@ -230,8 +233,8 @@
         fern(f[0], f[1], f[2] + (r() - 0.5) * 0.24, f[3] * (0.85 + r() * 0.3), f[4] * (0.6 + r() * 0.8), 2, r() * 60);
       });
       list.sort(function (a, b) { return a[0] - b[0]; });
-      return { g: g, list: list, i: 0 };
-    });
+      jobs.push({ g: g, list: list, i: 0 });
+    }
 
     // рисуем понемногу за кадр, чтобы страница не дёргалась
     function draw(count) {
@@ -251,9 +254,13 @@
       });
       return left;
     }
-    if (calm) { draw(1e9); return; }
+    var names = ["tl", "tr", "br", "bl"];
+    if (calm) { names.forEach(corner); draw(1e9); return; }
+    // углы готовим по одному за кадр, рисуем тоже понемногу
     (function grow() {
-      if (draw(22)) requestAnimationFrame(grow);
+      var n = jobs.length, next = n < 4;
+      if (next) corner(names[n], n);
+      if (draw(22) || next) requestAnimationFrame(grow);
     })();
   };
 

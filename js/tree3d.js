@@ -4,8 +4,14 @@
 //  - ветки растут ярусами, как у живой ели: ветка → веточки → хвоя;
 //  - огоньки гирлянды по-настоящему подсвечивают хвою и снег рядом;
 //  - шары друзей стеклянные: картинка внутри, снег на дне, блики сверху;
+//    висят кольцами вокруг всей ёлки, секретный шар прячется между ними;
 //  - на ветках лежит снег: задел или встряхнул — осыпается, потом нападает снова;
-//  - ёлку можно крутить; верхушка и игрушки качаются по инерции.
+//  - ёлка сама потихоньку поворачивается и замирает, когда выбирают шар.
+//
+// Чтобы ничего не тормозило:
+//  - всё считается маленькими порциями между кадрами, страница не замирает;
+//  - чёткость картинки никогда не снижается. Слабому устройству рисуем меньше
+//    веточек в глубине и снежинок — этого почти не видно.
 //
 // Разметку поверх ёлки (ссылки с именами, подарки, кнопки) делает js/home.js.
 // window.Tree3D(настройки) → управление ёлкой. Если 3D недоступно (live === false),
@@ -289,7 +295,8 @@ void main(){
 }`, FS + ENV + `
 in vec3 vW; in vec3 vN; flat in vec3 vR; flat in vec3 vUp; flat in vec4 vBg; flat in vec4 vAc; flat in vec3 vLt; flat in vec3 vOut;
 uniform sampler2D uArt;
-uniform vec2 uGrid; // сколько картинок в ряду и рядов
+uniform vec2 uGrid;    // сколько картинок в ряду и рядов
+uniform vec3 uFl[168]; // снежинки внутри шаров, по 7 на шар: их места считает flakes()
 void main(){
   vec3 N = normalize(vN), V = normalize(uEyeT.xyz - vW);
   vec3 Fz = cross(vR, vUp);
@@ -312,7 +319,7 @@ void main(){
   vec2 uv = vec2(p.x, -p.y - .02)/1.62 + .5;
   float in1 = step(0., tp)*step(abs(uv.x-.5), .495)*step(abs(uv.y-.5), .495);
   vec2 cell = vec2(mod(vBg.w, uGrid.x), floor(vBg.w/uGrid.x + .001));
-  vec4 art = texture(uArt, (cell + clamp(uv, .008, .992))/uGrid)*in1;
+  vec4 art = texture(uArt, (cell + clamp(uv, .008, .992))/uGrid, -.7)*in1;
 
   // сугроб на дне и медленные снежинки внутри
   float fy = -.70 + .035*sin(p.x*5.+vBg.w) ;
@@ -325,14 +332,11 @@ void main(){
   sn = mix(sn, ac + .35, .16);
   c = mix(c, sn, max(nearF, isF*(1.-art.a)));
   float fl = 0.;
+  int f0 = (int(vBg.w + .5) % 24)*7;
   for (int i=0; i<7; i++) {
-    float k = float(i)*1.73 + vBg.w*3.1, tt = uEyeT.w*(.10+.03*h11(k));
-    float yy = 1.5*fract(h11(k+2.) - tt) - .72;
-    float rr = sqrt(max(0., .72 - yy*yy))*h11(k+5.);
-    vec3 s = vec3(cos(k*2.4+tt*3.), 0., sin(k*2.4+tt*3.))*rr + vec3(0.,yy,0.);
-    vec3 m = s - n; float tt2 = dot(m, d);
-    float ds = length(m - d*tt2);
-    fl += smoothstep(.030,.010, ds)*step(0.,tt2);
+    vec3 m = uFl[f0 + i] - n; float tt2 = dot(m, d);
+    m -= d*tt2;
+    fl += smoothstep(.0009, .0001, dot(m, m))*step(0., tt2);
   }
   c = mix(c, vec3(1.), min(fl,1.)*.9);
   c *= 1. - .42*pow(1.-nv, 1.8);
@@ -519,7 +523,7 @@ void main(){
 
   // 1024×512: три разные веточки по 256×512 и две «розетки» 256×256.
   // Каналы: яркость иголки, есть ли иголка, снежные комки, древесина
-  function twigTexture(rand) {
+  function* twigTexture(rand) {
     const W = 1024, HH = 512;
     const [, g] = cv2d(W, HH), [, s] = cv2d(W, HH);
     g.lineCap = "round";
@@ -567,6 +571,7 @@ void main(){
     const up = -Math.PI / 2;
     const cell = (i, fn) => { g.save(); g.beginPath(); g.rect(i * 256 + 3, 0, 250, HH); g.clip(); fn(i * 256 + 128); g.restore(); };
     cell(0, (cx) => shoot(cx, 506, up, 430, 120, 62, 4.6));
+    yield;
     cell(1, (cx) => {
       shoot(cx, 506, up, 410, 94, 54, 4.4);
       shoot(cx, 400, up - 0.60, 150, 60, 24, 4.0);
@@ -574,11 +579,13 @@ void main(){
       shoot(cx, 262, up - 0.55, 112, 50, 18, 3.8);
       shoot(cx, 236, up + 0.55, 106, 50, 18, 3.8);
     });
+    yield;
     cell(2, (cx) => {
       shoot(cx, 506, up + 0.03, 420, 106, 58, 4.5);
       shoot(cx, 340, up + 0.50, 150, 62, 24, 4.0);
       shoot(cx, 300, up - 0.52, 146, 60, 24, 4.0);
     });
+    yield;
     // розетка: вид на веточку с торца
     for (let k = 0; k < 2; k++) {
       const cx = 768 + 128, cy = 128 + k * 256;
@@ -592,6 +599,7 @@ void main(){
       g.restore();
     }
 
+    yield;
     // снежные комки вдоль веточек
     const blob = (x, y, r, a) => {
       const gr = s.createRadialGradient(x, y, 0, x, y, r);
@@ -614,7 +622,9 @@ void main(){
       blob(896 + Math.cos(a) * q, 128 + k * 256 + Math.sin(a) * q, 22 + rand() * 34, 0.35 + rand() * 0.4);
     }
 
+    yield;
     const a = g.getImageData(0, 0, W, HH).data, b = s.getImageData(0, 0, W, HH).data;
+    yield;
     const out = new Uint8Array(W * HH * 4);
     for (let i = 0; i < out.length; i += 4) {
       const al = a[i + 3];
@@ -769,8 +779,34 @@ void main(){
   // Как растёт ёлка
   // ============================================================
 
-  // Ряды шаров друзей: сверху меньше, снизу больше
-  function friendSpots(n) {
+  // Шары друзей кольцами со всех сторон ёлки: сверху поменьше, снизу крупнее.
+  // Кольца сдвинуты друг относительно друга, поэтому с любой стороны шары стоят пирамидкой
+  function ringSpots(n) {
+    const top = n > 6 ? Math.max(2, Math.round(n * 0.23)) : 0, low = n > 3 ? Math.round(n * 0.42) : n, mid = n - top - low;
+    const k = Math.min(1, Math.sqrt(14 / n)), out = []; // друзей станет много — шары чуть уменьшатся
+    [[top, 2.42, 0.262, 0], [mid, 1.72, 0.312, 0.5], [low, 0.95, 0.345, 0]].forEach((row) => {
+      const m = row[0], R = row[2] * k;
+      for (let i = 0; i < m; i++) {
+        const a = (i + row[3]) / m * TAU, y = row[1] + (i % 2 ? -0.045 : 0.03), r = prof(y) + R * 0.45;
+        out.push({ x: Math.sin(a) * r, y, z: Math.cos(a) * r, r: R });
+      }
+    });
+    return out;
+  }
+  // Секретный шар: самая широкая щель между шарами друзей, поглубже в ветках и не на виду
+  function hideSpot(balls) {
+    let best = null, gap = -1;
+    for (let d = 100; d < 260; d += 4) for (let y = 1.15; y < 2.2; y += 0.05) {
+      const a = d / 360 * TAU, r = prof(y) + 0.035, x = Math.sin(a) * r, z = Math.cos(a) * r;
+      let g = 9;
+      for (const b of balls) g = Math.min(g, Math.hypot(x - b.x, y - b.y, z - b.z) - b.r);
+      if (g > gap) { gap = g; best = { x, y, z, r: 0, hide: true }; }
+    }
+    best.r = clamp(gap - 0.07, 0.13, 0.20);
+    return best;
+  }
+  // Запасная картинка (без 3D) не крутится, поэтому на ней все шары спереди рядами
+  function flatSpots(n) {
     const rows = n <= 3 ? [n] : n <= 7 ? [3, n - 3] : n <= 12 ? [3, 4, n - 7] : n <= 15 ? [4, 5, n - 9] : [3, 4, 5, n - 12];
     const R = rows.length > 3 || rows[rows.length - 1] > 6 ? 0.19 : 0.228, out = [];
     rows.forEach((m, k) => {
@@ -804,9 +840,11 @@ void main(){
   }
 
   // Ветки ярусами → на каждой веточки. Запись: место, направление×длина, полуширина, рисунок, оттенок, снег, тень
-  function growTwigs(rand, balls, density) {
+  // (звёздочка у функции: после каждого яруса она отдаёт управление странице, см. run ниже)
+  function* growTwigs(rand, balls, density) {
     const out = [];
-    const near = (x, y, z) => balls.some((b) => { const dx = x - b.x, dy = y - b.y, dz = z - b.z; return dx * dx + dy * dy + dz * dz < b.r * b.r * 1.30; });
+    // хвоя не лезет в шары друзей, а секретный шар, наоборот, слегка прикрывает
+    const near = (x, y, z) => balls.some((b) => { const dx = x - b.x, dy = y - b.y, dz = z - b.z; return dx * dx + dy * dy + dz * dz < b.r * b.r * (b.hide ? 0.80 : 1.24); });
     // снег лежит островками: одни ветки укрыты целиком, другие чистые
     const patch = (x, y, z) => 0.5 + 0.30 * Math.sin(x * 5.1 + y * 4.3 + 1) + 0.30 * Math.sin(z * 4.6 - y * 6.7 + x * 2.1);
     const add = (p, d, len, hw, s, dark, top) => {
@@ -860,6 +898,7 @@ void main(){
         const y2 = y + 0.075, R2 = prof(y2), m = Math.max(6, Math.round(n * 0.62));
         for (let k = 0; k < m; k++) branch(y2, l * 1.3 + (k + rand() * 0.5) / m * TAU, Math.max(0.09, R2 * (0.66 + rand() * 0.16)), f, 0.62);
       }
+      yield;
     }
     // верхушка
     for (let i = 0; i < 46; i++) {
@@ -884,27 +923,55 @@ void main(){
     const canvas = opt.canvas, friends = opt.friends;
     const phone = Math.min(window.innerWidth, window.innerHeight) < 700;
     const attr = { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !opt.force };
-    let gl = null;
-    try { gl = canvas.getContext("webgl2", attr); } catch (e) {}
+    let gl = null, samples = 0, ready = false, dead = false;
 
-    // ---------- Расставляем всё по местам (один раз) ----------
-    const rand = rng(2027);
-    const balls = friendSpots(friends.length);
-    // секретный шар сзади — его видно, если покрутить ёлку
-    const secret = opt.secret ? { x: 0, y: 1.30, z: -(prof(1.30) + 0.125), r: 0.25 } : null;
+    // ---------- Подготовка порциями ----------
+    // Работа записана функциями со звёздочкой: на каждом yield они отдают управление.
+    // За один раз трудимся не дольше 6 мс сразу после показа кадра — страница не замирает.
+    // yield 1 — закончить порцию досрочно и ждать следующего кадра
+    function run(job, turn) {
+      const step = () => {
+        if (dead || turn !== round) return;           // видеокарта перезапустилась — это уже старая работа
+        const t0 = performance.now();
+        try {
+          let r;
+          do r = job.next(); while (!r.done && !r.value && performance.now() - t0 < 6);
+          if (r.done) return;
+        } catch (err) { if (!gl || !gl.isContextLost()) fail(err); return; }
+        after(step);
+      };
+      after(step);
+    }
+    const after = (fn) => requestAnimationFrame(() => setTimeout(fn));
+    let round = 0;
+
+    // ---------- Где висят шары ----------
+    const balls = ringSpots(friends.length);
+    const secret = opt.secret ? hideSpot(balls) : null;
     const allBalls = secret ? balls.concat(secret) : balls;
+    const flatBalls = flatSpots(friends.length).concat(secret ? { x: 0, y: 1.30, z: -1.0, r: 0.2 } : []); // для картинки без 3D
+    let layout = allBalls;
     const free = (x, y, z, r) => allBalls.every((b) => Math.hypot(x - b.x, y - b.y, z - b.z) > b.r + r);
+
+    // ---------- Расчёты (один раз): огоньки, веточки, игрушки ----------
+    const rand = rng(2027);
+    let lamps, sect, flat, twigF, twigL, ballLight, grown = false;
+    const toys = [], drops = [];
 
     // огоньки
     const LAMPS = ["#ff2036", "#ffb300", "#19ff6a", "#1f86ff", "#ff2fd0", "#ff6a00", "#12e2ff"].map(lin);
-    const lamps = helix(9, 0.4, 0.05, 4, 0.045, phone ? 0.165 : 0.142, Y0 + 0.03, H - 0.16)
-      .filter((p) => free(p[0], p[1], p[2], 0.035))
-      .map((p, i) => ({ x: p[0], y: p[1], z: p[2], g: i % 4, c: LAMPS[i % LAMPS.length] }));
+    function growLamps() {
+      lamps = helix(9, 0.4, 0.05, 4, 0.045, phone ? 0.165 : 0.142, Y0 + 0.03, H - 0.16)
+        .filter((p) => free(p[0], p[1], p[2], 0.035))
+        .map((p, i) => ({ x: p[0], y: p[1], z: p[2], g: i % 4, c: LAMPS[i % LAMPS.length] }));
+    }
 
     // свет огоньков в точке: 4 группы × цвет, упакованы в байты
-    function bake(list) { // list: [x, y, z, сила]
+    function* bake(list) { // list: [x, y, z, сила]
       const out = new Uint8Array(list.length * 16), acc = new Float32Array(12);
-      list.forEach((p, n) => {
+      for (let n = 0; n < list.length; n++) {
+        const p = list[n];
+        if (n % 300 === 299) yield;
         acc.fill(0);
         for (const l of lamps) {
           const dy = l.y - p[1]; if (dy > 0.62 || dy < -0.62) continue;
@@ -914,28 +981,41 @@ void main(){
           acc[o] += l.c[0] * k; acc[o + 1] += l.c[1] * k; acc[o + 2] += l.c[2] * k;
         }
         for (let g = 0; g < 4; g++) for (let c = 0; c < 3; c++) out[n * 16 + g * 4 + c] = Math.min(255, Math.sqrt(acc[g * 3 + c] / 4) * 255);
-      });
+      }
       return out;
     }
 
-    // веточки раскладываем по 12 секторам: ближние к зрителю рисуем первыми — видеокарте легче
+    // веточки раскладываем по 12 секторам: ближние к зрителю рисуем первыми — видеокарте легче.
+    // Внутри сектора сначала самые крайние веточки: если рисовать не все, пропадут те, что в глубине
     const SECT = 12;
-    const twigs = gl ? growTwigs(rand, allBalls, phone ? 0.80 : 1) : [];
-    const sect = Array.from({ length: SECT }, () => []);
-    twigs.forEach((t) => { const a = Math.atan2(t[0] + t[3], t[2] + t[5]); sect[Math.floor((a / TAU + 1) * SECT) % SECT].push(t); });
-    sect.forEach((s) => s.sort((a, b) => Math.hypot(b[0] + b[3], b[2] + b[5]) - Math.hypot(a[0] + a[3], a[2] + a[5])));
-    const flat = [].concat.apply([], sect);
-    const twigF = new Float32Array(flat.length * 11);
-    flat.forEach((t, i) => twigF.set([t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9], t[10]], i * 11));
-    const twigL = bake(flat.map((t) => [t[0] + t[3] * 0.7, t[1] + t[4] * 0.7, t[2] + t[5] * 0.7, 0.35 + 0.65 * Math.min(1, t[10])]));
+    function* grow() {
+      toys.length = drops.length = 0;
+      growLamps();
+      yield;
+      const twigs = yield* growTwigs(rand, allBalls, phone ? 0.80 : 1);
+      yield;
+      sect = Array.from({ length: SECT }, () => []);
+      twigs.forEach((t) => { const a = Math.atan2(t[0] + t[3], t[2] + t[5]); sect[Math.floor((a / TAU + 1) * SECT) % SECT].push(t); });
+      yield;
+      for (const s of sect) { s.sort((a, b) => Math.hypot(b[0] + b[3], b[2] + b[5]) - Math.hypot(a[0] + a[3], a[2] + a[5])); yield; }
+      flat = [].concat.apply([], sect);
+      twigF = new Float32Array(flat.length * 11);
+      flat.forEach((t, i) => twigF.set(t, i * 11));
+      yield;
+      twigL = yield* bake(flat.map((t) => [t[0] + t[3] * 0.7, t[1] + t[4] * 0.7, t[2] + t[5] * 0.7, 0.35 + 0.65 * Math.min(1, t[10])]));
+      ballLight = yield* bake(allBalls.map((b) => [b.x, b.y, b.z, 1]));
+      yield* growToys();
+      grown = true;
+    }
 
     // игрушки
     const TOY = { red: "#e3101e", gold: "#ffab1a", silver: "#dfe7fb", blue: "#1d54e0", teal: "#0b9c7a", rose: "#ff7a6b", wine: "#a3123f" };
     const pick = (a) => a[Math.floor(rand() * a.length)];
     const PAL = ["red", "red", "red", "red", "gold", "gold", "gold", "gold", "silver", "silver", "blue", "teal", "rose", "wine"];
-    const toys = [], drops = [];
+    function* growToys() {
     const want = phone ? 62 : 84;
     for (let i = 0; i < 6000 && toys.length < want; i++) {
+      if (i % 400 === 399) yield;
       const y = Y0 + 0.06 + (H - 0.42 - Y0) * (1 - Math.sqrt(1 - rand() * 0.985)), a = rand() * TAU;
       const s = mix(0.086, 0.046, (y - Y0) / (H - Y0)) * (0.80 + rand() * 0.42), r = prof(y) + 0.012;
       const x = Math.sin(a) * r, z = Math.cos(a) * r;
@@ -944,11 +1024,13 @@ void main(){
       const q = rand();
       toys.push({ x, y, z, s, c: pick(PAL), ty: q < 0.44 ? 0 : q < 0.60 ? 1 : q < 0.78 ? 2 : 3, a: rand() * TAU });
     }
+    yield;
     for (let i = 0; i < 3000 && drops.length < (phone ? 18 : 26); i++) {
       const y = Y0 + 0.10 + (H - 0.55 - Y0) * (1 - Math.sqrt(1 - rand() * 0.98)), a = rand() * TAU, r = prof(y) + 0.03;
       const x = Math.sin(a) * r, z = Math.cos(a) * r;
       if (!free(x, y, z, 0.11) || toys.some((t) => Math.hypot(t.x - x, t.y - y, t.z - z) < t.s + 0.11) || drops.some((t) => Math.hypot(t.x - x, t.y - y, t.z - z) < 0.34)) continue;
       drops.push({ x, y, z, s: 0.105 + rand() * 0.05, a: rand() * TAU, ty: drops.length % 3 ? 10 : 0, c: drops.length % 3 ? pick(["#bfe4ff", "#ffffff", "#ffd9a0"]) : pick([TOY.gold, TOY.red]) });
+    }
     }
 
     // подарки (первые пять — спереди, их можно открыть)
@@ -971,7 +1053,7 @@ void main(){
     }
 
     // ---------- Видеокарта: программы, буферы, картинки ----------
-    let P, B, tex, ubo, samples, ready = false, dead = false;
+    let P, B, tex, ubo;
     const FD = new Float32Array(48);
 
     function program(src, name) {
@@ -1021,16 +1103,16 @@ void main(){
     const qy = (a) => [0, Math.sin(a / 2), 0, Math.cos(a / 2)];
 
     let meshes;
-    function build() {
+    function* build() {
       const mr = rng(77);
       meshes = {
-        ball: sphere(phone ? 22 : 30, phone ? 14 : 20), big: sphere(52, 34), box: box(), bow: bow(), star: star(),
+        ball: sphere(phone ? 22 : 30, phone ? 14 : 20), big: sphere(64, 42), box: box(), bow: bow(), star: star(),
         cap: merge(lathe([[0.001, 0.30], [0.17, 0.30], [0.25, 0.24], [0.27, 0.06], [0.30, 0.02], [0.27, -0.03]], 14), torus(0.115, 0.024, 14, 7, 0.40)),
         drop: lathe([[0.001, 1.0], [0.10, 0.98], [0.13, 0.90], [0.10, 0.82], [0.30, 0.66], [0.40, 0.48], [0.34, 0.28], [0.16, 0.08], [0.20, 0.0], [0.13, -0.10], [0.07, -0.45], [0.025, -0.85], [0.001, -1.0]], 14),
         trunk: lathe([[0.085, 0.75], [0.095, 0.45], [0.105, 0.2], [0.125, 0.04], [0.17, -0.05]], 16),
         core: lathe(Array.from({ length: 12 }, (_, i) => { const y = mix(H - 0.12, Y0 + 0.10, i / 11); return [i ? prof(y) * 0.44 : 0.001, y]; }).concat([[0.06, Y0 + 0.16]]), 22)
       };
-      P = {}; for (const k in SH) P[k] = program(SH[k], k);
+      yield;
       B = {};
 
       // веточки: полоска + розетка
@@ -1043,39 +1125,39 @@ void main(){
         off += s.length;
         return { v, c: s.length };
       });
+      yield;
 
       // игрушки, колпачки, сосульки
       const solid = (rows) => { const a = new Float32Array(rows.length * 20); rows.forEach((r, i) => a.set(r, i * 20)); return a; };
-      const L = (rows, k) => bake(rows.map((r) => [r[0], r[1] - r[7], r[2], k || 1]));
+      const L = function* (rows, k) { const l = yield* bake(rows.map((r) => [r[0], r[1] - r[7], r[2], k || 1])); yield; return l; };
       let rows = toys.map((t) => [t.x, t.y + t.s * 1.35, t.z, 1, t.s, t.s, t.s, t.s * 1.35].concat(qy(t.a), lin(TOY[t.c]), [t.ty], t.c === "silver" || t.c === "gold" ? lin("#d9122b") : [1, 0.95, 0.85], [0]));
-      B.toys = batch(meshes.ball, solid(rows), L(rows, 0.9));
+      B.toys = batch(meshes.ball, solid(rows), yield* L(rows, 0.9));
       rows = toys.map((t) => [t.x, t.y + t.s * 1.35, t.z, 1, t.s, t.s, t.s, t.s * 0.42].concat(qy(t.a), lin("#ffc247"), [4], [0, 0, 0, 0]));
-      B.caps = batch(meshes.cap, solid(rows), L(rows, 0.8));
+      B.caps = batch(meshes.cap, solid(rows), yield* L(rows, 0.8));
       rows = drops.map((t) => [t.x, t.y + t.s * 1.1, t.z, 1, t.s * 0.62, t.s, t.s * 0.62, t.s * 1.1].concat(qy(t.a), lin(t.c), [t.ty], [0, 0, 0, 0]));
-      B.drops = batch(meshes.drop, solid(rows), L(rows, 1));
+      B.drops = batch(meshes.drop, solid(rows), yield* L(rows, 1));
 
       // ствол и тёмная глубина
       rows = [[0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 8, 0, 0, 0, 0]];
-      B.trunk = batch(meshes.trunk, solid(rows), L([[0, 0.4, 0.3, 0, 0, 0, 0, 0]], 1));
+      B.trunk = batch(meshes.trunk, solid(rows), yield* L([[0, 0.4, 0.3, 0, 0, 0, 0, 0]], 1));
       rows = [[0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 9, 0, 0, 0, 0]];
       B.core = batch(meshes.core, solid(rows), new Uint8Array(16));
 
       // колпачки больших шаров, звезда, подарки — двигаются, поэтому обновляем каждый кадр
-      B.fcaps = batch(meshes.cap, new Float32Array(allBalls.length * 20), L(allBalls.map((b) => [b.x, b.y + b.r, b.z, 0, 0, 0, 0, 0]), 0.8), true);
+      B.fcaps = batch(meshes.cap, new Float32Array(allBalls.length * 20), yield* L(allBalls.map((b) => [b.x, b.y + b.r, b.z, 0, 0, 0, 0, 0]), 0.8), true);
       B.star = batch(meshes.star, solid([[0, H + 0.24, 0, 0, 0.235, 0.235, 0.235, 0, 0, 0, 0, 1].concat(lin("#ffc02e"), [7], [0, 0, 0, 0])]), new Uint8Array(16));
       const gr = [], bl = [], gb = [], bb = [];
       GIFTS.forEach((g) => { for (let k = 0; k < 6; k++) { gr.push(new Array(20).fill(0)); gb.push([g.x, 0.25, g.z, 0, 0, 0, 0, 0]); } bl.push(new Array(20).fill(0)); bb.push([g.x, 0.35, g.z, 0, 0, 0, 0, 0]); });
-      B.gifts = batch(meshes.box, solid(gr), L(gb, 0.9), true);
-      B.bows = batch(meshes.bow, solid(bl), L(bb, 0.9), true);
+      B.gifts = batch(meshes.box, solid(gr), yield* L(gb, 0.9), true);
+      B.bows = batch(meshes.bow, solid(bl), yield* L(bb, 0.9), true);
 
-      // большие стеклянные шары
+      // большие стеклянные шары: ближние рисуем до хвои, дальние — после (их почти целиком закрывает ёлка)
       const bm = meshes.big, bv = buf(new Float32Array(bm.v)), bi = buf(new Uint16Array(bm.ix), null, gl.ELEMENT_ARRAY_BUFFER);
       const gd = new Float32Array(allBalls.length * 21), gb2 = buf(gd, gl.DYNAMIC_DRAW);
-      B.glass = {
-        data: gd, ib: gb2, n: bm.ix.length, c: allBalls.length,
-        v: vao([{ b: bv, i: 0, n: 3, st: 32 }, { b: gb2, i: 3, n: 4, st: 84, inst: 1 }, { b: gb2, i: 4, n: 3, st: 84, o: 16, inst: 1 }, { b: gb2, i: 5, n: 3, st: 84, o: 28, inst: 1 },
-          { b: gb2, i: 6, n: 4, st: 84, o: 40, inst: 1 }, { b: gb2, i: 7, n: 4, st: 84, o: 56, inst: 1 }, { b: gb2, i: 8, n: 3, st: 84, o: 72, inst: 1 }], bi)
-      };
+      const glassVao = () => vao([{ b: bv, i: 0, n: 3, st: 32 }, { b: gb2, i: 3, n: 4, st: 84, inst: 1 }, { b: gb2, i: 4, n: 3, st: 84, o: 16, inst: 1 }, { b: gb2, i: 5, n: 3, st: 84, o: 28, inst: 1 },
+        { b: gb2, i: 6, n: 4, st: 84, o: 40, inst: 1 }, { b: gb2, i: 7, n: 4, st: 84, o: 56, inst: 1 }, { b: gb2, i: 8, n: 3, st: 84, o: 72, inst: 1 }], bi);
+      B.glass = { data: gd, ib: gb2, n: bm.ix.length, front: 0, v: glassVao(), far: glassVao() };
+      yield;
 
       // лампочки и бусы
       const quad = buf(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
@@ -1090,6 +1172,7 @@ void main(){
       const bb3 = buf(new Float32Array(bd));
       B.bead = { v: vao([{ b: quad, i: 0, n: 2 }, { b: bb3, i: 1, n: 4, st: 32, inst: 1 }, { b: bb3, i: 2, n: 4, st: 32, o: 16, inst: 1 }]), c: bd.length / 8 };
 
+      yield;
       // сияние
       const gw = [];
       lamps.forEach((l, i) => gw.push(l.x, l.y, l.z, 0.150 + 0.045 * mr(), l.c[0] * 0.9 + 0.03, l.c[1] * 0.9 + 0.03, l.c[2] * 0.9 + 0.03, l.g + 1, mr(), 0.075));
@@ -1105,6 +1188,7 @@ void main(){
       const hd = new Float32Array(allBalls.length * 10), hb = buf(hd, gl.DYNAMIC_DRAW); // цветные ореолы за шарами друзей
       B.halo = { v: glowVao(hb), c: allBalls.length, ib: hb, data: hd };
 
+      yield;
       // мишура: пушистая спираль
       const st = [];
       const path = helix(5.5, 0.9, 0.13, 3, 0.02, phone ? 0.0125 : 0.0085, Y0 + 0.30, H - 0.24);
@@ -1121,12 +1205,13 @@ void main(){
       const sb = buf(new Float32Array(st)), sq = buf(new Float32Array([-1, 0, 1, 0, -1, 1, 1, 1]));
       B.strip = { v: vao([{ b: sq, i: 0, n: 2 }, { b: sb, i: 1, n: 4, st: 32, inst: 1 }, { b: sb, i: 2, n: 4, st: 32, o: 16, inst: 1 }]), c: st.length / 8 };
 
+      yield;
       // сугроб
       const gv = [], gi = [], RG = 18, SG = 56;
       for (let j = 0; j <= RG; j++) for (let i = 0; i <= SG; i++) { const r = 2.0 * Math.pow(j / RG, 0.9), a = i / SG * TAU, x = Math.sin(a) * r, z = Math.cos(a) * r; gv.push(x, mound(x, z), z); }
       for (let j = 0; j < RG; j++) for (let i = 0; i < SG; i++) { const a = j * (SG + 1) + i, b = a + SG + 1; gi.push(a, b, a + 1, b, b + 1, a + 1); }
       const gl4 = []; for (let i = 0; i < gv.length; i += 3) gl4.push([gv[i], gv[i + 1] + 0.16, gv[i + 2], 1.5]);
-      const gvb = buf(new Float32Array(gv)), glb = buf(bake(gl4)), gib = buf(new Uint16Array(gi), null, gl.ELEMENT_ARRAY_BUFFER);
+      const gvb = buf(new Float32Array(gv)), glb = buf(yield* bake(gl4)), gib = buf(new Uint16Array(gi), null, gl.ELEMENT_ARRAY_BUFFER);
       B.ground = { v: vao([{ b: gvb, i: 0, n: 3 }].concat([0, 1, 2, 3].map((k) => ({ b: glb, i: 1 + k, n: 3, u8: 1, st: 16, o: k * 4 }))), gib), n: gi.length };
 
       // снегопад и осыпь
@@ -1137,8 +1222,9 @@ void main(){
       const fd = new Float32Array(MAXF * 5), fb = buf(fd, gl.DYNAMIC_DRAW);
       B.fall = { v: vao([{ b: fb, i: 0, n: 4, st: 20 }, { b: fb, i: 1, n: 1, st: 20, o: 16 }]), ib: fb, data: fd };
 
+      yield;
       // картинки
-      const tw = twigTexture(rng(5));
+      const tw = yield* twigTexture(rng(5));
       const T2 = (fill, wrapS, aniso) => {
         const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); fill();
         gl.generateMipmap(gl.TEXTURE_2D);
@@ -1150,28 +1236,36 @@ void main(){
         return t;
       };
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      tex = {
-        twig: T2(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, tw.w, tw.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, tw.data), null, 4),
-        env: T2(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, envCanvas(rng(11))), gl.REPEAT)
-      };
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      tex.art = T2(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas));
+      tex = { twig: T2(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, tw.w, tw.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, tw.data), null, 4) };
+      yield;
+      tex.env = T2(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, envCanvas(rng(11))), gl.REPEAT);
+      yield;
+      tex.art = T2(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GX * TILE, GY * TILE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null));
 
       ubo = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, ubo); gl.bufferData(gl.UNIFORM_BUFFER, FD.byteLength, gl.DYNAMIC_DRAW);
       gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, ubo);
-      samples = gl.getParameter(gl.SAMPLES);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 0);
     }
 
     // ---------- Картинки друзей внутри шаров ----------
-    const GX = 4, GY = Math.ceil((friends.length + (secret ? 1 : 0)) / 4), TILE = 256;
-    const [atlas, ag] = cv2d(GX * TILE, GY * TILE);
-    let artDirty = false, artDone = false;
+    // Каждая — отдельный квадратик одной большой текстуры; в видеокарту отправляем по одному
+    const GX = 4, GY = Math.ceil(allBalls.length / GX), TILE = phone ? 256 : 384;
+    const tiles = [];
+    let fresh = [], artDone = false;
     function putArt(i, img, s) {
-      const x = (i % GX) * TILE, y = Math.floor(i / GX) * TILE, m = TILE * (1 - s) / 2;
-      ag.clearRect(x, y, TILE, TILE);
-      ag.drawImage(img, x + m, y + m, TILE * s, TILE * s);
-      artDirty = true; wake();
+      const [c, g] = cv2d(TILE, TILE), m = TILE * (1 - s) / 2;
+      g.drawImage(img, m, m, TILE * s, TILE * s);
+      tiles[i] = c;
+      fresh.push(i);
+      wake();
+    }
+    function sendArt() {
+      const i = fresh.shift();
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, tex.art);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, (i % GX) * TILE, Math.floor(i / GX) * TILE, gl.RGBA, gl.UNSIGNED_BYTE, tiles[i]);
+      gl.generateMipmap(gl.TEXTURE_2D);
     }
     function loadArt() {
       const one = (i, src) => new Promise((ok) => {
@@ -1198,10 +1292,14 @@ void main(){
     // ============================================================
     const MAXF = 320;
     const S = {
-      t: 0, ang: 0, vel: 0, idle: 9, bx: 0, bz: 0, vbx: 0, vbz: 0, shake: 0,
+      t: 0, ang: 0, vel: 0, bx: 0, bz: 0, vbx: 0, vbz: 0, shake: 0,
+      held: false, hold: 0,   // выбирают шар — ёлка замирает (hold плавно идёт к 1)
+      free: -3, cruise: 0,    // сколько секунд ёлку никто не трогает; скорость, с которой она поворачивается сама
+      goal: null,             // к какому углу плавно довернуться (стрелки, выбор клавишей Tab)
       snow: 1, px: 0, py: 0, cx: 0, cy: 0, zoom: 0, zt: 0, zi: -1, mode: 0, grp: [1, 1, 1, 1], gt: [1, 1, 1, 1],
       brush: [0, 0, 0], bw: 0, push: [0, 0, 0]
     };
+    const CRUISE = 0.085;     // полный оборот — чуть больше минуты
     const sw = allBalls.map((b, i) => ({ x: 0, z: 0, vx: 0, vz: 0, h: 0, ht: 0, ph: i * 1.7, yaw: 0 }));
     const fall = []; // осыпающийся снег
     const hex = (h) => rgb(h);
@@ -1209,8 +1307,6 @@ void main(){
       const f = friends[i];
       return f ? { bg: hex(f.colors[0]), ac: hex(f.colors[1]) } : { bg: [0.10, 0.12, 0.30], ac: [1, 0.82, 0.40] };
     });
-    const ballLight = bake(allBalls.map((b) => [b.x, b.y, b.z, 1]));
-
     function dropSnow(n, x, y, z, spread) {
       for (let i = 0; i < n && fall.length < MAXF; i++) {
         let p;
@@ -1227,44 +1323,45 @@ void main(){
       S.t += dt;
       const t = S.t;
       const pv = S.vel;
+      // Выбирают шар, крутят или нажали стрелку — сама ёлка не поворачивается, отпустили — через пару секунд пойдёт дальше
+      S.hold += ((S.held ? 1 : 0) - S.hold) * (1 - Math.exp(-dt * 8));
+      S.free = S.held || S.drag || S.goal != null ? Math.min(S.free, 0) : S.free + dt;
+      S.cruise += ((opt.calm ? 0 : CRUISE * sstep(0, 2.5, S.free)) - S.cruise) * (1 - Math.exp(-dt * 7));
       if (!S.drag) {
-        S.idle += dt;
-        S.vel *= Math.exp(-dt * 1.5);
-        S.ang += S.vel * dt;
-        // отпустили — плавно возвращается к зрителю и чуть поворачивается туда-сюда
-        const k = sstep(2.2, 6, S.idle);
-        if (k > 0) {
-          const home = Math.round(S.ang / TAU) * TAU + (opt.calm ? 0 : 0.12 * Math.sin(t * 0.32));
-          S.ang += (home - S.ang) * (1 - Math.exp(-dt * 0.95 * k));
-        }
+        if (S.goal != null) { // пружина без перелёта
+          const d = S.goal - S.ang;
+          S.vel += (d * 26 - S.vel * 10.2) * dt;
+          if (Math.abs(d) < 0.002 && Math.abs(S.vel) < 0.02) { S.goal = null; S.free = -4; }
+        } else S.vel *= Math.exp(-dt * 2.6);
+        S.ang += (S.vel + S.cruise) * dt;
       }
-      const acc = clamp((S.vel - pv) / Math.max(dt, 0.004), -60, 60);
+      const acc = clamp((S.vel - pv) / Math.max(dt, 0.004), -40, 40) * 0.5;
+      const live = 1 - 0.92 * S.hold; // пока выбирают, ветер стихает и шары висят ровно
 
       // верхушка гнётся по инерции
-      const wind = opt.calm ? 0 : 0.045 * Math.sin(t * 0.7) + 0.03 * Math.sin(t * 1.9 + 1);
+      const wind = opt.calm ? 0 : (0.045 * Math.sin(t * 0.7) + 0.03 * Math.sin(t * 1.9 + 1)) * live;
       const om = 90, dm = 5.5, jitter = S.shake * Math.sin(t * 31) * 26;
       S.vbx += ((wind * 0.5 - S.bx) * om - S.vbx * dm - acc * 0.55 + jitter) * dt;
-      S.vbz += ((0.02 * Math.cos(t * 0.9) - S.bz) * om - S.vbz * dm + jitter * 0.6) * dt;
+      S.vbz += ((0.02 * live * Math.cos(t * 0.9) - S.bz) * om - S.vbz * dm + jitter * 0.6) * dt;
       S.bx = clamp(S.bx + S.vbx * dt, -0.55, 0.55); S.bz = clamp(S.bz + S.vbz * dt, -0.4, 0.4);
       S.shake *= Math.exp(-dt * 2.0); if (S.shake < 0.002) S.shake = 0;
-      if (Math.abs(acc) > 26 && S.snow > 0.35) { S.snow = Math.max(0.3, S.snow - dt * 0.5); dropSnow(2); }
+      if (Math.abs(acc) > 15 && S.snow > 0.35) { S.snow = Math.max(0.3, S.snow - dt * 0.5); dropSnow(2); }
       S.snow += (1 - S.snow) * (1 - Math.exp(-dt * 0.055));
 
       // задетое место затухает, как пружинка
       S.bw *= Math.exp(-dt * 3.2); if (S.bw < 0.003) S.bw = 0;
       S.push = S.push.map((v) => v * Math.exp(-dt * 4.2));
 
-      // шары друзей — маятники
-      const ca = Math.cos(S.ang), sa = Math.sin(S.ang);
-      allBalls.forEach((b, i) => {
-        const w = sw[i], X = b.x * ca + b.z * sa, Z = b.z * ca - b.x * sa;
-        const dx = X - S.brush[0], dy = b.y - S.brush[1], dz = Z - S.brush[2], br = S.bw * Math.exp(-(dx * dx + dy * dy + dz * dz) * 9);
-        const fx = 0.10 * Math.sin(t * 1.05 + w.ph) - acc * Z * 0.10 + S.push[0] * br * 30 + S.shake * Math.sin(t * 17 + w.ph) * 9;
-        const fz = 0.08 * Math.cos(t * 0.85 + w.ph * 1.3) + acc * X * 0.06 + S.push[2] * br * 20;
-        w.vx += (fx * 1.6 - w.x * 34 - w.vx * 1.5) * dt; w.vz += (fz * 1.6 - w.z * 34 - w.vz * 1.5) * dt;
+      // шары друзей — маятники. От курсора не отскакивают: качают их только поворот, тряска и снежок
+      const ca = Math.cos(S.ang), sa = Math.sin(S.ang), drag = 2.2 + 9 * S.hold;
+      for (let i = 0; i < allBalls.length; i++) {
+        const b = allBalls[i], w = sw[i], X = b.x * ca + b.z * sa, Z = b.z * ca - b.x * sa;
+        const fx = 0.10 * live * Math.sin(t * 1.05 + w.ph) - acc * Z * 0.08 + S.shake * Math.sin(t * 17 + w.ph) * 9;
+        const fz = 0.08 * live * Math.cos(t * 0.85 + w.ph * 1.3) + acc * X * 0.05;
+        w.vx += (fx * 1.6 - w.x * 34 - w.vx * drag) * dt; w.vz += (fz * 1.6 - w.z * 34 - w.vz * drag) * dt;
         w.x = clamp(w.x + w.vx * dt, -0.7, 0.7); w.z = clamp(w.z + w.vz * dt, -0.5, 0.5);
         w.h += (w.ht - w.h) * (1 - Math.exp(-dt * 11));
-      });
+      }
 
       // подарки: крышка подпрыгивает и падает обратно
       GIFTS.forEach((g) => { if (g.lid > 0 || g.lv > 0) { g.lv -= 5.2 * dt; g.lid += g.lv * dt; g.spin += dt * g.lv * 0.9; if (g.lid <= 0) { g.lid = 0; if (g.lv < -0.7) { g.lv *= -0.28; g.lid = 0.001; } else { g.lv = 0; g.spin = 0; } } } });
@@ -1290,22 +1387,23 @@ void main(){
         if (p.a <= 0) fall.splice(i, 1);
       }
 
-      // камера чуть следует за курсором, при выборе друга — наезжает на его шар
-      S.cx += (S.px - S.cx) * (1 - Math.exp(-dt * 2.6)); S.cy += (S.py - S.cy) * (1 - Math.exp(-dt * 2.6));
+      // камера еле заметно следует за курсором, но стоит на месте, пока выбирают шар; выбрали друга — наезжает на его шар
+      const ck = (1 - Math.exp(-dt * 1.8)) * (1 - S.hold);
+      S.cx += (S.px - S.cx) * ck; S.cy += (S.py - S.cy) * ck;
       S.zoom += (S.zt - S.zoom) * (1 - Math.exp(-dt * 5.2));
     }
 
     // ---------- Камера ----------
-    const FOV = 0.44, VH = 4.34, VW = 2.98;
+    const FOV = 0.44, VH = 4.34, VW = 3.12;
     const cam = { vp: new Float32Array(16), eye: [0, 0, 0], r: [1, 0, 0], u: [0, 1, 0], ppu: 200 };
     let W = 1, HP = 1, cssW = 1, cssH = 1;
     function camera() {
       const asp = cssW / cssH, need = Math.max(VH, VW / asp), D = need / (2 * Math.tan(FOV / 2));
       const base = opt.bottom == null ? -0.30 : opt.bottom;
       let ty = base + need / 2, tx = 0, tz = 0, d = D;
-      let ex = S.cx * 0.75, ey = ty + 0.62 + S.cy * 0.42;
+      let ex = S.cx * 0.30, ey = ty + 0.62 + S.cy * 0.16;
       if (S.zi > -1 && S.zoom > 0.001) {
-        const b = allBalls[S.zi], c = Math.cos(S.ang), s = Math.sin(S.ang), z = S.zoom;
+        const b = layout[S.zi], c = Math.cos(S.ang), s = Math.sin(S.ang), z = S.zoom;
         const X = b.x * c + b.z * s, Z = b.z * c - b.x * s;
         tx = X * z; ty = mix(ty, b.y, z); tz = Z * z; d = mix(D, b.r * 4.1 / Math.min(1, asp * 1.1), z * z * (3 - 2 * z));
         ex = mix(ex, X, z); ey = mix(ey, b.y + 0.03, z);
@@ -1333,37 +1431,67 @@ void main(){
     }
     const bendX = (y) => S.bx * y * y * 0.10, bendZ = (y) => S.bz * y * y * 0.10;
 
-    const spots = allBalls.map(() => [0, 0, 1, 0]); // где шары на экране: x, y, радиус, глубина — для подписей
+    // где шары на экране: x, y, радиус, глубина и насколько шар повёрнут к зрителю (1 — прямо, 0 — сбоку, −1 — сзади)
+    const spots = allBalls.map(() => [0, 0, 1, 0, 1]);
+    const order = allBalls.map((b, i) => i), GOLD = [1, 0.54, 0.063];
     // большие шары: маятник + картинка всегда лицом к зрителю
     function pose() {
-      const ca = Math.cos(S.ang), sa = Math.sin(S.ang), t = S.t;
-      const G = B ? B.glass.data : null, C = B && B.fcaps.data, HL = B && B.halo.data, gold = [1, 0.54, 0.063];
-      allBalls.forEach((b, i) => {
-        const w = sw[i], r = b.r * (1 + 0.20 * w.h), arm = b.r * 1.42;
+      const ca = Math.cos(S.ang), sa = Math.sin(S.ang), t = S.t, e = cam.eye;
+      const G = B && B.halo ? B.glass.data : null, C = G && B.fcaps.data, HL = G && B.halo.data;
+      layout.forEach((b, i) => { spots[i][3] = b.z * ca - b.x * sa; });
+      if (G) { // ближние — первыми
+        order.sort((a, b) => spots[b][3] - spots[a][3]);
+        B.glass.front = order.filter((i) => spots[i][3] > 0).length;
+      }
+      for (let n = 0; n < order.length; n++) {
+        const i = order[n], b = layout[i], w = sw[i], r = b.r * (1 + 0.12 * w.h), arm = b.r * 1.42;
         const px = b.x * ca + b.z * sa, pz = b.z * ca - b.x * sa, py = b.y + arm;
-        const X = px + bendX(py) + Math.sin(w.x) * arm, Z = pz + bendZ(py) + Math.sin(w.z) * arm + w.h * 0.10, Y = py - Math.cos(w.x) * Math.cos(w.z) * arm;
-        // верх шара смотрит на крючок
-        let U = [px + bendX(py) - X, py - Y, pz + bendZ(py) - (Z - w.h * 0.10)]; let l = Math.hypot(U[0], U[1], U[2]); U = U.map((v) => v / l);
-        let F = [cam.eye[0] - X, (cam.eye[1] - Y) * 0.5, cam.eye[2] - Z];
-        const a = 0.22 * Math.sin(t * 0.5 + w.ph) + w.vx * 0.10; F = [F[0] * Math.cos(a) + F[2] * Math.sin(a), F[1], F[2] * Math.cos(a) - F[0] * Math.sin(a)];
-        let R = [U[1] * F[2] - U[2] * F[1], U[2] * F[0] - U[0] * F[2], U[0] * F[1] - U[1] * F[0]]; l = Math.hypot(R[0], R[1], R[2]); R = R.map((v) => v / l);
+        const X = px + bendX(py) + Math.sin(w.x) * arm, Z = pz + bendZ(py) + Math.sin(w.z) * arm + w.h * 0.08, Y = py - Math.cos(w.x) * Math.cos(w.z) * arm;
         const s = project(X, Y, Z), sp = spots[i];
-        sp[0] = s[0]; sp[1] = s[1]; sp[2] = r * cam.k / s[2]; sp[3] = Z;
-        if (!G) return;
-        const k = look[i], o = i * 21, LB = i * 16;
-        const li = [0, 1, 2].map((c) => { let s = 0; for (let g = 0; g < 4; g++) { const v = ballLight[LB + g * 4 + c] / 255; s += v * v * 4 * S.grp[g]; } return s; });
-        G.set([X, Y, Z, r, R[0], R[1], R[2], U[0], U[1], U[2], k.bg[0], k.bg[1], k.bg[2], i, k.ac[0], k.ac[1], k.ac[2], w.h, li[0], li[1], li[2]], o);
+        sp[0] = s[0]; sp[1] = s[1]; sp[2] = b.r * cam.k / s[2]; sp[3] = Z; sp[4] = pz / (Math.hypot(b.x, b.z) || 1);
+        if (!G) continue;
+        // верх шара смотрит на крючок
+        let ux = px + bendX(py) - X, uy = py - Y, uz = pz + bendZ(py) - (Z - w.h * 0.08), l = Math.hypot(ux, uy, uz); ux /= l; uy /= l; uz /= l;
+        // картинка — на зрителя, чуть покачивается (под курсором — ровно)
+        const a = (0.22 * Math.sin(t * 0.5 + w.ph) + w.vx * 0.10) * (1 - w.h), c = Math.cos(a), q = Math.sin(a);
+        const vx = e[0] - X, fy = (e[1] - Y) * 0.5, vz = e[2] - Z, fx = vx * c + vz * q, fz = vz * c - vx * q;
+        let rx = uy * fz - uz * fy, ry = uz * fx - ux * fz, rz = ux * fy - uy * fx; l = Math.hypot(rx, ry, rz); rx /= l; ry /= l; rz /= l;
+        const k = look[i], o = n * 21;
+        G[o] = X; G[o + 1] = Y; G[o + 2] = Z; G[o + 3] = r; G[o + 4] = rx; G[o + 5] = ry; G[o + 6] = rz; G[o + 7] = ux; G[o + 8] = uy; G[o + 9] = uz;
+        for (let j = 0; j < 3; j++) {
+          let v = 0;
+          for (let g = 0; g < 4; g++) { const m = ballLight[i * 16 + g * 4 + j] / 255; v += m * m * 4 * S.grp[g]; }
+          G[o + 10 + j] = k.bg[j]; G[o + 14 + j] = k.ac[j]; G[o + 18 + j] = v;
+        }
+        G[o + 13] = i; G[o + 17] = w.h;
         // колпачок: поворачиваем вместе с шаром
-        const q = quat(U);
-        C.set([0, 0, 0, 0, r, r, r, 0, q[0], q[1], q[2], q[3], gold[0], gold[1], gold[2], 4, 0, 0, 0, 0], i * 20);
-        const c0 = [X + U[0] * r * 0.955 - bendX(Y), Y + U[1] * r * 0.955, Z + U[2] * r * 0.955 - bendZ(Y)];
-        C[i * 20] = c0[0] * ca - c0[2] * sa; C[i * 20 + 1] = c0[1]; C[i * 20 + 2] = c0[2] * ca + c0[0] * sa;
-        HL.set([X, Y, Z, r * (1.75 + w.h * 0.5), k.ac[0] * 0.42, k.ac[1] * 0.42, k.ac[2] * 0.42, 6, 0, -b.r * 0.9], i * 10);
-      });
+        const o2 = i * 20, cx = X + ux * r * 0.955 - bendX(Y), cz = Z + uz * r * 0.955 - bendZ(Y), qq = quat(ux, uy, uz);
+        C[o2] = cx * ca - cz * sa; C[o2 + 1] = Y + uy * r * 0.955; C[o2 + 2] = cz * ca + cx * sa; C[o2 + 3] = 0;
+        C[o2 + 4] = C[o2 + 5] = C[o2 + 6] = r * 0.86; C[o2 + 7] = 0;
+        for (let j = 0; j < 4; j++) C[o2 + 8 + j] = qq[j];
+        C[o2 + 12] = GOLD[0]; C[o2 + 13] = GOLD[1]; C[o2 + 14] = GOLD[2]; C[o2 + 15] = 4;
+        // цветной ореол за шаром; у секретного — еле заметный
+        const o3 = i * 10, m = b.hide ? 0.10 + 0.4 * w.h : 0.42 + 0.22 * w.h;
+        HL[o3] = X; HL[o3 + 1] = Y; HL[o3 + 2] = Z; HL[o3 + 3] = r * (1.62 + w.h * 0.3);
+        HL[o3 + 4] = k.ac[0] * m; HL[o3 + 5] = k.ac[1] * m; HL[o3 + 6] = k.ac[2] * m; HL[o3 + 7] = 6; HL[o3 + 8] = 0; HL[o3 + 9] = -b.r * 0.9;
+      }
     }
 
     // ---------- Рисуем кадр ----------
-    function draw() {
+    // only — нарисовать только одну часть (для «разогрева» видеокарты), иначе всё
+    const PARTS = 8;
+    // снежинки внутри стеклянных шаров: медленно падают по спирали. Считаем один раз на кадр, а не в каждой точке
+    const FL = new Float32Array(168 * 3), h11 = (n) => { const x = Math.sin(n) * 43758.5453; return x - Math.floor(x); };
+    const FS0 = Array.from({ length: 168 }, (_, j) => { const k = (j % 7) * 1.73 + Math.floor(j / 7) * 3.1; return [k * 2.4, 0.10 + 0.03 * h11(k), h11(k + 2), h11(k + 5)]; });
+    function flakes() {
+      for (let j = 0, n = Math.min(24, allBalls.length) * 7; j < n; j++) {
+        const f = FS0[j], tt = S.t * f[1], y0 = f[2] - tt, y = 1.5 * (y0 - Math.floor(y0)) - 0.72, r = Math.sqrt(Math.max(0, 0.72 - y * y)) * f[3], a = f[0] + tt * 3;
+        FL[j * 3] = Math.cos(a) * r; FL[j * 3 + 1] = y; FL[j * 3 + 2] = Math.sin(a) * r;
+      }
+      return FL;
+    }
+    function draw(only) {
+      const on = (n) => only === undefined || only === n, lv = LEVELS[level];
       camera();
       const ca = Math.cos(S.ang), sa = Math.sin(S.ang), t = S.t;
       FD.set(cam.vp, 0);
@@ -1372,13 +1500,7 @@ void main(){
       FD.set([S.brush[0], S.brush[1], S.brush[2], S.bw, S.push[0], S.push[1], S.push[2], S.shake, cam.r[0], cam.r[1], cam.r[2], 0, cam.u[0], cam.u[1], cam.u[2], 0], 32);
       gl.bindBuffer(gl.UNIFORM_BUFFER, ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, FD);
 
-      if (artDirty) {
-        artDirty = false;
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-        gl.bindTexture(gl.TEXTURE_2D, tex.art);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
-        gl.generateMipmap(gl.TEXTURE_2D);
-      }
+      if (fresh.length) sendArt(); // по одной картинке за кадр
 
       pose();
       upload(B.glass); upload(B.fcaps); upload(B.halo);
@@ -1397,123 +1519,193 @@ void main(){
       });
       upload(B.gifts); upload(B.bows);
 
-      gl.viewport(0, 0, W, HP);
+      if (only === undefined) gl.viewport(0, 0, W, HP); else gl.viewport(0, 0, 16, 16);
       gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.BLEND);
       const use = (n) => { const p = P[n]; gl.useProgram(p.p); return p.u; };
       const bind = (u, unit, tx) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx); if (u) gl.uniform1i(u, unit); };
       const msaa = samples > 1 ? 1 : 0;
 
-      // 1. стеклянные шары и твёрдые предметы — они закрывают много хвои
-      let u = use("glass"); bind(u.uEnv, 0, tex.env); bind(u.uArt, 1, tex.art); gl.uniform2f(u.uGrid, GX, GY);
-      gl.bindVertexArray(B.glass.v); gl.drawElementsInstanced(gl.TRIANGLES, B.glass.n, gl.UNSIGNED_SHORT, 0, B.glass.c);
-      u = use("solid"); bind(u.uEnv, 0, tex.env);
-      for (const k of ["fcaps", "toys", "caps", "drops", "star", "gifts", "bows", "trunk", "core"]) { const b = B[k]; gl.bindVertexArray(b.v); gl.drawElementsInstanced(gl.TRIANGLES, b.n, gl.UNSIGNED_SHORT, 0, b.c); }
+      // 1. ближние стеклянные шары и твёрдые предметы — они закрывают много хвои
+      const glass = (v, count) => {
+        const u = use("glass"); bind(u.uEnv, 0, tex.env); bind(u.uArt, 1, tex.art); gl.uniform2f(u.uGrid, GX, GY); gl.uniform3fv(u.uFl, FL);
+        gl.bindVertexArray(v); gl.drawElementsInstanced(gl.TRIANGLES, B.glass.n, gl.UNSIGNED_SHORT, 0, count);
+      };
+      const solid = (list) => {
+        const u = use("solid"); bind(u.uEnv, 0, tex.env);
+        for (const k of list) { const b = B[k]; gl.bindVertexArray(b.v); gl.drawElementsInstanced(gl.TRIANGLES, b.n, gl.UNSIGNED_SHORT, 0, b.c); }
+      };
+      let u;
+      flakes();
+      if (on(0)) glass(B.glass.v, B.glass.front);
+      if (on(1)) solid(["fcaps", "toys", "caps", "drops", "star", "gifts", "bows"]);
 
-      // 2. хвоя: сначала ближние сектора
+      // 2. хвоя: сначала ближние сектора; на той стороне ёлки хватает самых крайних веточек
       if (msaa) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-      u = use("bead"); bind(u.uEnv, 0, tex.env); gl.uniform2f(u.uCut, 0, msaa);
-      gl.bindVertexArray(B.bead.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, B.bead.c);
-      u = use("twig"); bind(u.uTwig, 0, tex.twig); gl.uniform2f(u.uCut, 0, msaa);
-      const front = -S.ang / TAU * SECT; // какой сектор смотрит на зрителя
-      const c0 = Math.floor(((front % SECT) + SECT) % SECT);
-      for (let i = 0; i < SECT; i++) {
-        const k = i % 2 ? c0 + (i + 1) / 2 : c0 - i / 2, b = B.twig[((k % SECT) + SECT) % SECT];
-        gl.bindVertexArray(b.v); gl.drawElementsInstanced(gl.TRIANGLES, 18, gl.UNSIGNED_SHORT, 0, b.c);
+      if (on(2)) {
+        u = use("bead"); bind(u.uEnv, 0, tex.env); gl.uniform2f(u.uCut, 0, msaa);
+        gl.bindVertexArray(B.bead.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, B.bead.c);
+      }
+      if (on(3)) {
+        u = use("twig"); bind(u.uTwig, 0, tex.twig); gl.uniform2f(u.uCut, 0, msaa);
+        const front = -S.ang / TAU * SECT; // какой сектор смотрит на зрителя
+        const c0 = Math.floor(((front % SECT) + SECT) % SECT);
+        for (let i = 0; i < SECT; i++) {
+          const k = i % 2 ? c0 + (i + 1) / 2 : c0 - i / 2, b = B.twig[((k % SECT) + SECT) % SECT];
+          gl.bindVertexArray(b.v); gl.drawElementsInstanced(gl.TRIANGLES, 18, gl.UNSIGNED_SHORT, 0, Math.ceil(b.c * lv.twigs * (i > 8 ? 0.55 : 1)));
+        }
       }
       if (msaa) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+      if (on(1)) solid(["trunk", "core"]); // середина ёлки: её почти всю закрыла хвоя, поэтому она последняя
+      const rest = allBalls.length - B.glass.front;
+      if (on(0) && rest > 0) { // дальние шары: указатели сдвигаем на их место в буфере
+        gl.bindVertexArray(B.glass.far); gl.bindBuffer(gl.ARRAY_BUFFER, B.glass.ib);
+        [[3, 4, 0], [4, 3, 16], [5, 3, 28], [6, 4, 40], [7, 4, 56], [8, 3, 72]].forEach((a) => gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, 84, a[2] + B.glass.front * 84));
+        glass(B.glass.far, rest);
+      }
 
       // 3. мишура
-      use("strip"); gl.bindVertexArray(B.strip.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, B.strip.c);
+      if (on(4)) { use("strip"); gl.bindVertexArray(B.strip.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, B.strip.c); }
 
       // 4. полупрозрачное: сугроб, сияние, снег
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      u = use("ground");
-      const gs = new Float32Array(32); GIFTS.forEach((g, i) => gs.set([g.x, 0, g.z, Math.max(g.s[0], g.s[2])], i * 4));
-      gl.uniform4fv(u.uGifts, gs);
-      gl.bindVertexArray(B.ground.v); gl.drawElements(gl.TRIANGLES, B.ground.n, gl.UNSIGNED_SHORT, 0);
+      if (on(5)) {
+        u = use("ground");
+        const gs = new Float32Array(32); GIFTS.forEach((g, i) => gs.set([g.x, 0, g.z, Math.max(g.s[0], g.s[2])], i * 4));
+        gl.uniform4fv(u.uGifts, gs);
+        gl.bindVertexArray(B.ground.v); gl.drawElements(gl.TRIANGLES, B.ground.n, gl.UNSIGNED_SHORT, 0);
+      }
       gl.depthMask(false);
-      use("glow");
-      gl.bindVertexArray(B.halo.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, B.halo.c);
-      gl.bindVertexArray(B.glow.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, B.glow.c);
-      use("snow");
-      if (!opt.calm) { gl.bindVertexArray(B.snow.v); gl.drawArrays(gl.POINTS, 0, B.snow.c); }
-      if (fall.length) {
-        const f = B.fall.data; fall.forEach((p, i) => f.set([p.x, p.y, p.z, p.s, clamp(p.a, 0, 1)], i * 5));
-        gl.bindBuffer(gl.ARRAY_BUFFER, B.fall.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f, 0, fall.length * 5);
-        gl.bindVertexArray(B.fall.v); gl.drawArrays(gl.POINTS, 0, fall.length);
+      if (on(6)) {
+        use("glow");
+        gl.bindVertexArray(B.halo.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, B.halo.c);
+        gl.bindVertexArray(B.glow.v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, B.glow.c);
+      }
+      if (on(7)) {
+        use("snow");
+        if (!opt.calm) { gl.bindVertexArray(B.snow.v); gl.drawArrays(gl.POINTS, 0, Math.round(B.snow.c * lv.snow)); }
+        if (fall.length) {
+          const f = B.fall.data; fall.forEach((p, i) => f.set([p.x, p.y, p.z, p.s, clamp(p.a, 0, 1)], i * 5));
+          gl.bindBuffer(gl.ARRAY_BUFFER, B.fall.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f, 0, fall.length * 5);
+          gl.bindVertexArray(B.fall.v); gl.drawArrays(gl.POINTS, 0, fall.length);
+        }
       }
       gl.bindVertexArray(null);
       gl.depthMask(true);
     }
     function upload(b) { gl.bindBuffer(gl.ARRAY_BUFFER, b.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, b.data); }
     // поворот, который ставит ось Y вдоль u (с учётом поворота ёлки — его добавит шейдер)
-    function quat(u) {
-      const c = Math.cos(S.ang), s = Math.sin(S.ang), x = u[0] * c - u[2] * s, z = u[2] * c + u[0] * s, w = 1 + u[1], l = Math.hypot(z, x, w) || 1;
+    function quat(ux, uy, uz) {
+      const c = Math.cos(S.ang), s = Math.sin(S.ang), x = ux * c - uz * s, z = uz * c + ux * s, w = 1 + uy, l = Math.hypot(z, x, w) || 1;
       return [z / l, 0, -x / l, w / l];
     }
     function mulq(a, b) {
       return [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
     }
 
-    // ---------- Размер холста и автоподстройка качества ----------
-    let q = 1; // множитель чёткости: на слабых устройствах сам снижается
+    // ---------- Размер холста ----------
+    // Чёткость — по экрану и сама никогда не падает: мутная ёлка хуже всего
+    let sizeDirty = false;
     function resize() {
+      sizeDirty = false;
       cssW = Math.max(1, canvas.clientWidth); cssH = Math.max(1, canvas.clientHeight);
-      const dpr = Math.min(window.devicePixelRatio || 1, phone ? 2 : 1.75);
-      const lim = Math.sqrt((phone ? 1.5e6 : 2.6e6) / (cssW * cssH)); // не больше стольких пикселей
-      const k = Math.min(dpr, lim) * q;
+      const dpr = Math.min(window.devicePixelRatio || 1, LEVELS[level].dpr);
+      const k = Math.min(dpr, Math.sqrt((phone ? 1.6e6 : 3.2e6) / (cssW * cssH))); // на огромном экране — не больше стольких пикселей
       const w = Math.round(cssW * k), h = Math.round(cssH * k);
       if (w !== W || h !== HP) { W = canvas.width = w; HP = canvas.height = h; }
     }
-    let acc = 0, cnt = 0, calmF = 0;
+
+    // ---------- Если устройство не успевает ----------
+    // Рисуем меньше веточек в глубине и снежинок. На телефонах с очень плотным экраном — ещё чуть меньше точек
+    // (там разница не видна). На компьютере размер картинки не меняется совсем.
+    const LEVELS = [{ twigs: 1, snow: 1, dpr: phone ? 2 : 1.75 }, { twigs: 0.82, snow: 0.6, dpr: phone ? 1.8 : 1.75 }, { twigs: 0.64, snow: 0.3, dpr: phone ? 1.6 : 1.75 }];
+    let level = 0;
+    const pace = { list: [], skip: 1500, was: 0, good: 0, tries: 0, off: false };
+    function setLevel(n) { level = n; sizeDirty = true; pace.list = []; pace.skip = 700; pace.good = 0; }
+    // ms — сколько длился кадр. Рывки во время загрузки, прокрутки и после паузы не считаются
     function govern(ms) {
-      if (ms > 100) return;
-      acc += ms; cnt++;
-      if (cnt < 40) return;
-      const avg = acc / cnt; acc = 0; cnt = 0;
-      if (calmF++ < 1) return;                    // первые кадры не считаем: всё только загружается
-      if (avg > 21.5 && q > 0.5) { q = Math.max(0.5, q * 0.84); resize(); calmF = 0; }
+      if (pace.off || !ms || ms > 120) return;
+      if (pace.skip > 0) { pace.skip -= ms; return; }
+      pace.list.push(ms);
+      if (pace.list.length < 70) return;
+      const mid = pace.list.sort((a, b) => a - b)[35]; pace.list = [];  // обычный кадр, без случайных рывков
+      if (pace.was) { // только что упростили — помогло ли?
+        const was = pace.was; pace.was = 0;
+        if (mid > was * 0.87) { pace.off = true; setLevel(0); return; } // нет: браузер сам держит 30 кадров (экономия батареи) — возвращаем красоту
+      }
+      if (mid > 21.5) {
+        if (level < 2) { pace.was = level ? 0 : mid; pace.tries++; setLevel(2); }
+      } else if (level && (pace.good += 1) > (pace.tries < 3 ? 9 : 60)) setLevel(level - 1); // давно всё плавно — пробуем вернуть
     }
+    window.addEventListener("scroll", () => { pace.skip = 700; pace.list = []; }, { passive: true });
 
     // ---------- Главный цикл: работает, только когда ёлку видно ----------
     let raf = 0, last = 0, seen = true, onScreen = true;
     function frame(now) {
       raf = 0;
       if (dead || !ready || !onScreen || document.hidden) { last = 0; return; }
-      const ms = last ? now - last : 16.7; last = now;
+      const ms = last ? now - last : 0; last = now;
+      if (!ms) { pace.skip = 700; pace.list = []; } // только что вернулись к ёлке
+      if (sizeDirty) resize(); // холст меняем прямо перед рисованием — иначе он на миг пустеет
       // после паузы не «прыгаем»; быстрые движения считаем мелкими шагами
-      let dt = Math.min(0.05, ms / 1000); const n = Math.ceil(dt / 0.017);
+      const dt = ms ? Math.min(0.05, ms / 1000) : 0.0167, n = Math.ceil(dt / 0.017);
       for (let i = 0; i < n; i++) update(dt / n);
       draw();
       if (opt.onFrame) opt.onFrame(spots, api);
       govern(ms);
-      if (seen && (artDone || S.t > 3)) { seen = false; if (opt.onReady) opt.onReady(); }
+      if (seen && !fresh.length && (artDone || S.t > 3)) { seen = false; if (opt.onReady) opt.onReady(); }
       raf = requestAnimationFrame(frame);
     }
     function wake() { if (!raf && ready && !dead) raf = requestAnimationFrame(frame); }
     if ("IntersectionObserver" in window) new IntersectionObserver((e) => { onScreen = e[e.length - 1].isIntersecting; if (onScreen) wake(); }, { rootMargin: "80px" }).observe(canvas);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
-    const onSize = () => { if (dead) still(); else { resize(); wake(); } };
+    const onSize = () => { if (ready) { sizeDirty = true; wake(); } else still(); };
     if ("ResizeObserver" in window) new ResizeObserver(onSize).observe(canvas); else window.addEventListener("resize", onSize);
 
     // видеокарта «отвалилась» (бывает на телефонах): показываем картинку, потом собираем ёлку заново
-    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); ready = false; seen = true; if (opt.onLost) opt.onLost(); });
-    canvas.addEventListener("webglcontextrestored", () => { start(); });
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      ready = false; seen = true; round++;
+      if (opt.onLost) opt.onLost();
+      layout = flatBalls; still();
+    });
+    canvas.addEventListener("webglcontextrestored", () => { run(start(), ++round); });
 
-    // Программы собираются в фоне, чтобы страница не замирала
-    function start() {
-      try { build(); } catch (e) { fail(e); return; }
-      const ext = gl.getExtension("KHR_parallel_shader_compile"), all = Object.keys(P).map((k) => P[k]);
-      const poll = () => {
-        if (gl.isContextLost()) return;
-        if (ext && !all.every((p) => gl.getProgramParameter(p.p, ext.COMPLETION_STATUS_KHR))) { setTimeout(poll, 30); return; }
-        try { all.forEach(finish); } catch (e) { fail(e); return; }
-        resize(); ready = true; artDirty = true; wake();
-      };
-      poll();
+    // Запуск: сначала страница показывается целиком, потом понемногу собирается ёлка
+    function* start() {
+      yield 1;
+      if (!gl) {
+        try { gl = canvas.getContext("webgl2", attr); } catch (e) {}
+        if (!gl) { fail(); return; }
+        yield 1;
+      }
+      const ext = gl.getExtension("KHR_parallel_shader_compile");
+      samples = gl.getParameter(gl.SAMPLES);
+      yield 1;
+      // программы видеокарта собирает сама в фоне, а мы пока считаем ветки
+      P = {};
+      for (const k in SH) { P[k] = program(SH[k], k); yield; }
+      if (!grown) yield* grow();
+      yield* build();
+      const all = Object.keys(P).map((k) => P[k]);
+      if (ext) while (!all.every((p) => gl.getProgramParameter(p.p, ext.COMPLETION_STATUS_KHR))) yield 1;
+      for (const p of all) { finish(p); yield; }
+      layout = allBalls;
+      resize();
+      // первый раз каждую программу видеокарта долго «обдумывает»: показываем их по одной за кадр, пока ёлка ещё невидима
+      for (let i = 0; i < PARTS; i++) { draw(i); yield 1; }
+      fresh = tiles.map((c, i) => i).filter((i) => tiles[i]);
+      ready = true;
+      if (opt.onFrame) { pose(); opt.onFrame(spots, api); }
+      wake();
     }
-    function fail(e) { dead = true; api.live = false; if (window.console) console.error(e); if (opt.onLost) opt.onLost(); still(); }
+    function fail(e) {
+      dead = true; api.live = false;
+      if (e && window.console) console.error(e);
+      layout = flatBalls; S.ang = 0;
+      if (opt.onLost) opt.onLost();
+      still();
+    }
     // без 3D: только раскладка — где на картинке чей шар
     function still() { resize(); camera(); pose(); if (opt.onFrame) opt.onFrame(spots, api); }
 
@@ -1538,22 +1730,39 @@ void main(){
         const g = GIFTS[i], c = Math.cos(S.ang), s = Math.sin(S.ang), X = g.x * c + g.z * s, Z = g.z * c - g.x * s;
         const p = project(X, g.y + g.s[1] * 0.55, Z); return [p[0], p[1], Math.max(g.s[0], g.s[1]) * cam.k / p[2] * 0.72, Z];
       },
+      // сколько пикселей в единице длины — чтобы поставить стрелки рядом с ёлкой
+      unit() { return cam.k / cam.eye[2]; },
+      // ёлка почти стоит — подписи можно ставить ровно по точкам экрана
+      steady() { return S.hold > 0.9 && Math.abs(S.vel) < 0.02 && !S.zt; },
       starSpot() { const p = project(bendX(H + 0.24), H + 0.24, bendZ(H + 0.24)); return [p[0], p[1], 0.235 * cam.k / p[2]]; },
       openGift(i) { const g = GIFTS[i]; g.lv = 2.1; g.lid = Math.max(g.lid, 0.001); wake(); },
-      hover(i, on) { if (sw[i]) { sw[i].ht = on ? 1 : 0; if (on) sw[i].vx += 0.9 * (Math.random() < 0.5 ? -1 : 1); wake(); } },
+      // шар под курсором чуть подрастает и светится, но с места не двигается
+      hover(i, on) { if (sw[i]) { sw[i].ht = on ? 1 : 0; wake(); } },
+      // курсор или палец у ёлки: замереть, чтобы спокойно выбрать шар
+      // отпустили — pause секунд ещё постоит, потом поворачивается дальше
+      hold(on, pause) { S.held = !!on; if (!on) S.free = -(pause || 0); wake(); },
       pointer(x, y) { S.px = x; S.py = y; },
-      // перетаскивание: dx — на сколько повернули
-      dragStart() { S.drag = true; S.idle = 0; S.vel = 0; },
-      drag(da, dt) { S.ang += da; S.vel = S.vel * 0.6 + (da / Math.max(dt, 0.008)) * 0.4; S.idle = 0; wake(); },
-      dragEnd() { S.drag = false; S.idle = 0; S.vel = clamp(S.vel, -9, 9); },
-      spin(v) { S.vel += v; S.idle = 0; wake(); },
+      // вращение: шар спереди едет ровно за курсором — ни быстрее, ни медленнее
+      dragStart() { S.drag = true; S.goal = null; S.vel = 0; },
+      drag(px, dt) {
+        const da = px * (cam.eye[2] - 1) / (cam.k * 1.12);
+        S.ang += da; S.vel = S.vel * 0.7 + (da / Math.max(dt, 0.008)) * 0.3; wake();
+      },
+      dragEnd() { S.drag = false; S.free = -4; S.vel = clamp(S.vel, -2.4, 2.4); wake(); },
+      // стрелки: следующая сторона ёлки
+      turn(dir) { S.goal = (S.goal == null ? S.ang : S.goal) - dir * TAU / 5; wake(); },
+      // повернуть шар к зрителю
+      face(i) {
+        const b = allBalls[i]; if (!b || dead) return;
+        const a = -Math.atan2(b.x, b.z); S.goal = a + Math.round((S.ang - a) / TAU) * TAU; wake();
+      },
       // провели рукой по веткам
       brush(cx, cy, vx, vy, k) {
         const p = hit(cx, cy); if (!p) return false;
         const a = Math.min(1, 1 - Math.exp(-k));
         S.brush = S.bw < 0.05 ? [p.x, p.y, p.z] : S.brush.map((v, i) => mix(v, [p.x, p.y, p.z][i], 0.5));
-        S.bw = Math.min(1.2, S.bw + a);
-        S.push = [clamp(S.push[0] + vx * 0.5, -1.1, 1.1), clamp(S.push[1] - vy * 0.35, -0.8, 0.8), clamp(S.push[2] - a * 0.12, -0.5, 0.5)];
+        S.bw = Math.min(0.75, S.bw + a);
+        S.push = [clamp(S.push[0] + vx * 0.2, -0.45, 0.45), clamp(S.push[1] - vy * 0.14, -0.35, 0.35), clamp(S.push[2] - a * 0.06, -0.25, 0.25)];
         return p;
       },
       // есть ли в этой точке экрана ёлка
@@ -1569,14 +1778,14 @@ void main(){
       knock(i, vx) { if (sw[i]) { sw[i].vx += clamp((vx || 1) * 0.25, -3.5, 3.5); wake(); } },
       shake() { S.shake = Math.min(1.4, S.shake + 1); S.snow = Math.max(0.12, S.snow - 0.55); dropSnow(170); wake(); },
       mode(m) { S.mode = m; S.nx = 0; wake(); return m; },
-      zoom(i) { S.zi = i; S.zt = 1; if (sw[i]) sw[i].ht = 0; wake(); },
+      zoom(i) { S.zi = i; S.zt = 1; S.goal = null; if (sw[i]) sw[i].ht = 0; wake(); },
       unzoom() { S.zt = 0; S.zoom = 0; wake(); },
-      info() { return { q, W, H: HP, samples, twigs: flat.length, lamps: lamps.length, toys: toys.length, strips: B && B.strip ? B.strip.c : 0, fall: fall.length }; }
+      info() { return { level, W, H: HP, samples, twigs: flat ? flat.length : 0, lamps: lamps ? lamps.length : 0, toys: toys.length, fall: fall.length, ang: S.ang, hold: S.hold }; }
     };
-    if (!gl) { dead = true; api.live = false; still(); return api; }
+    if (!window.WebGL2RenderingContext) { fail(); return api; }
     still(); // подписи сразу встают на места, ещё до первого кадра
     loadArt();
-    start();
+    run(start(), ++round);
     return api;
   };
 })();

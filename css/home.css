@@ -376,6 +376,7 @@ body[data-theme="home"] main {
   border-radius: 50%;
   cursor: pointer;
 }
+.ball:hover .ball-hit::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; }
 .ball:focus-visible .ball-hit { box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--c-accent); }
 
 .ball-name {
@@ -394,7 +395,7 @@ body[data-theme="home"] main {
   background: linear-gradient(180deg, rgba(22, 30, 84, 0.94), rgba(8, 12, 44, 0.94));
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-accent) 75%, #fff), 0 3px 10px rgba(2, 4, 24, 0.55);
   font-family: var(--c-font), var(--font-head);
-  font-size: clamp(12px, 1.02vw, 17px);
+  font-size: clamp(13px, 1.12vw, 19px);
   font-weight: 800;
   line-height: 1.15;
   white-space: nowrap;
@@ -425,6 +426,11 @@ body[data-theme="home"] main {
   .ball:hover b { transform: scale(1.12); background: color-mix(in srgb, var(--c-accent) 40%, #0a1040); }
   .ball:hover small { opacity: 1; transform: none; }
 }
+
+/* Секретный шар себя не выдаёт: имя видно, только если на него навести */
+.ball.secret .ball-name { opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+.ball.secret:hover .ball-name,
+.ball.secret:focus-visible .ball-name { opacity: 1; }
 
 /* Звезда-Мирали */
 .star-hit {
@@ -465,6 +471,33 @@ body[data-theme="home"] main {
   color: #ffeab0;
   text-shadow: 0 0 10px rgba(255, 200, 90, 0.95), 0 0 26px rgba(255, 160, 40, 0.8), 0 1px 3px rgba(5, 10, 42, 0.9);
 }
+
+/* Стрелки по бокам ёлки: следующая сторона. --unit ставит js/home.js — это масштаб ёлки */
+.tree-turn {
+  position: absolute;
+  z-index: 43;
+  top: 40%;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(12, 18, 66, 0.72);
+  box-shadow: 0 0 0 1.5px rgba(255, 215, 106, 0.85), 0 6px 16px rgba(3, 6, 30, 0.45);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.4s, transform 0.2s, background 0.2s;
+}
+.tree-turn.l { left: max(6px, calc(50% - var(--unit, 150px) * 1.28 - 46px)); }
+.tree-turn.r { right: max(6px, calc(50% - var(--unit, 150px) * 1.28 - 46px)); }
+.tree-turn svg { display: block; width: 24px; height: 24px; margin: auto; fill: none; stroke: #ffe9a8; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.xtree.ready .tree-turn { opacity: 1; }
+.xtree.leaving .tree-turn,
+.xtree.dragging .tree-turn { opacity: 0; pointer-events: none; }
+.xtree.still .tree-turn { display: none; }
+.tree-turn:active { transform: scale(0.92); }
+.tree-turn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (hover: hover) { .tree-turn:hover { transform: scale(1.1); background: rgba(34, 46, 130, 0.9); } }
 
 /* Подарки: невидимые кнопки поверх нарисованных коробок */
 .gift {
@@ -578,6 +611,9 @@ body[data-theme="home"] main {
   -webkit-mask-image: linear-gradient(transparent, #000 5%);
   mask-image: linear-gradient(transparent, #000 5%);
 }
+/* 3D вернулось (например, ноутбук вышел из сна) — картинка больше не нужна */
+.xtree.ready .tree-img,
+.xtree.ready .ball-hit img { display: none; }
 .xtree.still .tree-bar { display: none; }
 .xtree.still .ball-hit {
   background:

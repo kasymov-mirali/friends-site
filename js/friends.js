@@ -89,7 +89,8 @@ window.timeLeft = function () {
     c.className = cls;
     c.width = Math.round(w * dpr);
     c.height = Math.round(GH * dpr);
-    var g = c.getContext("2d");
+    // картинка рисуется один раз — процессором, чтобы видеокарта при открытии страницы не задумывалась
+    var g = c.getContext("2d", { willReadFrequently: true });
     g.scale(dpr, dpr);
     garland.appendChild(c);
     return g;
