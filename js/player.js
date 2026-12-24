@@ -590,6 +590,13 @@
       }
     });
 
+    // Для игр-подарков (games/): пианино и бит-машина просят песню помолчать
+    window.siteMusic = {
+      pause: function () { audio.pause(); },
+      play: function () { if (audio.paused) play(); },
+      get playing() { return !audio.paused; }
+    };
+
     // ссылка с #playlist сразу открывает плейлист
     if (location.hash === "#playlist") { list.hidden = false; bPl.classList.add("on"); bar.classList.remove("collapsed"); }
 

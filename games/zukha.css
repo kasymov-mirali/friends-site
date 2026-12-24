@@ -1,0 +1,77 @@
+/* Зуха: казино «Изумруд» */
+.g-zukha { background: #0b0618; }
+.zk-gem { width: 0.85em; height: 1em; margin-right: 0.3em; vertical-align: -0.12em; }
+.zk-tabs { position: absolute; left: 12px; top: 10px; z-index: 6; display: flex; gap: 6px; }
+.zk-tab.g-btn { min-height: 36px; padding: 6px 16px; font-size: 14px; background: rgba(4, 20, 16, 0.7); }
+.zk-tab.g-btn.on { background: linear-gradient(135deg, #10b981, #a855f7); border-color: transparent; }
+
+.zk-pal { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.zk-face { width: min(150px, 100%); order: 2; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.5)); }
+.zk-say { position: relative; max-width: 190px; padding: 9px 14px; border-radius: 16px; background: #f4fff9; color: #0a2a20; font-size: 13.5px; font-weight: 700; line-height: 1.35; text-align: center; }
+.zk-say::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -8px; border: 8px solid transparent; border-top-color: #f4fff9; border-bottom: 0; }
+.zk-say.pop { animation: zk-pop 0.3s ease-out; }
+@keyframes zk-pop { from { transform: scale(0.7) translateY(10px); opacity: 0; } }
+
+.zk-info { position: absolute; z-index: 4; padding: 12px 14px; border-radius: 16px; background: rgba(4, 16, 13, 0.62); border: 1px solid rgba(255, 217, 120, 0.3); font-size: 13px; }
+.zk-info h4 { margin-bottom: 6px; font-size: 12px; font-weight: 700; color: #ffe27a; }
+.zk-info > div:not([class]) { display: flex; align-items: center; gap: 8px; height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.zk-info img { width: 32px; height: 32px; }
+.zk-hist { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.zk-hist span { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12.5px; background: rgba(255, 91, 91, 0.2); color: #ff9d9d; }
+.zk-hist .g { background: rgba(52, 211, 153, 0.2); color: #8dffce; }
+.zk-hist .z { background: rgba(255, 211, 79, 0.25); color: #ffe27a; }
+.zk-stat div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.zk-stat small { color: #a7d7c5; font-size: 12px; }
+
+.zk-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 16px 12px; background: linear-gradient(180deg, rgba(5, 14, 20, 0), rgba(5, 10, 18, 0.88) 34%); }
+.zk-bal, .zk-betn { display: flex; flex-direction: column; line-height: 1.15; }
+.zk-bal small, .zk-betn small { font-size: 11.5px; color: #a7d7c5; }
+.zk-bal b { min-width: 118px; font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.zk-bet { display: flex; align-items: center; gap: 8px; }
+.zk-betn { min-width: 76px; text-align: center; }
+.zk-betn b { font-size: 19px; }
+.zk-sm.g-btn { width: 40px; height: 40px; min-height: 0; padding: 0; font-size: 22px; }
+.zk-dep.g-btn { background: linear-gradient(180deg, #ffe27a, #f59e0b); color: #2b1600; border-color: transparent; }
+.zk-dep.need { animation: zk-need 0.55s ease-in-out infinite alternate; }
+@keyframes zk-need { to { transform: scale(1.1); box-shadow: 0 0 26px #ffc62e; } }
+.zk-all.g-btn { background: linear-gradient(180deg, #ff6b6b, #b3122b); border-color: transparent; }
+.zk-auto.on { background: #10b981 !important; color: #04130f; }
+.zk-go { width: 150px; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px solid #ffe9a3; border-radius: 34px; background: radial-gradient(circle at 50% 20%, #6bffc4, #10b981 45%, #056048); color: #fff; line-height: 1.1; cursor: pointer; box-shadow: 0 6px 0 #03422f, 0 12px 26px rgba(16, 185, 129, 0.5); text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45); transition: transform 0.08s, box-shadow 0.08s; }
+.zk-go b { font-size: 19px; font-weight: 900; letter-spacing: 0.03em; }
+.zk-go small { font-size: 12px; font-weight: 700; }
+.zk-go:active { transform: translateY(5px); box-shadow: 0 1px 0 #03422f, 0 6px 14px rgba(16, 185, 129, 0.4); }
+.zk-go.cash { background: radial-gradient(circle at 50% 20%, #fff0a8, #ffb52e 45%, #c26400); box-shadow: 0 6px 0 #7a3d00, 0 12px 26px rgba(255, 181, 46, 0.6); }
+.zk-risk.g-btn { position: absolute; z-index: 6; left: 50%; bottom: 96px; transform: translateX(-50%); background: linear-gradient(135deg, #a855f7, #6b21a8); border-color: #e9d5ff; animation: zk-risk 0.8s ease-in-out infinite alternate; }
+@keyframes zk-risk { to { box-shadow: 0 0 24px #c084fc; } }
+.zk-big { width: 150px; margin: 0 auto 4px; }
+.zk-huge.g-btn { min-height: 62px; padding: 14px 40px; font-size: 22px; background: linear-gradient(180deg, #ffe27a, #f59e0b); color: #2b1600; animation: zk-need 0.5s ease-in-out infinite alternate; }
+.zk-vio.g-btn { background: #7e22ce; border-color: transparent; }
+.zk-card { width: 120px; height: 150px; margin: 6px auto 0; perspective: 600px; }
+.zk-card i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 14px; border: 3px solid #ffe9a3; background: repeating-linear-gradient(45deg, #0b6b4d 0 10px, #5b189c 10px 20px); }
+.zk-card i img { opacity: 0; }
+.zk-card.flip i { animation: zk-flip 0.6s ease-in-out both; }
+.zk-card.flip i img { animation: zk-show 0.6s steps(2, jump-none) both; }
+@keyframes zk-flip { 50% { transform: rotateY(90deg); background: #f4fff9; } 100% { transform: rotateY(0); background: radial-gradient(circle, #ffffff, #cfeee0); } }
+@keyframes zk-show { 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+.phone .zk-bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px 8px; padding: 14px 12px 16px; }
+.phone .zk-bal { grid-column: 1; }
+.phone .zk-dep.g-btn { grid-column: 2 / 4; justify-self: end; padding: 9px 26px; white-space: nowrap; }
+.phone .zk-bet { grid-column: 1; }
+.phone .zk-betn { min-width: 0; }
+.phone .zk-go { grid-column: 2; grid-row: 2 / 4; width: 128px; height: 100%; min-height: 92px; }
+.phone .zk-bet { grid-column: 1; grid-row: 2; justify-content: space-between; }
+.phone .zk-sm.g-btn { width: 36px; height: 40px; }
+.phone .zk-betn b { font-size: 16px; }
+.phone .zk-all { grid-column: 3; grid-row: 2; }
+.phone .zk-auto { grid-column: 3; grid-row: 3; }
+.phone .zk-all, .phone .zk-auto { padding: 8px 10px; font-size: 14px; }
+.phone .zk-info { display: none; }
+.phone.rocket .zk-info { display: block; left: 12px; right: 12px; top: 56px; padding: 8px 10px 3px; }
+.phone.rocket .zk-info h4, .phone.rocket .zk-info .zk-stat { display: none; }
+.phone.rocket .zk-hist { flex-wrap: nowrap; overflow: hidden; margin: 0 0 5px; }
+.phone .zk-pal { flex-direction: row; justify-content: center; gap: 14px; }
+.phone .zk-face { order: 0; width: 104px; flex: none; }
+.phone .zk-say { max-width: 230px; font-size: 14px; }
+.phone .zk-say::after { left: -8px; top: 50%; bottom: auto; margin: -8px 0 0; border: 8px solid transparent; border-right-color: #f4fff9; border-left: 0; }
+.phone .zk-risk { bottom: 196px; white-space: nowrap; }

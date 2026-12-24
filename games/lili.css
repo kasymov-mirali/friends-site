@@ -1,0 +1,75 @@
+/* Лили: раскраска по номерам */
+.g-lili { background: radial-gradient(120% 90% at 40% 30%, #8a5630, #5a351c 60%, #3a2010); }
+.g-lili::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 118px, rgba(255, 255, 255, 0.035) 118px 120px, transparent 120px 236px); }
+.g-lili .li-cv { touch-action: none; cursor: none; }
+.g-lili.done .li-cv { cursor: default; }
+.li-top { position: absolute; left: 12px; top: 12px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.li-gal.g-btn { width: 40px; height: 128px; min-height: 0; padding: 0; writing-mode: vertical-rl; transform: rotate(180deg); background: rgba(35, 18, 8, 0.72); font-size: 14px; }
+.li-prog { position: relative; width: 40px; height: 26px; border-radius: 9px; overflow: hidden; background: rgba(35, 18, 8, 0.72); text-align: center; }
+.li-prog i { position: absolute; left: 0; top: 0; bottom: 0; background: #e07a1f; transition: width 0.4s; }
+.li-prog b { position: relative; font-size: 11px; line-height: 26px; }
+.li-tools { position: absolute; left: 12px; bottom: 12px; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
+.li-z.g-btn { width: 40px; height: 40px; min-height: 0; padding: 0; font-size: 22px; background: rgba(35, 18, 8, 0.72); }
+.li-z svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+/* палитра с красками: число и сколько уже закрашено */
+.li-pal { position: absolute; right: 12px; top: 56px; bottom: 12px; z-index: 5; width: 122px; display: grid; grid-template-columns: 1fr 1fr; align-content: center; justify-items: center; gap: 7px; padding: 10px 8px; border-radius: 24px; overflow: auto; scrollbar-width: none; background: linear-gradient(135deg, #e8c08c, #c08a52 55%, #a87240); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -4px 8px rgba(60, 25, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.35); }
+.li-pal:empty { visibility: hidden; }
+.li-pot { position: relative; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: conic-gradient(#fff7e6 var(--p, 0deg), rgba(60, 28, 6, 0.42) 0); transition: transform 0.18s; }
+.li-pot i { position: absolute; inset: 4px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.5), transparent 34%), radial-gradient(circle at 50% 50%, var(--c) 62%, color-mix(in srgb, var(--c) 70%, #000)); }
+.li-pot b { position: relative; font-size: 15px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.li-pot.lt b { color: #35210f; text-shadow: none; }
+.li-pot:hover { transform: scale(1.08); }
+.li-pot.on { transform: scale(1.17); box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(0, 0, 0, 0.45); z-index: 1; }
+.li-pot.full { opacity: 0.55; }
+.li-pot.full b { font-size: 0; }
+.li-pot.full b::after { content: "✓"; font-size: 18px; }
+.li-pot.yay { animation: li-yay 0.6s ease-out; }
+.li-pot.nudge { animation: li-nudge 0.5s ease-in-out; }
+@keyframes li-yay { 40% { transform: scale(1.5) rotate(20deg); } }
+@keyframes li-nudge { 25% { transform: translateX(-7px) scale(1.2); } 60% { transform: translateX(6px) scale(1.2); } }
+
+.li-brush { position: absolute; left: 0; top: 0; z-index: 6; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
+.li-brush.on { opacity: 1; }
+.li-brush svg { position: absolute; left: -23px; top: -112px; width: 46px; height: 115px; transform-origin: 50% 97%; transform: rotate(32deg); transition: transform 0.12s; filter: drop-shadow(3px 5px 3px rgba(0, 0, 0, 0.35)); }
+.li-brush.dip svg { transform: rotate(40deg) scaleY(0.95); }
+.li-brush .tip { fill: var(--c, #e07a1f); stroke: rgba(0, 0, 0, 0.35); stroke-width: 1.4; }
+.g-lili.done .li-pal, .g-lili.done .li-tools { visibility: hidden; }
+
+/* готовая картина */
+.li-end { position: absolute; z-index: 8; right: 10px; top: 56px; bottom: 12px; width: 134px; display: flex; flex-direction: column; justify-content: center; text-align: center; animation: g-rise 0.6s 1s ease-out both; }
+.li-end h3 { font-family: var(--font-head); font-size: 18px; line-height: 1.2; margin-bottom: 8px; }
+.li-end p { font-size: 13.5px; line-height: 1.4; color: #f6e2c8; }
+.li-end .g-row { flex-direction: column; gap: 8px; }
+.li-end .g-btn { padding: 8px 10px; font-size: 14px; }
+
+/* полка с картинами */
+.li-shelf .g-card { max-width: 860px; }
+.li-shelf.g-screen { padding: 16px 18px 14px; }
+.li-shelf .g-card h3 { margin-bottom: 2px; font-size: 26px; }
+.li-shelf .g-card p { margin-bottom: 10px; font-size: 14.5px; }
+.li-shelf .g-row { margin-top: 12px; }
+.phone .li-shelf.g-screen { padding-top: 60px; }
+.li-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 16px; max-width: 640px; margin: 0 auto; }
+.li-card { display: flex; flex-direction: column; align-items: center; padding: 7px 7px 9px; border: 0; border-radius: 12px; background: #fffaf0; cursor: pointer; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35); transition: transform 0.2s; }
+.g-lili .li-card { color: #4a2c16; }
+.li-card:hover { transform: translateY(-4px) rotate(-0.6deg); }
+.li-card canvas { width: 100%; border-radius: 7px; }
+.li-card span { margin-top: 6px; font-weight: 700; font-size: 13px; line-height: 1.2; }
+.li-card small { font-size: 12px; color: #8a6240; }
+.li-card.ok small { color: #2f7a2b; font-weight: 700; }
+
+.phone .li-top, .tall .li-top { flex-direction: row; top: 11px; }
+.phone .li-gal.g-btn, .tall .li-gal.g-btn { width: auto; height: 36px; padding: 0 16px; writing-mode: horizontal-tb; transform: none; }
+.phone .li-prog, .tall .li-prog { width: 84px; height: 30px; }
+.phone .li-prog b, .tall .li-prog b { font-size: 13px; line-height: 30px; }
+.phone .li-pal, .tall .li-pal { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; min-height: 128px; grid-template-columns: none; grid-template-rows: 48px 48px; grid-auto-flow: column; grid-auto-columns: 48px; justify-content: safe center; gap: 8px 6px; padding: 12px; touch-action: pan-x; }
+.phone .li-pot, .tall .li-pot { width: 46px; height: 46px; }
+.phone .li-tools, .tall .li-tools { bottom: 146px; left: auto; right: 14px; flex-direction: row; }
+.phone .li-end, .tall .li-end { left: 14px; right: 14px; top: auto; bottom: 18px; width: auto; display: block; }
+.phone .li-end h3, .tall .li-end h3 { font-size: 22px; }
+.phone .li-end .g-row, .tall .li-end .g-row { flex-direction: row; }
+.phone .li-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* старый Safari не знает color-mix */
+@supports not (color: color-mix(in srgb, red, blue)) { .li-pot i { background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.5), transparent 34%), var(--c); } }

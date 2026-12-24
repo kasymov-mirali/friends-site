@@ -1,0 +1,289 @@
+/* ============================================================
+   Игры-подарки: коробка, рамка игры, общие кнопки и окна.
+   Цвета берутся из темы страницы (css/themes.css), стили
+   конкретной игры лежат рядом: games/<имя>.css
+   ============================================================ */
+
+.game {
+  --gift: var(--accent);
+  --gift2: var(--accent2);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #0a0c14;
+  box-shadow: var(--shadow);
+  font-family: var(--font-body);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+[data-theme="vadim"] .game { --gift: #f2f2f2; --gift2: #d11a1a; }
+[data-theme="lena"] .game { --gift: #ff3e8a; --gift2: #ffe14d; }
+
+/* ---------- Коробка с подарком ---------- */
+.gift {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 5vw, 64px);
+  width: 100%;
+  min-height: 380px;
+  padding: 34px 28px 40px;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background:
+    radial-gradient(420px 300px at 30% 58%, color-mix(in srgb, var(--gift) 34%, transparent), transparent 72%),
+    radial-gradient(520px 340px at 78% 20%, color-mix(in srgb, var(--gift2) 18%, transparent), transparent 72%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 82%, #000), var(--bg));
+}
+/* снег, на котором стоит коробка */
+.gift::before {
+  content: "";
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -46px;
+  height: 118px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, #ffffff, #cfdcf5 55%, #9fb4dc);
+  opacity: 0.92;
+}
+.gift-pic {
+  position: relative;
+  flex: none;
+  width: clamp(190px, 24vw, 270px);
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.4));
+  animation: gift-idle 3.6s ease-in-out infinite;
+  transform-origin: 50% 92%;
+}
+.gift-pic svg { display: block; width: 100%; overflow: visible; }
+.gift .lid { transform-box: fill-box; transform-origin: 12% 100%; }
+.gift .rays { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.gift-text { position: relative; max-width: 440px; padding-bottom: 34px; }
+.gift-text b {
+  display: block;
+  font-family: var(--font-head);
+  font-weight: var(--head-weight, 800);
+  font-size: clamp(24px, 3.4vw, 40px);
+  line-height: 1.12;
+  margin-bottom: 12px;
+}
+.gift-text span { display: block; color: var(--muted); font-size: 16px; line-height: 1.55; }
+.gift-text em {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: transform 0.2s;
+}
+.gift:hover .gift-text em { transform: translateY(-2px) scale(1.03); }
+.gift:focus-visible { outline: 3px solid var(--accent2); outline-offset: -6px; }
+@keyframes gift-idle {
+  0%, 68%, 100% { transform: rotate(0); }
+  72% { transform: rotate(-3.2deg) translateY(-3px); }
+  77% { transform: rotate(3deg) translateY(-5px); }
+  82% { transform: rotate(-2.2deg); }
+  88% { transform: rotate(1.4deg); }
+}
+.gift.opening { pointer-events: none; }
+.gift.opening .gift-pic { animation: gift-pop 0.95s ease-in both; }
+.gift.opening .lid { animation: gift-lid 0.62s 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.gift.opening .rays { animation: gift-rays 0.7s 0.32s ease-out both; }
+.gift.opening .gift-text { transition: opacity 0.3s; opacity: 0; }
+@keyframes gift-pop {
+  0% { transform: none; }
+  12% { transform: scale(1.06, 0.92); }
+  30% { transform: scale(0.94, 1.08) translateY(-8px); }
+  46% { transform: scale(1.03, 0.97); }
+  70% { transform: none; opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes gift-lid { to { transform: translate(40%, -150%) rotate(58deg); opacity: 0; } }
+@keyframes gift-rays { 0% { opacity: 0; transform: scaleY(0.2); } 40% { opacity: 1; } 100% { opacity: 0.9; transform: scaleY(1); } }
+
+/* ---------- Открытая игра ---------- */
+.game.open { height: clamp(430px, calc(100svh - 176px), 640px); }
+.game.open .gift { display: none; }
+.g-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: g-in 0.45s ease-out both;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@keyframes g-in { from { opacity: 0; transform: scale(1.04); } }
+.g-stage canvas.fill { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.g-stage button { font-family: inherit; color: inherit; }
+.g-stage [hidden] { display: none !important; }
+
+/* Во весь экран: на телефоне игра открывается так сразу */
+.game.full {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  overscroll-behavior: contain;
+}
+.game.full .g-stage { inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+html.game-lock { overflow: hidden; }
+html.game-lock main { z-index: 96; }
+html.game-lock .reveal { transform: none; transition: none; }
+
+/* Кнопки в углу: звук, полный экран, закрыть */
+.g-corner {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  z-index: 60;
+  display: flex;
+  gap: 6px;
+}
+.game:not(.full) .g-corner { top: 10px; right: 10px; }
+.g-ico {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(8, 10, 20, 0.55);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.2s, transform 0.2s;
+}
+.g-ico:hover { background: rgba(8, 10, 20, 0.85); transform: scale(1.06); }
+.g-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Общие детали игр ---------- */
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, filter 0.2s, opacity 0.2s;
+}
+.g-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.g-btn:active { transform: scale(0.96); }
+.g-btn.main { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.g-btn.main:hover { filter: brightness(1.1); }
+.g-btn[disabled] { opacity: 0.4; pointer-events: none; }
+.g-btn:focus-visible, .g-ico:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Окно поверх игры: начало, пауза, итог */
+.g-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 54px 18px 22px;
+  overflow: auto;
+  text-align: center;
+  background: rgba(5, 7, 14, 0.66);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: g-fade 0.3s ease-out both;
+}
+@keyframes g-fade { from { opacity: 0; } }
+.g-card { max-width: 520px; animation: g-rise 0.4s ease-out both; }
+@keyframes g-rise { from { opacity: 0; transform: translateY(18px); } }
+.g-card h3 {
+  font-family: var(--font-head);
+  font-weight: var(--head-weight, 800);
+  font-size: clamp(26px, 4.4vw, 42px);
+  line-height: 1.12;
+  margin-bottom: 10px;
+}
+.g-card p { color: rgba(255, 255, 255, 0.82); font-size: 15.5px; line-height: 1.55; margin-bottom: 14px; }
+.g-card kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  font: 700 13px/1.5 var(--font-body);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.g-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.g-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 16px 0 4px; }
+.g-stats div { min-width: 96px; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); }
+.g-stats b { display: block; font-size: 24px; line-height: 1.2; font-family: var(--font-head); font-weight: var(--head-weight, 800); color: var(--accent2); }
+.g-stats small { font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+.g-new { display: inline-block; margin-top: 8px; padding: 4px 14px; border-radius: 999px; font-weight: 800; font-size: 13px; color: #1b1300; background: linear-gradient(90deg, #ffe27a, #ffb52e); animation: g-pulse 1s ease-in-out infinite alternate; }
+@keyframes g-pulse { to { transform: scale(1.06); } }
+
+/* Рисованный Чихнёнок (chih в core.js) */
+.chih { display: block; width: 100%; overflow: visible; }
+.chih-blink { transform-box: fill-box; transform-origin: center; animation: chih-blink 4.6s infinite; }
+@keyframes chih-blink { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(0.08); } }
+.chih-nose { transform-box: fill-box; transform-origin: center; }
+.chih-tear { animation: chih-tear 1.3s ease-in infinite; }
+.chih-tear.b { animation-delay: 0.6s; }
+@keyframes chih-tear { 0% { transform: translateY(-4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+
+/* Короткое сообщение сверху */
+.g-toast {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  z-index: 55;
+  max-width: calc(100% - 150px);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(8, 10, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: g-toast 0.3s ease-out both;
+}
+.g-toast.out { transition: opacity 0.35s, transform 0.35s; opacity: 0; transform: translate(-50%, -12px); }
+@keyframes g-toast { from { opacity: 0; transform: translate(-50%, -14px); } }
+.g-load { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, 0.7); font-weight: 600; }
+
+@media (max-width: 700px) {
+  .gift { flex-direction: column; gap: 14px; text-align: center; padding: 26px 18px 34px; }
+  .gift-text { padding-bottom: 40px; }
+  .gift-pic { width: 190px; }
+  .g-toast { top: 56px; max-width: calc(100% - 28px); border-radius: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift-pic, .g-new { animation: none; }
+}
+
+/* старый Safari не знает color-mix — запасные цвета */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .gift { background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent), var(--bg); }
+  .gift em { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4); }
+}

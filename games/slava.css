@@ -1,0 +1,101 @@
+/* Слава: «Снежный шутер» */
+.g-slava { background: #0a0d22; font-family: "Exo 2", var(--font-body); }
+.sl-cv { cursor: crosshair; touch-action: none; }
+.g-slava canvas.sl-over { pointer-events: none; z-index: 3; }
+.sl-hud { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.sl-hud.on { opacity: 1; }
+.sl-hud > div { position: absolute; }
+.sl-hud small { display: block; font-size: 12px; font-weight: 600; color: #a9c4ff; }
+
+/* прицел: --g — разлёт */
+.sl-cross { --g: 9px; left: 50%; top: 50%; width: 0; height: 0; }
+.sl-cross i { position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); }
+.sl-cross i:nth-child(1), .sl-cross i:nth-child(2) { width: 2px; height: 9px; left: -1px; }
+.sl-cross i:nth-child(3), .sl-cross i:nth-child(4) { width: 9px; height: 2px; top: -1px; }
+.sl-cross i:nth-child(1) { bottom: var(--g); }
+.sl-cross i:nth-child(2) { top: var(--g); }
+.sl-cross i:nth-child(3) { right: var(--g); }
+.sl-cross i:nth-child(4) { left: var(--g); }
+.sl-cross u { position: absolute; left: -1.5px; top: -1.5px; width: 3px; height: 3px; border-radius: 50%; background: #ff3d6e; }
+.sl-mark { left: 50%; top: 50%; opacity: 0; }
+.sl-mark.on { animation: sl-mark 0.24s ease-out; }
+.sl-mark i { position: absolute; width: 3px; height: 11px; margin: -5.5px -1.5px; background: #fff; box-shadow: 0 0 3px #000; }
+.sl-mark i:nth-child(1) { transform: rotate(45deg) translateY(-14px); }
+.sl-mark i:nth-child(2) { transform: rotate(135deg) translateY(-14px); }
+.sl-mark i:nth-child(3) { transform: rotate(225deg) translateY(-14px); }
+.sl-mark i:nth-child(4) { transform: rotate(315deg) translateY(-14px); }
+.sl-mark.head i { background: #ffe14d; height: 15px; }
+@keyframes sl-mark { 0% { opacity: 1; transform: scale(1.3); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+.sl-scope { inset: 0; display: none; background: radial-gradient(circle at 50% 50%, transparent 0 min(33vh, 220px), #04060f calc(min(33vh, 220px) + 3px)); }
+.sl-scope.on { display: block; }
+.sl-scope::before, .sl-scope::after { content: ""; position: absolute; background: rgba(4, 6, 15, 0.85); }
+.sl-scope::before { left: 50%; top: 0; bottom: 0; width: 1.5px; }
+.sl-scope::after { top: 50%; left: 0; right: 0; height: 1.5px; }
+.sl-scope i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #ff3d6e; z-index: 1; }
+
+.sl-hurt { inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 42%, rgba(120, 190, 255, 0.28) 72%, rgba(255, 40, 90, 0.72) 118%); transition: opacity 0.16s; }
+.sl-top { left: 50%; top: 12px; transform: translateX(-50%); text-align: center; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+.sl-top b { display: block; font-size: 20px; font-weight: 800; }
+.sl-top span { font-size: 13px; font-weight: 600; color: #bcd0ff; }
+.sl-boss { left: 50%; top: 62px; width: min(420px, 62%); transform: translateX(-50%); text-align: center; }
+.sl-boss b { font-size: 15px; letter-spacing: 0.04em; color: #ffd24d; text-shadow: 0 2px 5px #000; }
+.sl-boss i { display: block; height: 11px; margin-top: 4px; padding: 2px; border-radius: 6px; background: rgba(6, 10, 26, 0.75); }
+.sl-boss u { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #ff3d6e, #ffb03d); transition: width 0.15s; }
+.sl-score { left: 116px; top: 18px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); }
+.sl-score b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sl-score small { font-size: 13px; color: #ffd24d; }
+.sl-feed { right: 12px; top: 58px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sl-feed div { display: flex; gap: 8px; padding: 4px 10px; border-radius: 6px; background: rgba(6, 10, 26, 0.62); font-size: 12.5px; animation: g-toast 0.2s ease-out; transform: none; }
+.sl-feed b { color: #5ee7ff; }
+.sl-feed i { font-style: normal; color: #cdd8f5; }
+.sl-feed span { color: #ff7d9c; font-weight: 700; }
+.sl-banner { left: 0; right: 0; top: 24%; text-align: center; }
+.sl-banner div { display: inline-block; font-size: clamp(26px, 5vw, 50px); font-weight: 800; letter-spacing: 0.02em; text-shadow: 0 0 24px rgba(94, 231, 255, 0.9), 0 3px 8px rgba(0, 0, 0, 0.75); animation: sl-ban 0.28s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.sl-banner .red { color: #ff5c86; text-shadow: 0 0 24px rgba(255, 61, 110, 0.9), 0 3px 8px rgba(0, 0, 0, 0.75); }
+.sl-banner .gold { color: #ffe14d; text-shadow: 0 0 24px rgba(255, 190, 40, 0.85), 0 3px 8px rgba(0, 0, 0, 0.75); }
+.sl-banner .sm { font-size: 24px; margin-top: 40px; }
+@keyframes sl-ban { from { transform: scale(1.7); opacity: 0; } }
+.sl-hp { left: 16px; bottom: 14px; width: 190px; padding: 8px 14px 11px; border-radius: 14px; background: rgba(6, 10, 26, 0.55); }
+.sl-hp b { font-size: 30px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.sl-hp i { display: block; height: 7px; margin-top: 3px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.16); }
+.sl-hp u { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #2ee6a6, #5ee7ff); }
+.sl-hp.low b { color: #ff5c86; }
+.sl-hp.low u { background: #ff3d6e; }
+.sl-ammo { right: 16px; bottom: 14px; min-width: 150px; padding: 8px 14px 9px; border-radius: 14px; background: rgba(6, 10, 26, 0.55); text-align: right; }
+.sl-ammo b { font-size: 34px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.sl-ammo b i { font-style: normal; font-size: 17px; color: #a9c4ff; }
+.sl-ammo div { display: flex; justify-content: flex-end; gap: 5px; margin-top: 3px; }
+.sl-ammo u { width: 22px; height: 20px; border-radius: 5px; background: rgba(255, 255, 255, 0.12); font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; text-decoration: none; }
+.sl-ammo u.on { background: #ff3d6e; }
+
+.sl-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; max-width: 470px; margin: 4px auto 0; font-size: 14px; color: #d3def9; }
+.sl-keys span { display: inline-flex; align-items: center; gap: 4px; }
+.sl-sens { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 14px; font-size: 15px; font-weight: 600; }
+.sl-sens input { width: 180px; accent-color: #ff3d6e; }
+.g-slava .g-screen { background: rgba(7, 10, 28, 0.56); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+
+/* телефон */
+.sl-pad { position: absolute; inset: 0; z-index: 5; touch-action: none; }
+.sl-stick { position: absolute; left: 84px; bottom: 60px; width: 0; height: 0; opacity: 0.45; }
+.sl-stick::before { content: ""; position: absolute; left: -54px; top: -54px; width: 108px; height: 108px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.5); background: rgba(6, 10, 26, 0.3); }
+.sl-stick i { position: absolute; left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.75); }
+.sl-stick.on { opacity: 0.9; }
+.sl-b { position: absolute; display: grid; place-items: center; width: 54px; height: 54px; border: 2px solid rgba(255, 255, 255, 0.45); border-radius: 50%; background: rgba(6, 10, 26, 0.45); color: #fff; font-size: 20px; font-weight: 800; touch-action: none; }
+.sl-b.on { background: rgba(255, 61, 110, 0.8); }
+.sl-b.fire { right: 22px; bottom: 96px; width: 78px; height: 78px; border-color: #ff3d6e; }
+.sl-b.fire svg { width: 42px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.sl-b.jump { right: 112px; bottom: 84px; }
+.sl-b.rel { right: 30px; bottom: 186px; }
+.sl-b.gun { right: 98px; bottom: 152px; }
+.sl-b.aim { right: 160px; bottom: 140px; font-size: 15px; }
+.sl-touch .sl-hp { left: 12px; top: 92px; bottom: auto; width: 112px; padding: 5px 10px 8px; }
+.sl-touch .sl-hp small { display: none; }
+.sl-touch .sl-hp b { font-size: 20px; }
+.sl-touch .sl-ammo { bottom: 12px; right: 12px; min-width: 104px; padding: 5px 11px 7px; }
+.sl-touch .sl-ammo b { font-size: 24px; }
+.sl-touch .sl-ammo div { display: none; }
+.sl-touch .sl-score { left: 92px; top: 16px; }
+.sl-touch .sl-score b { font-size: 20px; }
+.sl-touch .sl-feed i { display: none; }
+.phone .sl-top { top: 88px; }
+.phone .sl-boss { top: 136px; width: 56%; }

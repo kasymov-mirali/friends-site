@@ -246,7 +246,7 @@
 
   // Салют по клику/тапу (кроме плеера, просмотра фото, ёлки и снежного шара — у них свои эффекты)
   document.addEventListener("pointerdown", function (e) {
-    if (e.target.closest && e.target.closest(".sbar, .lightbox, .tree-stage, .tree-bar, .vol, .globe, input, textarea")) return;
+    if (e.target.closest && e.target.closest(".sbar, .lightbox, .tree-stage, .tree-bar, .vol, .globe, .game, input, textarea")) return;
     burst(e.clientX, e.clientY, 0.75);
   });
 
