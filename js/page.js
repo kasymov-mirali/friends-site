@@ -18,9 +18,6 @@
       .replace(/"/g, "&quot;");
   }
 
-  var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
-  var ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
-
   // ---------- Шапка ----------
   var chips = (F.vibe || []).map(function (v) {
     return '<span class="chip">' + esc(v) + "</span>";
@@ -34,9 +31,11 @@
     '<p class="tagline">' + esc(F.tagline) + "</p>" +
     '<div class="chips">' + chips + "</div>" +
     '<div class="countdown-mini" id="cd-mini"></div>' +
-    '<a class="scroll-hint" href="#song">↓ листай дальше</a>' +
+    '<a class="scroll-hint" href="#photos">↓ листай дальше</a>' +
     "</div>" +
-    '<div class="art"><img src="' + dir + 'art.svg" alt="Новогодняя иллюстрация: ' + esc(F.name) + '"></div>' +
+    // снежный шар вокруг картинки рисует js/winter.js
+    '<div class="art globe" id="globe" role="button" tabindex="0" aria-label="Снежный шар: нажми, чтобы встряхнуть">' +
+    '<img src="' + dir + 'art.svg" alt="Новогодняя иллюстрация: ' + esc(F.name) + '"></div>' +
     "</section>";
 
   // ---------- Песни (можно несколько) ----------
@@ -54,10 +53,10 @@
     "<h2>" + esc(F.titles && F.titles.photos || "Фотографии") + "</h2>" +
     '<div class="gallery" id="gallery">' +
     photos.map(function (p, i) {
-      return '<figure class="photo" data-i="' + i + '">' +
-        '<img loading="lazy" src="' + dir + esc(p.file) + '" alt="' + esc(p.caption || F.name) + '">' +
-        (p.caption ? "<figcaption>" + esc(p.caption) + "</figcaption>" : "") +
-        "</figure>";
+      return '<figure class="photo" data-i="' + i + '"><div class="ph-card"><div class="ph-pic">' +
+        '<img loading="lazy" decoding="async" src="' + dir + esc(p.file) + '" alt="' + esc(p.caption || F.name) + '"></div>' +
+        "<figcaption>" + esc(p.caption) + "</figcaption>" +
+        "</div></figure>";
     }).join("") +
     "</div>" +
     "</section>";
@@ -82,6 +81,8 @@
     '<section class="block reveal" id="wish">' +
     "<h2>" + esc(F.titles && F.titles.wish || "Пожелание на 2027") + "</h2>" +
     '<div class="card wish">' +
+    '<img class="wish-fir" src="assets/scene/corner.webp" alt="" loading="lazy" decoding="async">' +
+    '<img class="wish-fir r" src="assets/scene/corner.webp" alt="" loading="lazy" decoding="async">' +
     '<div class="ny">2027</div>' +
     "<p>" + esc(F.wish) + "</p>" +
     "</div>" +
@@ -94,15 +95,26 @@
   if (idx !== -1 && list.length > 1) {
     var prev = list[(idx - 1 + list.length) % list.length];
     var next = list[(idx + 1) % list.length];
+    // соседние шары с ёлки
+    var ball = function (f) {
+      return '<span class="nb-ball" style="--c0:' + f.colors[0] + ";--c1:" + f.colors[1] + '"><img loading="lazy" decoding="async" src="friends/' + f.slug + '/art.svg" alt=""></span>';
+    };
     neighbors =
       '<nav class="neighbors">' +
-      '<a href="' + prev.slug + '.html"><small>← назад</small>' + esc(prev.name) + "</a>" +
-      '<a href="' + next.slug + '.html"><small>дальше →</small>' + esc(next.name) + "</a>" +
+      '<a href="' + prev.slug + '.html">' + ball(prev) + "<span><small>← назад</small>" + esc(prev.name) + "</span></a>" +
+      '<a href="' + next.slug + '.html"><span><small>дальше →</small>' + esc(next.name) + "</span>" + ball(next) + "</a>" +
       "</nav>";
   }
 
   app.innerHTML = hero + gallery + storiesHtml + wish + neighbors;
   document.title = F.name + " · С Новым 2027!";
+
+  // ---------- Снежный шар, снег на имени, иней в углах (js/winter.js) ----------
+  if (window.snowGlobe) {
+    window.snowGlobe(document.getElementById("globe"), list[idx] || { slug: F.slug, name: F.name, colors: ["#0b1236", "#5b8cff", "#ffd76a"] });
+    window.snowCaps(app.querySelector(".hero h1"));
+    setTimeout(window.frost, 500);
+  }
 
   // ---------- Отсчёт до Нового года ----------
   var cd = document.getElementById("cd-mini");
@@ -134,7 +146,7 @@
   function emptyGallery() {
     var html = "";
     for (var i = 0; i < 3; i++) {
-      html += '<div class="photo photo-empty"><div><span>📸</span>Фото скоро будет</div></div>';
+      html += '<div class="photo photo-empty"><div class="ph-card"><div class="ph-pic"><div><span>📸</span>Фото скоро будет</div></div><figcaption></figcaption></div></div>';
     }
     galleryEl.innerHTML = html;
   }

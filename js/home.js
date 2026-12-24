@@ -1,252 +1,438 @@
 // ============================================================
-// Главная: большой отсчёт до Нового года и ёлка с шариками-друзьями
+// Главная: ночная сцена с деревней, 3D-ёлка с шарами друзей,
+// подарки, отсчёт и новогодняя музыка.
+// Саму ёлку рисует js/tree3d.js, здесь — всё, что вокруг неё:
+// подписи, нажатия, вращение, звуки. Друзья берутся из js/friends.js.
 // ============================================================
 (function () {
-  // ---------- Ёлка: звезда-Мирали, шарики-друзья ----------
+  "use strict";
+  var F = window.FRIENDS;
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var scene = document.getElementById("scene");
   var tree = document.getElementById("tree");
+  var $ = function (sel) { return scene.querySelector(sel); };
 
-  // Ёлка: три пушистых яруса с объёмом, снег на кончиках веток,
-  // яркая гирлянда со свечением, золотой и серебряный дождик, искорки
-  function treeSvg() {
-    var seed = 7;
-    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; } // одинаково при каждой загрузке
+  // ---------- Шрифты имён: качаем только нужные буквы, это в десятки раз меньше ----------
+  (function () {
+    var AXIS = {
+      "Oswald": "wght@600", "Raleway": "wght@800", "Lora": "wght@700", "Exo 2": "wght@800", "JetBrains Mono": "wght@800",
+      "Montserrat Alternates": "wght@800", "Playfair Display": "ital,wght@1,800", "Nunito": "wght@800", "Rubik": "wght@800",
+      "IBM Plex Sans": "wght@700", "Unbounded": "wght@800"
+    };
+    var fams = [], text = "";
+    F.forEach(function (f) {
+      text += f.name;
+      var q = f.font && f.font !== "Montserrat" && "family=" + f.font.replace(/ /g, "+") + (AXIS[f.font] ? ":" + AXIS[f.font] : "");
+      if (q && fams.indexOf(q) < 0) fams.push(q);
+    });
+    text = text.split("").filter(function (c, i, a) { return a.indexOf(c) === i; }).join("");
+    var l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?" + fams.join("&") + "&text=" + encodeURIComponent(text) + "&display=swap";
+    document.head.appendChild(l);
+  })();
 
-    var tiers = [
-      { top: 0,   y: 370, x0: 235, x1: 765, n: 9 },
-      { top: 220, y: 700, x0: 115, x1: 885, n: 13 },
-      { top: 520, y: 1000, x0: 0,  x1: 1000, n: 17 }
-    ];
-    var LAMPS = ["#ff2d55", "#ffd60a", "#32d7ff", "#7dff6b", "#ff5ef1", "#ff9f1c"];
-
-    var out = '<svg class="xtree-bg" viewBox="0 0 1000 1100" preserveAspectRatio="none" aria-hidden="true"><defs>' +
-      '<linearGradient id="tg" x1="0" x2="1" y1="0" y2="0">' +
-        '<stop offset="0" stop-color="#0b3d24"/><stop offset=".42" stop-color="#1f8a50"/>' +
-        '<stop offset=".55" stop-color="#26a05d"/><stop offset="1" stop-color="#0b3d24"/></linearGradient>' +
-      '<linearGradient id="tshade" x1="0" x2="0" y1="0" y2="1">' +
-        '<stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>' +
-      '<filter id="lglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>' +
-      '<filter id="tglow" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>' +
-      "</defs>";
-
-    // ствол
-    out += '<rect x="452" y="960" width="96" height="130" rx="10" fill="#5b3a22"/>' +
-      '<rect x="452" y="960" width="34" height="130" rx="10" fill="#7a5134"/>' +
-      '<path d="M470 1000 v70 M520 990 v80" stroke="#3f2716" stroke-width="5" stroke-linecap="round"/>';
-
-    tiers.forEach(function (t, i) {
-      var step = (t.x1 - t.x0) / t.n, cx = 500;
-      // силуэт яруса: верх-«конус», низ — свисающие лапы веток
-      var d = "M" + cx + " " + t.top + " C" + (cx + 40) + " " + (t.top + 60) + " " + (t.x1 - 60) + " " + (t.y - 80) + " " + t.x1 + " " + t.y;
-      for (var k = t.n; k > 0; k--) {
-        var xa = t.x0 + step * k, xb = t.x0 + step * (k - 1);
-        d += " C" + (xa - step * 0.15) + " " + (t.y + 34) + " " + (xb + step * 0.15) + " " + (t.y + 34) + " " + xb + " " + t.y;
-      }
-      d += " C" + (t.x0 + 60) + " " + (t.y - 80) + " " + (cx - 40) + " " + (t.top + 60) + " " + cx + " " + t.top + "Z";
-      out += '<path d="' + d + '" fill="url(#tg)"/>';
-      out += '<path d="' + d + '" fill="url(#tshade)"/>';
-
-      // «хвоя»: светлые штрихи-ветки от центра вниз
-      for (var r = 0; r < t.n * 2; r++) {
-        var bx = t.x0 + (t.x1 - t.x0) * (r + 0.5) / (t.n * 2);
-        var by = t.y + 10 - rnd() * 40;
-        var sx = cx + (bx - cx) * (0.25 + rnd() * 0.2), syy = t.top + (t.y - t.top) * (0.3 + rnd() * 0.2);
-        out += '<path d="M' + sx.toFixed(0) + " " + syy.toFixed(0) + " Q" + ((sx + bx) / 2).toFixed(0) + " " + ((syy + by) / 2 + 20).toFixed(0) + " " + bx.toFixed(0) + " " + by.toFixed(0) +
-          '" stroke="' + (r % 3 ? "#3fbf73" : "#0a3a22") + '" stroke-width="' + (3 + rnd() * 3).toFixed(1) + '" stroke-linecap="round" fill="none" opacity="' + (r % 3 ? 0.35 : 0.5) + '"/>';
-      }
-
-      // снег на кончиках лап
-      for (var k2 = 0; k2 < t.n; k2++) {
-        var sxx = t.x0 + step * (k2 + 0.5);
-        out += '<path d="M' + (sxx - step * 0.42).toFixed(0) + " " + (t.y + 14) + " Q" + sxx.toFixed(0) + " " + (t.y - 4) + " " + (sxx + step * 0.42).toFixed(0) + " " + (t.y + 14) +
-          " Q" + sxx.toFixed(0) + " " + (t.y + 30) + " " + (sxx - step * 0.42).toFixed(0) + " " + (t.y + 14) + 'Z" fill="#f4f8ff"/>';
-      }
-
-      // дождик (мишура): провисающая пушистая лента, золото и серебро
-      // дождик (мишура): два провисающих фестона — от края к центру и от центра к краю
-      var tin = function (yy, sag, col) {
-        var k = (yy - t.top) / (t.y - t.top);
-        var tx0 = cx - (cx - t.x0) * k * 0.96, tx1 = cx + (t.x1 - cx) * k * 0.96;
-        var y2 = yy + 14;
-        var p = "M" + tx0.toFixed(0) + " " + yy + " Q" + ((tx0 + cx) / 2).toFixed(0) + " " + (yy + sag) + " " + cx + " " + y2 +
-          " Q" + ((cx + tx1) / 2).toFixed(0) + " " + (yy + sag) + " " + tx1.toFixed(0) + " " + yy;
-        return '<path d="' + p + '" stroke="' + col + '" stroke-width="12" fill="none" opacity=".3" filter="url(#tglow)"/>' +
-          '<path class="tinsel" d="' + p + '" stroke="' + col + '" stroke-width="9" stroke-dasharray="1.5 3.5" stroke-linecap="round" fill="none"/>' +
-          '<path d="' + p + '" stroke="#ffffff" stroke-width="1.2" fill="none" opacity=".55"/>';
-      };
-      out += tin(t.top + (t.y - t.top) * 0.62, 44, i % 2 ? "#e8eef7" : "#ffd166");
-
-      // гирлянда: провод и яркие лампочки со свечением
-      var gf = 0.86, gy = t.top + (t.y - t.top) * gf, gs = 40;
-      var gx0 = cx - (cx - t.x0) * gf * 0.97, gx1 = cx + (t.x1 - cx) * gf * 0.97;
-      out += '<path d="M' + gx0.toFixed(0) + " " + gy.toFixed(0) + " Q" + cx + " " + (gy + gs) + " " + gx1.toFixed(0) + " " + gy.toFixed(0) + '" stroke="#163b26" stroke-width="3" fill="none"/>';
-      var m = 9 + i * 4;
-      for (var j = 1; j < m; j++) {
-        var tt = j / m;
-        var lx = (1 - tt) * (1 - tt) * gx0 + 2 * (1 - tt) * tt * cx + tt * tt * gx1;
-        var ly = (1 - tt) * (1 - tt) * gy + 2 * (1 - tt) * tt * (gy + gs) + tt * tt * gy + 10;
-        var c = LAMPS[(j + i) % LAMPS.length];
-        out += '<g class="lamp ' + (j % 2 ? "la" : "lb") + '">' +
-          '<circle cx="' + lx.toFixed(0) + '" cy="' + ly.toFixed(0) + '" r="22" fill="' + c + '" filter="url(#lglow)"/>' +
-          '<circle cx="' + lx.toFixed(0) + '" cy="' + ly.toFixed(0) + '" r="9" fill="' + c + '"/>' +
-          '<circle cx="' + (lx - 2.5).toFixed(0) + '" cy="' + (ly - 3).toFixed(0) + '" r="3" fill="#ffffff" opacity=".85"/></g>';
-      }
-
-      // короткие нити дождика, свисающие с лап
-      for (var h = 0; h < t.n; h += 2) {
-        var hx = t.x0 + step * (h + 0.5), hl = 26 + rnd() * 30;
-        out += '<path class="drip" d="M' + hx.toFixed(0) + " " + (t.y + 20) + " l" + (rnd() * 6 - 3).toFixed(1) + " " + hl.toFixed(0) +
-          '" stroke="' + (h % 4 ? "#e8eef7" : "#ffd166") + '" stroke-width="2.2" stroke-dasharray="3 2" opacity=".85" style="animation-delay:-' + (rnd() * 3).toFixed(2) + 's"/>';
+  // ============================================================
+  // Небо: звёзды, сани Деда Мороза, глубина при движении мышки и прокрутке
+  // ============================================================
+  var sky = $(".sky");
+  function drawStars() {
+    var w = sky.clientWidth, h = Math.round(sky.clientHeight * 0.6), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // первый холст — ровные звёзды, два других мерцают (меняется только их прозрачность)
+    [].forEach.call(sky.querySelectorAll(".sky-stars"), function (c, n) {
+      c.width = w * dpr;
+      c.height = h * dpr;
+      var g = c.getContext("2d"), cnt = Math.round(w * h / (n ? 26000 : 3600));
+      g.scale(dpr, dpr);
+      for (var i = 0; i < cnt; i++) {
+        var x = Math.random() * w, y = Math.pow(Math.random(), 1.35) * h, r = n ? 0.9 + Math.random() * 1.1 : 0.35 + Math.random() * 0.8;
+        var col = ["255,255,255", "205,222,255", "255,236,205"][Math.floor(Math.random() * 3)], a = (n ? 0.95 : 0.35 + Math.random() * 0.6) * (1 - y / h * 0.6);
+        if (n) { // крупные — с сиянием и лучиками
+          var q = g.createRadialGradient(x, y, 0, x, y, r * 6);
+          q.addColorStop(0, "rgba(" + col + "," + a * 0.55 + ")"); q.addColorStop(1, "rgba(" + col + ",0)");
+          g.fillStyle = q; g.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
+          g.fillStyle = "rgba(" + col + "," + a * 0.5 + ")";
+          g.fillRect(x - r * 5, y - 0.35, r * 10, 0.7); g.fillRect(x - 0.35, y - r * 5, 0.7, r * 10);
+        }
+        g.fillStyle = "rgba(" + col + "," + a + ")";
+        g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill();
       }
     });
-
-    // искорки по ёлке
-    for (var sp = 0; sp < 22; sp++) {
-      var py = 120 + rnd() * 850, half = (py / 1000) * 470;
-      var px = 500 + (rnd() * 2 - 1) * half * 0.9;
-      out += '<path class="spark" style="animation-delay:-' + (rnd() * 3).toFixed(2) + 's" d="M' + px.toFixed(0) + " " + (py - 9).toFixed(0) +
-        " l2.5 6.5 l6.5 2.5 l-6.5 2.5 l-2.5 6.5 l-2.5 -6.5 l-6.5 -2.5 l6.5 -2.5z" + '" fill="#fffbe6"/>';
-    }
-    return out + "</svg>";
   }
 
-  var STAR = '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-    '<defs><radialGradient id="sg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fffbe6"/>' +
-    '<stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs>' +
-    '<polygon points="50,4 62,36 96,38 69,59 79,93 50,73 21,93 31,59 4,38 38,36" fill="url(#sg)" stroke="#fff3c4" stroke-width="2" stroke-linejoin="round"/>' +
-    '<polygon points="50,18 57,38 50,58 43,38" fill="#ffffff" opacity=".55"/></svg>';
+  // сани: олени рисуются одной и той же фигурой
+  (function () {
+    var deer = function (x, y, nose) {
+      return '<g transform="translate(' + x + " " + y + ')"><g fill="none" stroke="#7a4a2a" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path stroke-width="2.1" d="M12 23 L5 28 L1 26 M15 24 L10 32 L13 36 M26 22 L35 26 L40 24 M25 24 L31 32 L37 32"/>' +
+        '<path stroke-width="5.4" d="M27 18 L34 8.5"/><path stroke-width="2.4" stroke="#f4e6d2" d="M9 17 l-3.6 -2.4"/>' +
+        '<path stroke="#e8c795" stroke-width="1.3" d="M34 5 Q30.5 1 32.5 -4 M31.8 0 L28 -2.5 M35 5 Q35.5 0 39.5 -3 M36 1 L35.5 -4.5"/></g>' +
+        '<ellipse fill="#8a5632" cx="19.5" cy="20" rx="11" ry="5.8" transform="rotate(-8 19 20)"/><ellipse fill="#8a5632" cx="37.6" cy="7.8" rx="5" ry="2.9" transform="rotate(16 37 8)"/>' +
+        '<path d="M25 13.5 L31.5 18.5" stroke="#ff3b4e" stroke-width="2.2"/>' +
+        (nose ? '<circle cx="42.4" cy="9.4" r="4.6" fill="#ff2a3c" opacity=".35"/><circle cx="42.4" cy="9.4" r="1.9" fill="#ff5a66"/>' : "") + "</g>";
+    };
+    $(".sky-sleigh").innerHTML = '<svg viewBox="0 -8 250 62" width="250" height="62">' +
+      '<path d="M70 25 Q120 34 226 18" fill="none" stroke="#ffd76a" stroke-width="1.1" opacity=".9"/>' + deer(90, 9) + deer(138, 6) + deer(186, 3, true) +
+      // мешок, Дед Мороз, сани
+      '<path fill="#b98a4e" d="M7 25 Q-2 6 11 0 Q15 -5 19 0 Q32 6 25 26Z"/><path d="M9 1.5 Q15 4 21 1.5" stroke="#ffe29a" stroke-width="1.6" fill="none"/>' +
+      '<path fill="#e0203f" d="M28 27 Q26 10 38 9 Q50 10 49 27Z"/><path d="M45 15 L57 20" stroke="#e0203f" stroke-width="5" stroke-linecap="round"/><circle cx="58.4" cy="20.6" r="2.6" fill="#fff"/>' +
+      '<circle cx="39" cy="4.5" r="5" fill="#ffd9bd"/><path fill="#fff" d="M34 5.5 Q34 14 41 13.5 Q46 12 44 5 Q39 8 34 5.5Z"/><path fill="#e0203f" d="M33.5 2.6 Q36 -7 45 -5 L50 -1 Q44 -2 44.3 2.4Z"/><path d="M33.4 2.6 L44.6 2.4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="50.4" cy="-.6" r="1.9" fill="#fff"/>' +
+      '<path fill="#c4122f" d="M1 20 Q4 38 18 38 L52 38 Q67 38 68 22 Q61 27 54 27 L24 27 Q12 27 9 15 Q1 13 1 20Z"/><path d="M3 21 Q6 35 18 35 L52 35 Q63 35 65.6 25.5" fill="none" stroke="#ffd76a" stroke-width="1.4"/>' +
+      '<path d="M2 45 L58 45 Q70 45 70 34 M16 38 V45 M48 38 V45" fill="none" stroke="#ffd76a" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  })();
 
+  // Слои пейзажа чуть смещаются вслед за мышкой и прокруткой: дальние меньше, ближние больше
+  var layers = [[".sky-moon", 5, 0.20], [".sky-aurora", 8, 0.16], [".land-far", 9, 0.10], [".land-mid", 17, 0.045], [".land-near", 30, 0]].map(function (l) {
+    return { el: $(l[0]), x: l[1], y: l[2], last: "" };
+  });
+  var look = { x: 0, cx: 0, raf: 0 }, finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !calm;
+  function parallax() {
+    look.raf = 0;
+    look.cx += (look.x - look.cx) * 0.07;
+    var sy = window.pageYOffset;
+    if (sy < scene.offsetHeight + 200) {
+      layers.forEach(function (l) {
+        var t = "translate3d(" + (-look.cx * l.x).toFixed(1) + "px," + (sy * l.y).toFixed(1) + "px,0)";
+        if (t !== l.last) l.el.style.transform = l.last = t;
+      });
+    }
+    if (Math.abs(look.x - look.cx) > 0.004) nudge();
+  }
+  function nudge() { if (!look.raf) look.raf = requestAnimationFrame(parallax); }
+  if (finePointer) window.addEventListener("scroll", nudge, { passive: true });
+
+  // ============================================================
+  // Ёлка
+  // ============================================================
+  var secretAt = F.length; // секретный шар с Чихнятой висит с обратной стороны
   function ball(f, i) {
-    var style =
-      "--c-bg:" + f.colors[0] + ";--c-accent:" + f.colors[1] +
-      ";--c-font:'" + (f.font || "Montserrat") + "'" +
-      ";--sway:" + (2.4 + (i % 4) * 0.5).toFixed(1) + "s;--delay:-" + (i * 0.6).toFixed(1) + "s";
-    return '<a class="ball" href="' + f.slug + '.html" style="' + style + '">' +
-      '<span class="ball-cap" aria-hidden="true"></span>' +
-      '<span class="ball-glass"><img src="friends/' + f.slug + '/art.svg" alt="" loading="lazy"></span>' +
-      "<b>" + f.name + "</b><small>" + f.vibe + "</small></a>";
+    var secret = i === secretAt;
+    var style = "--c-bg:" + f.colors[0] + ";--c-accent:" + f.colors[1] + ";--c-font:'" + (f.font || "Montserrat") + "'";
+    var img = secret ? "assets/chihnyata-icon.png" : "friends/" + f.slug + "/art.svg";
+    return (secret ? '<button type="button" class="ball secret back" aria-label="Секретный шар"' : '<a class="ball" href="' + f.slug + '.html" draggable="false"') +
+      ' data-i="' + i + '" style="' + style + '"><span class="ball-hit" data-img="' + img + '"></span>' +
+      '<span class="ball-name"><b>' + f.name + "</b><small>" + f.vibe + "</small></span>" + (secret ? "</button>" : "</a>");
   }
-
-
-  // Подарки под ёлкой: нажми — крышка подпрыгивает, летят конфетти и сюрпризы
-  var GIFT_COLORS = [["#e11d48", "#ffd166"], ["#7c3aed", "#a7f3d0"], ["#10b981", "#ff5ef1"], ["#f59e0b", "#e11d48"], ["#0ea5e9", "#fff3c4"]];
-  function giftSvg(c, w) {
-    return '<svg viewBox="0 0 100 100" aria-hidden="true">' +
-      '<rect x="12" y="44" width="76" height="52" rx="5" fill="' + c[0] + '"/>' +
-      '<rect x="12" y="44" width="76" height="52" rx="5" fill="#000" opacity=".12"/>' +
-      '<rect x="44" y="44" width="12" height="52" fill="' + c[1] + '"/>' +
-      '<g class="lid">' +
-        '<rect x="6" y="32" width="88" height="16" rx="4" fill="' + c[0] + '"/>' +
-        '<rect x="44" y="32" width="12" height="16" fill="' + c[1] + '"/>' +
-        '<path d="M50 32 C38 10 18 16 28 28 C34 34 46 32 50 32 C54 32 66 34 72 28 C82 16 62 10 50 32Z" fill="' + c[1] + '" stroke="#00000033" stroke-width="2"/>' +
-        '<circle cx="50" cy="31" r="5" fill="' + c[1] + '" stroke="#00000033" stroke-width="2"/>' +
-      '</g>' +
-      '<rect x="14" y="48" width="10" height="40" rx="3" fill="#fff" opacity=".18"/></svg>';
-  }
-  function giftsHtml() {
-    var sizes = [0.78, 1, 1.25, 0.9, 0.72];
-    return '<div class="xtree-foot">' + sizes.map(function (k, i) {
-      return '<button class="gift" type="button" aria-label="Открыть подарок" style="--k:' + k + '">' + giftSvg(GIFT_COLORS[i]) + "</button>";
-    }).join("") + "</div>";
-  }
-
-  var SURPRISES = ["🎁", "🍬", "⭐", "🎄", "❄️", "🍭", "🧸", "🎉", "🍪", "💚"];
-  var CONF = ["#ff2d55", "#ffd60a", "#32d7ff", "#7dff6b", "#ff5ef1", "#ff9f1c", "#ffffff"];
-  var layer = null, parts = [], running = false;
-
-  function tick() {
-    for (var i = parts.length - 1; i >= 0; i--) {
-      var q = parts[i];
-      q.vy += q.g; q.vx *= 0.99; q.x += q.vx; q.y += q.vy; q.r += q.vr; q.life -= q.decay;
-      if (q.life <= 0) { q.el.remove(); parts.splice(i, 1); continue; }
-      q.el.style.transform = "translate(" + q.x + "px," + q.y + "px) rotate(" + q.r + "deg)";
-      q.el.style.opacity = Math.min(1, q.life * 2);
-    }
-    if (parts.length) requestAnimationFrame(tick); else running = false;
-  }
-
-  function spawn(x, y, emoji) {
-    var el = document.createElement("span");
-    var q = { el: el, x: x, y: y, r: Math.random() * 360, vr: (Math.random() - 0.5) * 14, life: 1 };
-    if (emoji) {
-      el.className = "gift-fly";
-      el.textContent = SURPRISES[Math.floor(Math.random() * SURPRISES.length)];
-      var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.6, sp = 9 + Math.random() * 6;
-      q.vx = Math.cos(a) * sp; q.vy = Math.sin(a) * sp; q.g = 0.32; q.decay = 0.011; q.vr *= 0.4;
-    } else {
-      el.className = "gift-conf";
-      el.style.background = CONF[Math.floor(Math.random() * CONF.length)];
-      if (Math.random() < 0.4) el.style.borderRadius = "50%";
-      var a2 = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp2 = 6 + Math.random() * 9;
-      q.vx = Math.cos(a2) * sp2; q.vy = Math.sin(a2) * sp2; q.g = 0.22; q.decay = 0.008 + Math.random() * 0.006;
-    }
-    layer.appendChild(el);
-    parts.push(q);
-  }
-
-  function openGift(btn) {
-    if (!layer) {
-      layer = document.createElement("div");
-      layer.className = "gift-layer";
-      document.body.appendChild(layer);
-    }
-    var r = btn.getBoundingClientRect();
-    var x = r.left + r.width / 2, y = r.top + r.height * 0.3;
-    btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
-    for (var i = 0; i < 46; i++) spawn(x, y, false);
-    for (var j = 0; j < 7; j++) spawn(x, y, true);
-    if (window.fxBurst) window.fxBurst(x, y, 1);
-    if (!running) { running = true; requestAnimationFrame(tick); }
-  }
-
-  var F = window.FRIENDS;
-  var rows = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9, 10, 11]];
   tree.innerHTML =
-    treeSvg() +
-    '<div class="xstar" title="Создатель сайта">' + STAR + "<b>Мирали</b></div>" +
-    rows.map(function (r, k) {
-      return '<div class="xrow r' + (k + 1) + '">' + r.map(function (i) { return F[i] ? ball(F[i], i) : ""; }).join("") + "</div>";
-    }).join("") +
-    '<div class="xtree-snow" aria-hidden="true"></div>' + giftsHtml();
+    '<div class="tree-stage"><canvas class="tree-cv" role="img" aria-label="Новогодняя ёлка с шарами друзей"></canvas>' +
+      '<button type="button" class="star-hit" title="Создатель сайта"><b>Мирали</b></button>' +
+      F.map(ball).join("") + ball({ name: "Чихнята", vibe: "ты нашёл секрет!", colors: ["#1a1f4d", "#ffd166"] }, secretAt) +
+      '<div class="gifts"></div>' +
+      '<div class="tree-tip">' + (finePointer ? "Крути ёлку мышкой, трогай ветки и открывай подарки" : "Крути ёлку пальцем и открывай подарки") + " 🎁</div>" +
+    "</div>" +
+    '<div class="tree-bar"><button type="button" data-do="mode" aria-label="Переключить огоньки"><i>💡</i><span>Огоньки</span></button>' +
+      '<button type="button" data-do="shake" aria-label="Потрясти ёлку"><i>🔔</i><span>Потрясти</span></button></div>' +
+    '<div class="tree-note" aria-live="polite"></div>';
 
-  tree.addEventListener("click", function (e) {
-    var g = e.target.closest(".gift");
-    if (g) { e.stopPropagation(); openGift(g); }
+  var stage = tree.querySelector(".tree-stage"), cv = tree.querySelector(".tree-cv");
+  var starEl = tree.querySelector(".star-hit"), giftBox = tree.querySelector(".gifts"), noteEl = tree.querySelector(".tree-note");
+  var balls = [].map.call(tree.querySelectorAll(".ball"), function (el) {
+    return { el: el, hit: el.querySelector(".ball-hit"), name: el.querySelector(".ball-name"), x: -1e4, y: 0, r: 0, back: null, z: null };
+  });
+  var gifts = [], star = { x: -1e4, y: 0, r: 0 };
+
+  // Подписи, подарки и звезда следуют за ёлкой. Трогаем только то, что сдвинулось
+  function follow(spots, api) {
+    var i, e, s;
+    for (i = 0; i < balls.length; i++) {
+      e = balls[i]; s = spots[i];
+      if (!s) continue;
+      if (Math.abs(s[0] - e.x) + Math.abs(s[1] - e.y) > 0.12) {
+        e.x = s[0]; e.y = s[1];
+        e.el.style.transform = "translate3d(" + e.x.toFixed(1) + "px," + e.y.toFixed(1) + "px,0)";
+      }
+      if (Math.abs(s[2] - e.r) > 0.6) {
+        e.r = s[2];
+        e.hit.style.transform = "scale(" + (e.r / 50).toFixed(3) + ")";
+        e.name.style.transform = "translate(-50%," + (e.r * 0.86).toFixed(1) + "px)";
+      }
+      var z = Math.round(s[3] * 6), back = s[3] < 0.05;
+      if (z !== e.z) { e.z = z; e.el.style.zIndex = 20 + z; }
+      if (back !== e.back) { e.back = back; e.el.classList.toggle("back", back); }
+    }
+    if (!gifts.length && api.gifts) {
+      giftBox.innerHTML = api.gifts.map(function () { return '<button type="button" class="gift" aria-label="Открыть подарок"></button>'; }).join("");
+      gifts = [].map.call(giftBox.children, function (el) { return { el: el, x: -1e4, y: 0, back: null }; });
+    }
+    for (i = 0; i < gifts.length; i++) {
+      e = gifts[i]; s = api.giftSpot(i);
+      if (Math.abs(s[0] - e.x) + Math.abs(s[1] - e.y) > 0.5) {
+        e.x = s[0]; e.y = s[1]; e.r = s[2];
+        e.el.style.transform = "translate(" + e.x.toFixed(1) + "px," + e.y.toFixed(1) + "px) scale(" + (e.r / 50).toFixed(3) + ")";
+      }
+      back = s[3] < 0.1;
+      if (back !== e.back) { e.back = back; e.el.classList.toggle("back", back); }
+    }
+    s = api.starSpot();
+    if (Math.abs(s[0] - star.x) + Math.abs(s[1] - star.y) > 0.3) {
+      star.x = s[0]; star.y = s[1]; star.r = s[2];
+      starEl.style.transform = "translate3d(" + s[0].toFixed(1) + "px," + s[1].toFixed(1) + "px,0)";
+      starEl.style.setProperty("--r", s[2].toFixed(0) + "px");
+    }
+  }
+
+  // Без 3D (старый телефон, отключённая видеокарта) — картинка ёлки, а шары — обычными элементами
+  function still() {
+    tree.classList.add("still");
+    tree.classList.remove("ready");
+    if (!stage.querySelector(".tree-img")) {
+      stage.insertAdjacentHTML("afterbegin", '<img class="tree-img" src="assets/scene/tree.webp" alt="">');
+      balls.forEach(function (b) { b.hit.innerHTML = '<img src="' + b.hit.getAttribute("data-img") + '" alt="">'; });
+    }
+  }
+  function ready() {
+    tree.classList.remove("still");
+    tree.classList.add("ready");
+  }
+
+  drawStars();
+  var t3 = window.Tree3D && window.Tree3D({
+    canvas: cv,
+    friends: F.map(function (f) { return { name: f.name, colors: f.colors, art: "friends/" + f.slug + "/art.svg" }; }),
+    secret: "assets/chihnyata-icon.png",
+    calm: calm,
+    bottom: -0.40,
+    force: /[?&]3d\b/.test(location.search), // ?3d — включить даже на слабой видеокарте
+    onFrame: follow, onReady: ready, onLost: still
+  });
+  if (!t3) tree.classList.add("plain");  // скрипт ёлки не загрузился — просто ряды шаров
+  if (!t3 || !t3.live) still();
+
+  var skyTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(skyTimer);
+    skyTimer = setTimeout(function () { if (Math.abs(sky.clientWidth - drawnW) > 40) { drawnW = sky.clientWidth; drawStars(); } }, 250);
+  });
+  var drawnW = sky.clientWidth;
+
+  // ---------- Короткая подпись под ёлкой ----------
+  var noteTimer;
+  function note(text, ms) {
+    noteEl.textContent = text;
+    noteEl.classList.add("on");
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { noteEl.classList.remove("on"); }, ms || 1800);
+  }
+  function touched() { tree.classList.add("touched"); } // подсказка больше не нужна
+
+  // ---------- Шар друга: наводишь — подсвечивается, нажимаешь — камера влетает в него ----------
+  var veil = null, prefetched = {};
+  balls.forEach(function (b, i) {
+    function on() {
+      if (t3) t3.hover(i, true);
+      var href = b.el.getAttribute("href");
+      if (href && !prefetched[href]) { // страница друга начинает грузиться заранее
+        prefetched[href] = 1;
+        var l = document.createElement("link");
+        l.rel = "prefetch"; l.href = href;
+        document.head.appendChild(l);
+      }
+    }
+    function off() { if (t3) t3.hover(i, false); }
+    b.el.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") on(); });
+    b.el.addEventListener("pointerleave", off);
+    b.el.addEventListener("focus", on);
+    b.el.addEventListener("blur", off);
+    b.el.addEventListener("click", function (e) {
+      if (i === secretAt) return secret(e);
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; // в новой вкладке — как обычно
+      if (!t3 || !t3.live || calm) return;
+      e.preventDefault();
+      t3.zoom(i);
+      chime([1046, 1318, 1568], 0.07);
+      tree.classList.add("leaving");
+      if (!veil) { veil = document.createElement("div"); veil.className = "veil"; document.body.appendChild(veil); }
+      veil.style.background = "radial-gradient(circle at 50% 45%," + F[i].colors[1] + "55," + F[i].colors[0] + " 70%)," + F[i].colors[0];
+      void veil.offsetWidth;
+      veil.classList.add("on");
+      setTimeout(function () { location.href = b.el.href; }, 520);
+    });
+  });
+  // вернулись кнопкой «Назад» — ёлка снова на месте
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    if (veil) veil.classList.remove("on");
+    tree.classList.remove("leaving");
+    if (t3) t3.unzoom();
   });
 
-  // ---------- Большой отсчёт ----------
-  var cd = document.getElementById("countdown");
-  function cell(n, label) {
-    return '<div class="cd-cell"><b>' + n + "</b><span>" + label + "</span></div>";
+  function secret(e) {
+    var r = balls[secretAt].hit.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    note("🎉 Ты нашёл секретный шар Чихняты!", 4200);
+    chime([784, 988, 1175, 1568, 1976], 0.09);
+    if (window.fxConfetti) window.fxConfetti(x, y, 90, ["🎉", "⭐", "🎄", "❄️", "🎁", "💛"]);
+    if (window.fxBurst) { window.fxBurst(x, y, 1.6, "heart"); setTimeout(function () { window.fxBurst(x - 120, y - 80, 1.2, "ring"); }, 260); setTimeout(function () { window.fxBurst(x + 120, y - 60, 1.2); }, 480); }
+    party(3600);
   }
-  function pad(n) {
-    return String(n).padStart(2, "0");
+  // огоньки устраивают праздник на несколько секунд, потом возвращается прежний режим
+  var mode = 0, partyT;
+  function party(ms) {
+    if (!t3) return;
+    t3.mode(2);
+    clearTimeout(partyT);
+    partyT = setTimeout(function () { t3.mode(mode); }, ms);
   }
-  function update() {
-    var t = window.timeLeft();
-    if (t.done) {
-      cd.innerHTML = '<div class="cd-done">🎉 С Новым годом, друзяшки! 🎉</div>';
-      return;
+
+  // ---------- Звезда, подарки, кнопки ----------
+  starEl.addEventListener("click", function () {
+    var r = stage.getBoundingClientRect(), x = r.left + star.x, y = r.top + star.y;
+    if (window.fxBurst) { window.fxBurst(x, y, 1.4, "willow"); setTimeout(function () { window.fxBurst(x, y, 1.2, "ring"); }, 220); }
+    chime([1318, 1568, 2093, 2637], 0.08);
+    party(2400);
+  });
+
+  var SURPRISES = ["🎁", "🍬", "⭐", "🎄", "❄️", "🍭", "🧸", "🎉", "🍪", "💚", "🍊", "🧦"];
+  giftBox.addEventListener("click", function (e) {
+    var g = e.target.closest(".gift");
+    if (!g) return;
+    var i = [].indexOf.call(giftBox.children, g), r = g.getBoundingClientRect(), list = [];
+    if (t3 && t3.openGift) t3.openGift(i);
+    while (list.length < 7) list.push(SURPRISES[Math.floor(Math.random() * SURPRISES.length)]);
+    if (window.fxConfetti) window.fxConfetti(r.left + r.width / 2, r.top + r.height * 0.2, 46, list);
+    chime([880, 1109, 1318, 1760], 0.06);
+    touched();
+  });
+
+  var MODES = ["Огоньки мягко мерцают", "Огоньки бегут по ёлке", "Дискотека!", "Огоньки горят ровно"];
+  tree.querySelector(".tree-bar").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || !t3) return;
+    if (b.getAttribute("data-do") === "mode") {
+      clearTimeout(partyT);
+      mode = (mode + 1) % MODES.length;
+      t3.mode(mode);
+      note(MODES[mode]);
+      chime([1568, 2093], 0.05);
+    } else shakeTree();
+    touched();
+  });
+  function shakeTree() {
+    t3.shake();
+    jingle();
+    note("С веток осыпался снег ❄️");
+  }
+  // телефон потрясли рукой — ёлка тоже трясётся
+  if (window.onPhoneShake) window.onPhoneShake(function () { if (t3 && t3.live) shakeTree(); });
+
+  // снег на буквах заголовка (js/winter.js)
+  if (window.snowCaps) window.snowCaps(document.querySelector(".home-hero h1"));
+
+  // ---------- Вращение, ветки под курсором, нажатие на ветку ----------
+  var press = null, dragged = false, lastX = 0, lastY = 0, lastT = 0;
+  function inCanvas(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+
+  stage.addEventListener("dragstart", function (e) { e.preventDefault(); });
+  stage.addEventListener("pointerdown", function (e) {
+    dragged = false;
+    if (e.button || !t3 || !t3.live) return;
+    press = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    lastX = e.clientX; lastT = e.timeStamp;
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (!t3 || !t3.live) return;
+    var dt = Math.max(4, e.timeStamp - lastT), dx = e.clientX - lastX, dy = e.clientY - lastY;
+    if (press && press.id === e.pointerId) {
+      var mx = e.clientX - press.x, my = e.clientY - press.y;
+      if (!dragged && Math.abs(mx) > 7 && Math.abs(mx) > Math.abs(my)) {
+        dragged = true;
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        t3.dragStart();
+        tree.classList.add("dragging");
+        touched();
+      }
+      if (dragged) t3.drag(dx * 0.0082, dt / 1000);
+    } else if (e.pointerType === "mouse" && !e.buttons && dt < 120) {
+      // ведёшь курсором по веткам — они отклоняются, игрушки качаются
+      var p = inCanvas(e), d = Math.hypot(dx, dy);
+      if (d > 1) t3.brush(p[0], p[1], dx / dt, dy / dt, Math.min(0.9, d / 55));
     }
-    cd.innerHTML =
-      cell(t.days, window.plural(t.days, "день", "дня", "дней")) +
-      cell(pad(t.hours), window.plural(t.hours, "час", "часа", "часов")) +
-      cell(pad(t.minutes), "мин") +
-      cell(pad(t.seconds), "сек");
+    lastX = e.clientX; lastY = e.clientY; lastT = e.timeStamp;
+  });
+  function lift(e) {
+    if (!press || press.id !== e.pointerId) return;
+    press = null;
+    if (dragged) {
+      t3.dragEnd();
+      tree.classList.remove("dragging");
+      setTimeout(function () { dragged = false; }, 40);
+    } else if (e.type === "pointerup" && !e.target.closest(".ball, .gift, .star-hit")) {
+      var p = inCanvas(e);
+      if (t3.tap(p[0], p[1])) { chime([[1175, 1318, 1568, 1760, 2093][Math.floor(Math.random() * 5)]], 0); touched(); }
+      else if (window.fxBurst) window.fxBurst(e.clientX, e.clientY, 0.75); // мимо ёлки — салют
+    }
   }
-  update();
-  setInterval(update, 1000);
-})();
+  stage.addEventListener("pointerup", lift);
+  stage.addEventListener("pointercancel", lift);
+  // после вращения не открываем страницу друга
+  stage.addEventListener("click", function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
 
-// ---------- Новогодняя музыка на главной ----------
-// Без панели плеера: только регулятор громкости слева сверху.
-(function () {
-  var KEY = "homeVolume";
-  var vol = 0.4; // средняя громкость по умолчанию
-  try { var v = parseFloat(localStorage.getItem(KEY)); if (v >= 0 && v <= 1) vol = v; } catch (e) {}
+  if (finePointer) window.addEventListener("pointermove", function (e) {
+    var x = e.clientX / window.innerWidth * 2 - 1, y = e.clientY / window.innerHeight * 2 - 1;
+    look.x = x;
+    nudge();
+    if (t3) t3.pointer(x, -y);
+  }, { passive: true });
 
-  var audio = new Audio("assets/music/new-year.mp3");
+  // ---------- Для снежков (js/snowballs.js): снег под ёлкой и сама ёлка ----------
+  window.snowField = function () {
+    var r = scene.getBoundingClientRect();
+    if (r.bottom < 60) return null;
+    var w = window.innerWidth, u = w < 1000 ? 0.62 : Math.max(0.56, Math.min(1.25, w / 1920, window.innerHeight / 1200)); // как --u в home.css
+    return { top: r.bottom - 118 * u, bottom: r.bottom };
+  };
+  window.treeAt = function (x, y) {
+    if (!t3 || !t3.live) return false;
+    var r = cv.getBoundingClientRect();
+    return x > r.left && x < r.right && y > r.top && y < r.bottom && !!t3.at(x - r.left, y - r.top);
+  };
+  window.treeHit = function (x, y, vx) {
+    var r = cv.getBoundingClientRect(), cx = x - r.left, cy = y - r.top;
+    t3.tap(cx, cy, vx || 1);
+    balls.forEach(function (b, i) { if (Math.hypot(b.x - cx, b.y - cy) < b.r * 1.9) t3.knock(i, vx); });
+    chime([1175, 1568], 0.05);
+  };
+
+  // ============================================================
+  // Большой отсчёт: меняем только те цифры, которые изменились
+  // ============================================================
+  (function () {
+    var cd = document.getElementById("countdown"), cells = null, done = false;
+    var LABELS = [["день", "дня", "дней"], ["час", "часа", "часов"], ["мин", "мин", "мин"], ["сек", "сек", "сек"]];
+    function put(el, v) { if (el.textContent !== v) el.textContent = v; }
+    function update() {
+      var t = window.timeLeft();
+      if (t.done) {
+        if (!done) { done = true; cd.innerHTML = '<div class="cd-done">🎉 С Новым годом, друзяшки! 🎉</div>'; }
+        return;
+      }
+      if (!cells) {
+        cd.innerHTML = LABELS.map(function () { return '<div class="cd-cell"><b></b><span></span></div>'; }).join("");
+        cells = cd.children;
+      }
+      [t.days, t.hours, t.minutes, t.seconds].forEach(function (n, i) {
+        put(cells[i].firstChild, i ? String(n).padStart(2, "0") : String(n));
+        put(cells[i].lastChild, window.plural(n, LABELS[i][0], LABELS[i][1], LABELS[i][2]));
+      });
+    }
+    update();
+    setInterval(update, 1000);
+  })();
+
+  // ============================================================
+  // Музыка и звон. Панели плеера нет — только громкость слева сверху
+  // ============================================================
+  var KEY = "homeVolume", vol = 0.4; // средняя громкость по умолчанию
+  try { var v0 = parseFloat(localStorage.getItem(KEY)); if (v0 >= 0 && v0 <= 1) vol = v0; } catch (e) {}
+
+  var audio = new Audio();
+  audio.preload = "none"; // песня (5 МБ) качается, только когда ей пора играть
+  audio.src = "assets/music/new-year.mp3";
   audio.loop = true;
   audio.volume = vol;
+
+  // звон — в js/winter.js, громкость общая с песней
+  function chime(notes, gap) { if (window.chime) window.chime(notes, gap, audio.volume); }
+  function jingle() { if (window.jingle) window.jingle(audio.volume); }
 
   var ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   var ICON_LOW = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -263,25 +449,23 @@
   var lastVol = vol || 0.4;
 
   function render() {
-    var v = audio.muted ? 0 : audio.volume;
+    var v = audio.volume;
     range.value = Math.round(v * 100);
     range.style.setProperty("--p", Math.round(v * 100) + "%");
     btn.innerHTML = v === 0 ? ICON_OFF : v < 0.5 ? ICON_LOW : ICON_ON;
     btn.setAttribute("aria-label", v === 0 ? "Включить звук" : "Выключить звук");
   }
-  function save() { try { localStorage.setItem(KEY, String(audio.muted ? 0 : audio.volume)); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, String(audio.volume)); } catch (e) {} }
 
   range.addEventListener("input", function () {
     var v = range.value / 100;
-    audio.muted = false;
     audio.volume = v;
     if (v > 0) lastVol = v;
     if (v > 0 && audio.paused) play();
     render(); save();
   });
   btn.addEventListener("click", function () {
-    if (audio.muted || audio.volume === 0) {
-      audio.muted = false;
+    if (audio.volume === 0) {
       audio.volume = lastVol || 0.4;
       if (audio.paused) play();
     } else {
@@ -306,5 +490,6 @@
     });
   }
   render();
-  if (vol > 0) play();
+  // сначала страница, потом музыка
+  if (vol > 0) { if (document.readyState === "complete") play(); else window.addEventListener("load", function () { play(); }); }
 })();

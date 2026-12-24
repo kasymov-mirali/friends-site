@@ -36,6 +36,8 @@
     '<div class="wishes-opt">(не обязательно)</div>' +
     '<p class="wishes-lead">Мирали сделал этот сайт для всех нас. Оставь ему пару тёплых слов на Новый год ✨</p>' +
     '<form class="wish-form" id="wish-form" autocomplete="off">' +
+      '<img class="env-fir" src="assets/scene/corner.webp" alt="" loading="lazy" decoding="async">' +
+      '<img class="env-fir r" src="assets/scene/corner.webp" alt="" loading="lazy" decoding="async">' +
       '<input name="name" maxlength="40" placeholder="Твоё имя" required>' +
       '<textarea name="text" maxlength="500" rows="3" placeholder="Пожелание для Мирали…" required></textarea>' +
       '<div class="wish-form-row"><span class="wish-count">0 / 500</span>' +

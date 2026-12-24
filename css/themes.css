@@ -127,7 +127,7 @@
   --g1: #ff3d6e; --g2: #5ee7ff; --g3: #ffd166;
   --h2-prefix: "▶ ";
 }
-body[data-theme="slava"] { background-size: 32px 32px, 32px 32px, auto, auto; }
+body[data-theme="slava"] { --bg-size: 32px 32px, 32px 32px, auto, auto; }
 /* Имя: неоновый градиент «лёд → красный» с мягким свечением */
 [data-theme="slava"] .hero h1 {
   text-transform: uppercase;
@@ -172,7 +172,7 @@ body[data-theme="slava"] { background-size: 32px 32px, 32px 32px, auto, auto; }
   --g1: #39ff88; --g2: #7dd3fc; --g3: #facc15;
 }
 [data-theme="anton"] body,
-body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
+body[data-theme="anton"] { --bg-size: 28px 28px, 28px 28px; }
 [data-theme="anton"] .hero h1::after {
   content: "_";
   color: var(--accent);
@@ -221,7 +221,6 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 }
 [data-theme="ira"] .card,
 [data-theme="ira"] .placeholder,
-[data-theme="ira"] .photo,
 [data-theme="ira"] .neighbors a { border-radius: 28px; }
 [data-theme="ira"] .hero h1 {
   background: linear-gradient(100deg, #ff6b8a, #d1193f 40%, #ffd6c8 55%, #d1193f 70%);
@@ -288,8 +287,6 @@ body[data-theme="anton"] { background-size: 28px 28px, 28px 28px; }
 }
 [data-theme="katyusha"] .hero h1 { color: #e6b8c1; }
 [data-theme="katyusha"] { --h2-prefix: "♡ "; }
-[data-theme="katyusha"] .bulb { box-shadow: 0 0 6px 1px var(--c); }
-[data-theme="katyusha"] .art img { filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.35)); }
 
 /* ---------- Лена: мемы, «6 7» ---------- */
 [data-theme="lena"] {

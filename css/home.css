@@ -1,755 +1,698 @@
 /* ============================================================
-   Главная страница: большой отсчёт и карточки друзей
+   Главная: ночная сцена с деревней, 3D-ёлка, отсчёт, пожелания
    ============================================================ */
 
 body[data-theme="home"] {
-  --bg-image:
-    radial-gradient(1000px 600px at 50% -10%, #1f2d6b, transparent 70%),
-    radial-gradient(700px 500px at 0% 100%, rgba(255, 77, 109, 0.18), transparent 70%),
-    radial-gradient(700px 500px at 100% 100%, rgba(76, 201, 240, 0.15), transparent 70%);
+  --bg: #070b24;
+  --bg-image: radial-gradient(1000px 700px at 50% 110%, #1b2560, transparent 70%);
+  --nav-bg: rgba(8, 13, 48, 0.62);
+  --muted: #c3cdf3;
+  /* сугроб внизу страницы — голубоватый, ночной */
+  --drift1: #f3f6ff;
+  --drift2: #cfdafb;
+  --drift3: #a9bbf0;
 }
 
+/* Слои сцены и падающий снег живут в одном «пространстве»:
+   пейзаж (0) → снег (1) → текст и ёлка (2) */
+body[data-theme="home"] main {
+  z-index: auto;
+  max-width: 1360px;
+  padding-top: 0;
+}
+
+.scene {
+  /* размер одной «точки» пейзажа: растёт вместе с экраном */
+  --u: clamp(0.56px, min(100vw / 1920, 100vh / 1200), 1.25px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+  height: clamp(620px, calc(100vh - 92px), 1040px);
+}
+
+/* ---------- Небо и пейзаж ---------- */
+.sky {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: -120px; /* небо начинается под меню */
+  bottom: 0;
+  width: 100vw;
+  margin-left: -50vw;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#050a2a, #0f1c62 32%, #2c3296 56%, #6a4fae 72%, #c274a8 86%);
+}
+
+.sky-stars {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 60%;
+}
+.sky-stars.tw1 { animation: twinkle 3.4s ease-in-out infinite; }
+.sky-stars.tw2 { animation: twinkle 4.7s ease-in-out -2s infinite; }
+@keyframes twinkle { 50% { opacity: 0.15; } }
+
+.sky-moon {
+  position: absolute;
+  right: 4.5%;
+  top: calc(110px + 10 * var(--u));
+  width: calc(290 * var(--u));
+  aspect-ratio: 1;
+  background: url("../assets/scene/moon.webp") center / contain no-repeat;
+}
+/* большое мягкое сияние вокруг луны */
+.sky-moon::before {
+  content: "";
+  position: absolute;
+  inset: -90%;
+  background: radial-gradient(closest-side, rgba(255, 238, 196, 0.26), rgba(170, 170, 255, 0.10) 45%, transparent);
+}
+
+.sky-aurora {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 60px;
+  height: 58%;
+}
+.sky-aurora i {
+  position: absolute;
+  inset: 0;
+  background: url("../assets/scene/aurora.webp") center / 100% 100% no-repeat;
+  animation: aurora 17s ease-in-out infinite alternate;
+}
+.sky-aurora i + i {
+  opacity: 0.6;
+  animation: aurora2 23s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  from { opacity: 0.95; transform: translateX(-2%) scaleY(0.92); }
+  50% { opacity: 0.6; }
+  to { opacity: 1; transform: translateX(3%) scaleY(1.08); }
+}
+@keyframes aurora2 {
+  from { opacity: 0.15; transform: scale(-1.1, 0.8) translateX(4%); }
+  to { opacity: 0.75; transform: scale(-1.05, 1.05) translateX(-4%); }
+}
+
+/* Сани пролетают раз в сорок секунд */
+.sky-sleigh {
+  position: absolute;
+  left: 0;
+  top: 24%;
+  width: 250px;
+  transform: translateX(-300px);
+  animation: sleigh 42s linear 5s infinite;
+}
+.sky-sleigh svg {
+  display: block;
+  width: clamp(150px, 13vw, 230px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 7px rgba(255, 214, 120, 0.75));
+  animation: sleigh-bob 2.6s ease-in-out infinite alternate;
+}
+/* золотой след */
+.sky-sleigh::before {
+  content: "";
+  position: absolute;
+  right: 96%;
+  top: 44%;
+  width: 260px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 215, 120, 0.55));
+  filter: blur(4px);
+}
+@keyframes sleigh {
+  0% { transform: translate(-300px, 60px) rotate(-5deg); }
+  17% { transform: translate(50vw, -34px) rotate(1deg); }
+  34%, 100% { transform: translate(calc(100vw + 560px), 30px) rotate(7deg); }
+}
+@keyframes sleigh-bob { to { transform: translateY(9px) rotate(1.5deg); } }
+
+/* Пейзаж: картинки шириной 2600 «точек» повторяются по горизонтали без шва.
+   --at — какая точка картинки стоит посередине экрана */
+.land {
+  --at: 1300;
+  position: absolute;
+  left: -40px;
+  right: -40px;
+  bottom: calc(var(--b) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background-image: var(--img);
+  background-repeat: repeat-x;
+  background-size: calc(2600 * var(--u)) 100%;
+  background-position: calc(50vw + 40px - var(--at) * var(--u)) 0;
+}
+.land-far { --img: url("../assets/scene/far.webp"); --b: 232; --h: 340; }
+.land-mid { --img: url("../assets/scene/mid.webp"); --b: 72; --h: 400; }
+.land-near { --img: url("../assets/scene/near.webp"); --b: -6; --h: 330; }
+/* свет окон, фонарей и гирлянд — отдельным слоем, чтобы он дышал */
+.land-lights {
+  position: absolute;
+  inset: 0;
+  background: url("../assets/scene/lights.webp") inherit;
+  background-image: url("../assets/scene/lights.webp");
+  background-repeat: inherit;
+  background-size: inherit;
+  background-position: inherit;
+  animation: lights 3.8s ease-in-out infinite;
+}
+@keyframes lights {
+  0%, 100% { opacity: 1; }
+  35% { opacity: 0.72; }
+  55% { opacity: 0.95; }
+  75% { opacity: 0.66; }
+}
+
+/* снежное поле уходит вниз, в темноту */
+.field {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: calc(100% - 1px);
+  width: 100vw;
+  height: 620px;
+  margin-left: -50vw;
+  pointer-events: none;
+  background: linear-gradient(#8495eb, #5c6ed3 15%, #3644a8 40%, rgba(24, 33, 104, 0.72) 68%, rgba(7, 11, 36, 0));
+}
+
+/* внизу страницы — снова деревня, за живым сугробом (js/snowballs.js) */
+.foot-land {
+  --u: clamp(0.5px, 100vw / 2300, 1px);
+  position: absolute;
+  z-index: -2;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 78px);
+  height: calc(330 * var(--u));
+  overflow: hidden;
+  pointer-events: none;
+  transform: scaleX(-1); /* зеркально, чтобы не повторять первый экран */
+}
+.foot-land .land { --b: -70; }
+
+/* ---------- Текст слева ---------- */
 .home-hero {
+  position: relative;
+  z-index: 2;
+  align-self: start;
+  padding: clamp(18px, 3.4vh, 40px) 0 0;
   text-align: center;
-  padding: 36px 0 40px;
 }
 
 .home-hero h1 {
-  font-size: clamp(44px, 8vw, 96px);
+  margin: clamp(12px, 2.4vh, 26px) 0 clamp(8px, 1.6vh, 16px);
+  font-size: clamp(40px, min(5vw, 8.4vh), 86px);
   font-weight: 900;
-  margin-bottom: 20px;
+  line-height: 1.02;
+  text-shadow: 0 4px 26px rgba(5, 10, 42, 0.8), 0 0 40px rgba(150, 175, 255, 0.35);
 }
 
 .home-hero .year {
   display: inline-block;
-  font-size: 1.35em;
-  background: linear-gradient(90deg, #ff4d6d, #ffd166, #4cc9f0, #ff4d6d);
-  background-size: 300% 100%;
+  font-size: 1.42em;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #fffbe2 8%, #ffd95e 38%, #ff9d2e 62%, #ff5d6c 92%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: year-shift 6s linear infinite;
-}
-
-@keyframes year-shift {
-  to { background-position: -300% 0; }
+  text-shadow: none;
+  filter: drop-shadow(0 0 22px rgba(255, 176, 60, 0.55));
 }
 
 .lead {
-  max-width: 640px;
-  margin: 0 auto 34px;
-  font-size: clamp(17px, 2vw, 20px);
-  color: var(--muted);
+  max-width: 600px;
+  margin: 0 auto clamp(18px, 3vh, 32px);
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.5;
+  text-wrap: balance;
+  color: #dfe6ff;
+  text-shadow: 0 1px 10px rgba(5, 10, 42, 0.9);
 }
 
 /* ---------- Баннер Чихнят ---------- */
 .banner {
   position: relative;
-  margin-top: 28px;
-  border-radius: 26px;
-  overflow: visible;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.15);
+  border-radius: 22px;
+  box-shadow: 0 16px 40px rgba(3, 6, 30, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 0 5px rgba(255, 255, 255, 0.06);
 }
-
 .banner img {
   width: 100%;
-  height: auto;
-  border-radius: 26px;
+  height: clamp(104px, 15vh, 150px);
+  object-fit: cover;
+  object-position: 54% 50%;
+  border-radius: 22px;
 }
-
-/* снежная шапка на баннере */
-.banner::before {
-  border-radius: 13px;
+/* снежная шапка: лежит на баннере и на окошках отсчёта */
+.banner::before,
+.cd-cell::before {
   content: "";
   position: absolute;
-  left: 24px;
-  right: 24px;
+  left: 10px;
+  right: 10px;
   top: -12px;
   height: 26px;
-  z-index: 1;
+  border-radius: 13px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 26'%3E%3Cpath d='M0 12 C8 2 22 2 30 10 C38 2 52 2 60 12 C60 18 56 22 50 18 C44 24 36 22 30 18 C24 24 14 22 10 18 C4 22 0 18 0 12Z' fill='white'/%3E%3C/svg%3E") left top / 60px 26px repeat-x;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+  filter: drop-shadow(0 3px 4px rgba(3, 6, 30, 0.35));
   pointer-events: none;
-}
-
-@media (max-width: 700px) {
-  .banner,
-  .banner img {
-    border-radius: 18px;
-  }
-  /* на телефоне баннер повыше, Чихнята и надпись по центру */
-  .banner img {
-    height: 150px;
-    object-fit: cover;
-    object-position: 54% 50%;
-  }
 }
 
 /* ---------- Большой отсчёт ---------- */
 .countdown {
   display: inline-flex;
-  gap: 14px;
-  flex-wrap: wrap;
+  gap: 12px;
   justify-content: center;
 }
-
 .cd-cell {
-  min-width: 96px;
-  padding: 16px 12px 12px;
+  position: relative;
+  min-width: 94px;
+  padding: clamp(12px, 1.9vh, 17px) 10px clamp(7px, 1.2vh, 11px);
   border-radius: 18px;
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: linear-gradient(170deg, rgba(48, 66, 170, 0.92), rgba(16, 24, 84, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 1px rgba(190, 210, 255, 0.28), 0 12px 26px rgba(3, 6, 30, 0.5);
 }
-
+.cd-cell::before {
+  left: 6px;
+  right: 6px;
+  top: -8px;
+  height: 17px;
+  background-size: 39px 17px;
+}
 .cd-cell b {
   display: block;
   font-family: var(--font-head);
-  font-size: clamp(32px, 5vw, 48px);
+  font-size: clamp(30px, min(2.9vw, 4.7vh), 46px);
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(140, 180, 255, 0.9);
 }
-
 .cd-cell span {
-  font-size: 13px;
-  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffdf94;
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
-
 .cd-done {
   font-family: var(--font-head);
-  font-size: clamp(28px, 5vw, 44px);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 900;
   color: var(--accent2);
+  text-shadow: 0 0 24px rgba(255, 190, 80, 0.7);
 }
 
-/* ---------- Плитки друзей: ёлочные игрушки на нитках ---------- */
-.tree-wrap {
-  position: relative;
-  margin-top: 140px; /* место для снеговиков на верёвке */
-}
-
-/* Верёвка-гирлянда, на которой всё висит */
-.rope {
-  position: relative;
-  z-index: 2;
-  height: 6px;
-  margin: 0 -20px;
-  border-radius: 6px;
-  background:
-    repeating-linear-gradient(135deg, #c8102e 0 10px, #ffffff 10px 20px);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
-}
-
-/* Подсказка про снежки */
-.snow-hint {
-  max-width: 640px;
-  margin: 40px auto 0;
-  text-align: center;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-/* Дождик-мишура под верёвкой (рисует js/home.js) */
-.tinsel {
-  position: absolute;
-  top: 6px;
-  left: -20px;
-  right: -20px;
-  height: 0;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 0;
-}
-.tinsel svg {
-  display: block;
-  overflow: visible;
-}
-.tinsel .tuft {
-  animation: tinsel-sway 3s ease-in-out infinite alternate;
-}
-.tinsel .t {
-  fill: none;
-  stroke-width: 1.3;
-}
-/* бегущие блики по нитям */
-.tinsel .glint {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 1.7;
-  stroke-dasharray: 2 16;
-  opacity: 0.9;
-  animation: tinsel-glint 1.8s linear infinite;
-}
-@keyframes tinsel-sway {
-  from { transform: rotate(-4deg); }
-  to { transform: rotate(4deg); }
-}
-@keyframes tinsel-glint {
-  to { stroke-dashoffset: -36; }
-}
-
-.friends-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0 18px;
-  align-items: start;
-}
-
-.friend-card {
-  --drop: 34px; /* длина нитки */
-  position: relative;
-  display: block;
-  margin-top: calc(var(--drop) + 14px);
-  text-decoration: none;
-  color: var(--c-text);
-  transform-origin: 50% calc(-1 * var(--drop) - 14px);
-  animation: sway var(--sway) ease-in-out infinite alternate;
-  animation-delay: var(--delay);
-}
-
-/* Через одну висят ниже — получается волна */
-.friend-card:nth-child(even) {
-  --drop: 96px;
-}
-
-.friend-card .string {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 12px);
-  width: 2px;
-  height: var(--drop);
-  transform: translateX(-50%);
-  background: linear-gradient(rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.6));
-}
-
-/* Металлический колпачок с петелькой */
-.friend-card .cap {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% - 4px);
-  width: 34px;
-  height: 18px;
-  transform: translateX(-50%);
-  border-radius: 6px 6px 3px 3px;
-  background: linear-gradient(90deg, #8a8a8a, #f0f0f0 45%, #9a9a9a);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-}
-
-.friend-card .cap::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 100%;
-  width: 12px;
-  height: 10px;
-  transform: translateX(-50%);
-  border: 2px solid #cfcfcf;
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
-}
-
-.friend-card .toy {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 26px 12px 22px;
-  border-radius: 90px 90px 30px 30px;
-  background:
-    radial-gradient(120% 70% at 30% 10%, rgba(255, 255, 255, 0.16), transparent 50%),
-    var(--c-bg);
-  border: 1px solid color-mix(in srgb, var(--c-accent) 45%, transparent);
-  box-shadow:
-    inset 0 -20px 40px rgba(0, 0, 0, 0.35),
-    0 14px 30px rgba(0, 0, 0, 0.4);
-  overflow: hidden;
-  transition: box-shadow 0.3s, transform 0.3s;
-}
-
-/* Снежная шапка на шарике (рисует js/snow.js), колпачок — поверх снега */
-.friend-card .snowcap,
-.rope .snowcap {
-  position: absolute;
-  left: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-/* за снег можно взяться (js/snowballs.js) */
-.friend-card .snowgrip,
-.rope .snowgrip {
-  position: absolute;
-  z-index: 4;
-  cursor: grab;
-  touch-action: none;
-}
-
-.friend-card .cap {
-  z-index: 3;
-}
-
-/* Блик на «стекле» */
-.friend-card .toy::after {
-  content: "";
-  position: absolute;
-  top: 14px;
-  left: 18%;
-  width: 22%;
-  height: 34%;
-  border-radius: 50%;
-  background: linear-gradient(rgba(255, 255, 255, 0.28), transparent);
-  transform: rotate(18deg);
-  pointer-events: none;
-}
-
-.friend-card:hover {
-  animation-play-state: paused;
-}
-
-.friend-card:hover .toy {
-  transform: scale(1.05);
-  box-shadow:
-    inset 0 -20px 40px rgba(0, 0, 0, 0.3),
-    0 0 0 2px var(--c-accent),
-    0 18px 50px color-mix(in srgb, var(--c-accent) 45%, transparent);
-}
-
-.friend-card img {
-  width: 100%;
-  max-width: 130px;
-  aspect-ratio: 1;
-  margin-bottom: 8px;
-  transition: transform 0.3s;
-}
-
-.friend-card:hover img {
-  transform: scale(1.08) rotate(-3deg);
-}
-
-.friend-card h2 {
-  font-family: var(--c-font), var(--font-head);
-  font-size: 22px;
-  line-height: 1.15;
-}
-
-.friend-card p {
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 700;
-  text-align: center;
-  color: var(--c-accent2);
-}
-
-@keyframes sway {
-  from { transform: rotate(-2.2deg); }
-  to { transform: rotate(2.2deg); }
-}
-
-/* Если в последнем ряду одна карточка — ставим её по центру */
-.friend-card:last-child:nth-child(5n+1) {
-  grid-column: 3;
-}
-
-/* Планшеты и телефоны: по 2 в ряд */
-@media (max-width: 860px) {
-  .friends-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0 16px;
-  }
-  .friend-card {
-    --drop: 22px;
-  }
-  .friend-card:nth-child(even) {
-    --drop: 60px;
-  }
-  /* Нечётное число друзей: последняя карточка одна по центру */
-  .friend-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: calc(50% - 8px);
-  }
-}
-
-@media (max-width: 500px) {
-  .friend-card img {
-    max-width: 96px;
-  }
-  .friend-card h2 {
-    font-size: 19px;
-  }
-  .friend-card .toy {
-    border-radius: 70px 70px 24px 24px;
-    padding: 20px 10px 18px;
-  }
-  .countdown {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  .cd-cell {
-    min-width: 0;
-    flex: 1;
-    padding: 12px 6px 10px;
-  }
-  .cd-cell span {
-    font-size: 10px;
-    letter-spacing: 0.04em;
-  }
-}
-
-/* ---------- Ёлка: шарики-друзья, звезда сверху ---------- */
+/* ---------- Ёлка ---------- */
 .xtree {
-  --b: clamp(62px, 12.5vw, 126px); /* размер шарика */
-  position: relative;
-  max-width: 1000px;
-  margin: 60px auto 0;
-  padding-bottom: 170px;
-  text-align: center;
-}
-
-/* Сама ёлка — SVG на фоне всех рядов */
-.xtree-bg {
-  position: absolute;
-  left: 0;
-  top: 96px;
-  width: 100%;
-  height: calc(100% - 96px);
-  z-index: 0;
-  overflow: visible;
-}
-
-/* Лампочки гирлянды: мигают по очереди, ярко светятся */
-.xtree-bg .lamp { animation: lamp 1.4s ease-in-out infinite; }
-.xtree-bg .lamp.lb { animation-delay: -0.7s; }
-
-@keyframes lamp {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
-/* Дождик переливается, нити покачиваются, искорки вспыхивают */
-.xtree-bg .tinsel { animation: tinsel 1.2s linear infinite; }
-@keyframes tinsel { to { stroke-dashoffset: -12; } }
-
-.xtree-bg .drip { animation: drip 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
-@keyframes drip { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
-
-.xtree-bg .spark { animation: spark 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes spark {
-  0%, 100% { opacity: 0; transform: scale(0.3); }
-  50% { opacity: 1; transform: scale(1); }
-}
-
-/* Звезда-Мирали */
-.xstar {
   position: relative;
   z-index: 2;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 4px;
 }
-
-.xstar svg {
-  width: clamp(76px, 11vw, 110px);
-  height: auto;
-  animation: star-glow 2.4s ease-in-out infinite;
-}
-
-.xstar b {
-  margin-top: -2px;
-  font-size: clamp(16px, 2.2vw, 22px);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #ffe7a3;
-  text-shadow: 0 0 10px rgba(255, 209, 102, 0.9), 0 0 26px rgba(255, 170, 40, 0.6);
-  animation: name-glow 2.4s ease-in-out infinite;
-}
-
-@keyframes star-glow {
-  0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 209, 102, 0.7)) drop-shadow(0 0 22px rgba(255, 170, 40, 0.45)); transform: scale(1); }
-  50% { filter: drop-shadow(0 0 16px rgba(255, 225, 140, 1)) drop-shadow(0 0 44px rgba(255, 170, 40, 0.75)); transform: scale(1.06); }
-}
-
-@keyframes name-glow {
-  50% { text-shadow: 0 0 14px rgba(255, 225, 140, 1), 0 0 40px rgba(255, 170, 40, 0.85); }
-}
-
-/* Ряды шариков: чем ниже, тем шире — по форме ёлки */
-.xrow {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: space-evenly;
-  align-items: flex-start;
-  margin: 0 auto;
-}
-
-.xrow.r1 { width: 54%; margin-top: 26px; }
-.xrow.r2 { width: 74%; margin-top: 18px; }
-.xrow.r3 { width: 92%; margin-top: 18px; }
-.xrow.r1 .ball:nth-child(2),
-.xrow.r2 .ball:nth-child(2n),
-.xrow.r3 .ball:nth-child(2n) { margin-top: 26px; }
-
-/* Шарик */
-.ball {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: calc(var(--b) + 16px);
-  text-decoration: none;
-  color: #fff;
-  transform-origin: 50% 0;
-  animation: ball-sway var(--sway) ease-in-out infinite alternate;
-  animation-delay: var(--delay);
-}
-
-@keyframes ball-sway {
-  from { transform: rotate(-4deg); }
-  to { transform: rotate(4deg); }
-}
-
-/* Колпачок с петелькой */
-.ball-cap {
-  position: relative;
-  width: calc(var(--b) * 0.26);
-  height: calc(var(--b) * 0.14);
-  margin-top: 10px;
-  border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(90deg, #8a8a8a, #f4f4f4 45%, #9a9a9a);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
-}
-
-.ball-cap::before {
-  content: "";
+/* холст шире колонки: сиянию звезды и снегу нужно место */
+.tree-stage {
   position: absolute;
-  left: 50%;
-  bottom: 100%;
-  width: 10px;
-  height: 9px;
-  transform: translateX(-50%);
-  border: 2px solid #d8d8d8;
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
+  inset: -34px -5% 0 -9%;
+  cursor: grab;
+  touch-action: pan-y; /* вертикально — прокрутка, горизонтально — вращение */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
+.xtree.dragging .tree-stage { cursor: grabbing; }
+.xtree.dragging .ball,
+.xtree.dragging .gift { pointer-events: none; }
 
-/* Стеклянный круглый шар */
-.ball-glass {
-  position: relative;
-  width: var(--b);
-  height: var(--b);
-  margin-top: -2px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.35), transparent 28%),
-    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--c-accent) 30%, var(--c-bg)), var(--c-bg) 70%);
-  border: 2px solid color-mix(in srgb, var(--c-accent) 70%, transparent);
-  box-shadow:
-    inset 0 -10px 22px rgba(0, 0, 0, 0.45),
-    0 10px 24px rgba(0, 0, 0, 0.45),
-    0 0 18px color-mix(in srgb, var(--c-accent) 35%, transparent);
-  overflow: hidden;
-  transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.ball-glass img {
-  width: 80%;
-  height: 80%;
-  object-fit: contain;
-  transition: transform 0.3s;
-}
-
-/* блик поверх картинки */
-.ball-glass::after {
-  content: "";
+.tree-cv {
   position: absolute;
-  top: 10%;
-  left: 18%;
-  width: 26%;
-  height: 20%;
-  border-radius: 50%;
-  background: linear-gradient(rgba(255, 255, 255, 0.55), transparent);
-  transform: rotate(-30deg);
-  pointer-events: none;
-}
-
-.ball b {
-  position: relative;
-  z-index: 1;
-  margin-top: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(6, 20, 14, 0.55);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  font-family: var(--c-font), var(--font-head);
-  font-size: clamp(13px, 1.9vw, 19px);
-  line-height: 1.1;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
-}
-
-.ball small {
-  margin-top: 2px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: color-mix(in srgb, var(--c-accent) 70%, #fff);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-}
-
-.ball:hover { animation-play-state: paused; }
-.ball:hover .ball-glass {
-  transform: scale(1.08);
-  box-shadow:
-    inset 0 -10px 22px rgba(0, 0, 0, 0.4),
-    0 0 0 3px var(--c-accent),
-    0 14px 40px color-mix(in srgb, var(--c-accent) 55%, transparent);
-}
-.ball:hover img { transform: scale(1.08) rotate(-4deg); }
-
-/* Сугроб и подарки под ёлкой */
-.xtree-snow {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: 0;
-  height: 70px;
-  z-index: 1;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  background: radial-gradient(ellipse at 50% 0%, #ffffff, #dfe8f5 70%);
-  box-shadow: 0 -6px 30px rgba(255, 255, 255, 0.15);
-}
-
-.xtree-foot {
-  position: absolute;
-  left: 50%;
-  bottom: 22px;
-  transform: translateX(-50%);
-  z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.gift {
-  --s: clamp(44px, 7vw, 74px);
-  width: calc(var(--s) * var(--k));
-  height: calc(var(--s) * var(--k));
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
-  transition: transform 0.2s;
-}
-.gift svg { width: 100%; height: 100%; overflow: visible; display: block; }
-.gift .lid { transform-box: fill-box; transform-origin: 50% 100%; }
-.gift:hover { transform: translateY(-4px) rotate(-3deg); }
-.gift:hover .lid { animation: lid-peek 0.6s ease-in-out infinite alternate; }
-.gift.pop { animation: gift-jump 0.5s ease-out; }
-.gift.pop .lid { animation: lid-pop 0.9s cubic-bezier(.2, .9, .3, 1.2); }
-
-@keyframes lid-peek { to { transform: translateY(-4px) rotate(-4deg); } }
-@keyframes lid-pop {
-  0% { transform: none; }
-  35% { transform: translateY(-38px) rotate(-18deg); }
-  100% { transform: none; }
-}
-@keyframes gift-jump {
-  0% { transform: scale(1); }
-  30% { transform: scale(1.15, 0.85); }
-  60% { transform: scale(0.95, 1.08) translateY(-6px); }
-  100% { transform: none; }
-}
-
-/* Конфетти и сюрпризы из подарков */
-.gift-layer {
-  position: fixed;
   inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.7s ease;
 }
-.gift-conf, .gift-fly {
+.xtree.ready .tree-cv { opacity: 1; }
+/* влетаем в шар: края холста растворяются, прямоугольника не видно */
+.xtree.leaving .tree-cv {
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent);
+}
+.xtree.leaving .tree-bar { opacity: 0; transition: opacity 0.2s; }
+
+/* Шар друга: ссылка стоит в центре шара, js/home.js двигает её вслед за ёлкой */
+.ball {
   position: absolute;
   left: 0;
   top: 0;
-  will-change: transform, opacity;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #fff;
+  text-decoration: none;
+  outline: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  will-change: transform;
 }
-.gift-conf { width: 9px; height: 13px; margin: -6px 0 0 -4px; border-radius: 2px; }
-.gift-fly { font-size: 30px; line-height: 1; margin: -15px 0 0 -15px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4)); }
+.xtree.ready .ball,
+.xtree.still .ball { opacity: 1; }
+.xtree .ball.back,
+.xtree.leaving .ball { opacity: 0; pointer-events: none; }
 
-@media (max-width: 700px) {
-  .xtree { --b: clamp(54px, 15vw, 90px); }
-  .xrow.r1 { width: 62%; }
-  .xrow.r1 .ball { width: calc(var(--b) + 6px); }
-  .xrow.r2 { width: 84%; }
-  .xrow.r2 .ball { width: calc(var(--b) + 6px); }
-  .xrow.r3 { width: 100%; }
-  .ball small { display: none; }
-  .xrow.r3 .ball { width: calc(var(--b) + 4px); }
+.ball-hit {
+  position: absolute;
+  left: -50px;
+  top: -50px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.ball:focus-visible .ball-hit { box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--c-accent); }
+
+.ball-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  cursor: pointer;
+}
+.ball-name b {
+  padding: 3px 11px 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(22, 30, 84, 0.94), rgba(8, 12, 44, 0.94));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-accent) 75%, #fff), 0 3px 10px rgba(2, 4, 24, 0.55);
+  font-family: var(--c-font), var(--font-head);
+  font-size: clamp(12px, 1.02vw, 17px);
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  transition: transform 0.2s, background 0.2s;
+}
+.ball-name small {
+  position: absolute;
+  top: 100%;
+  margin-top: 5px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: rgba(6, 10, 38, 0.92);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--c-accent) 55%, #fff);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+.ball:focus-visible { z-index: 60 !important; }
+.ball:focus-visible b { transform: scale(1.12); }
+.ball:focus-visible small { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .ball:hover { z-index: 60 !important; }
+  .ball:hover b { transform: scale(1.12); background: color-mix(in srgb, var(--c-accent) 40%, #0a1040); }
+  .ball:hover small { opacity: 1; transform: none; }
 }
 
+/* Звезда-Мирали */
+.star-hit {
+  --r: 40px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.xtree.ready .star-hit,
+.xtree.still .star-hit { opacity: 1; }
+.xtree.leaving .star-hit { opacity: 0; }
+.star-hit::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--r) * -1);
+  top: calc(var(--r) * -1);
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border-radius: 50%;
+}
+.star-hit b {
+  position: absolute;
+  left: calc(var(--r) * 1.25);
+  top: -0.7em;
+  font-size: clamp(16px, 1.5vw, 24px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffeab0;
+  text-shadow: 0 0 10px rgba(255, 200, 90, 0.95), 0 0 26px rgba(255, 160, 40, 0.8), 0 1px 3px rgba(5, 10, 42, 0.9);
+}
 
-/* ---------- Стена пожеланий для Мирали ---------- */
+/* Подарки: невидимые кнопки поверх нарисованных коробок */
+.gift {
+  position: absolute;
+  left: -50px;
+  top: -50px;
+  width: 100px;
+  height: 100px;
+  z-index: 34;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  cursor: pointer;
+}
+.gift.back { visibility: hidden; }
+.gift:focus-visible { outline: 5px solid #fff; }
+
+/* Кнопки у ёлки */
+.tree-bar {
+  position: absolute;
+  z-index: 45;
+  left: 7%;
+  top: 34px;
+  display: grid;
+  gap: 12px;
+}
+.tree-bar button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.tree-bar i {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ff7d8b, #d3122f 55%, #8d0a22);
+  box-shadow: inset 0 -5px 12px rgba(60, 0, 14, 0.55), inset 0 4px 8px rgba(255, 255, 255, 0.35), 0 0 0 2px #ffd76a, 0 8px 18px rgba(3, 6, 30, 0.5);
+  font-style: normal;
+  font-size: 23px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+.tree-bar button + button i { background: radial-gradient(circle at 34% 28%, #6fe0a2, #108a4c 55%, #06502c); box-shadow: inset 0 -5px 12px rgba(0, 40, 20, 0.55), inset 0 4px 8px rgba(255, 255, 255, 0.35), 0 0 0 2px #ffd76a, 0 8px 18px rgba(3, 6, 30, 0.5); }
+.tree-bar button:hover i { transform: scale(1.1) rotate(-8deg); }
+.tree-bar button:active i { transform: scale(0.94); }
+.tree-bar span {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-shadow: 0 1px 5px rgba(5, 10, 42, 0.95);
+}
+
+/* Подсказка и короткие подписи */
+.tree-tip,
+.tree-note {
+  position: absolute;
+  z-index: 44;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92%;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(10, 16, 58, 0.82);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: #e9efff;
+  pointer-events: none;
+  transition: opacity 0.5s, transform 0.4s;
+}
+.xtree.touched .tree-tip,
+.xtree.leaving .tree-tip,
+.xtree.plain .tree-tip,
+.xtree.still .tree-tip { opacity: 0; }
+.tree-note { bottom: 10px; opacity: 0; transform: translate(-50%, 14px); font-size: 15px; background: rgba(150, 14, 40, 0.92); box-shadow: 0 0 0 2px #ffd76a; }
+.tree-note.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* Влетаем в шар друга */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+}
+.veil.on { opacity: 1; transition: opacity 0.36s ease-in 0.16s; }
+
+/* ---------- Запасной вариант без 3D: картинка ёлки и обычные шары ---------- */
+.xtree.still .tree-stage {
+  inset: auto auto 0 50%;
+  height: min(100%, 142vw);
+  aspect-ratio: 2.98 / 4.34; /* пропорции assets/scene/tree.webp */
+  transform: translateX(-50%);
+  cursor: default;
+}
+.tree-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(transparent, #000 5%);
+  mask-image: linear-gradient(transparent, #000 5%);
+}
+.xtree.still .tree-bar { display: none; }
+.xtree.still .ball-hit {
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.55), transparent 26%),
+    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--c-accent) 34%, var(--c-bg)), var(--c-bg) 72%);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c-accent) 75%, #fff), inset 0 -10px 20px rgba(0, 0, 0, 0.4), 0 6px 14px rgba(0, 0, 0, 0.4);
+}
+.ball-hit img { width: 78%; height: 78%; margin: 11%; object-fit: contain; border-radius: 50%; }
+/* скрипт ёлки не загрузился совсем — ряды шаров */
+.xtree.plain .tree-stage { position: static; transform: none; height: auto; aspect-ratio: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 70px 30px; padding: 90px 0 80px; }
+.xtree.plain .tree-img,
+.xtree.plain .secret,
+.xtree.plain .star-hit { display: none; }
+.xtree.plain .ball { position: relative; width: 100px; height: 100px; }
+.xtree.plain .ball-hit { left: 0; top: 0; }
+.xtree.plain .ball-name { left: 50%; top: 104px; transform: translateX(-50%); }
+
+/* ---------- Стена пожеланий для Мирали: письма на снегу ---------- */
 .wishes {
-  max-width: 900px;
-  margin: 40px auto 0;
+  position: relative;
+  z-index: 2;
+  max-width: 940px;
+  margin: 54px auto 0;
   text-align: center;
 }
 
 .wishes-title {
-  font-size: clamp(26px, 4vw, 38px);
-  color: #ffe7a3;
-  text-shadow: 0 0 18px rgba(255, 209, 102, 0.45);
+  font-size: clamp(27px, 4vw, 42px);
+  font-weight: 900;
+  color: #fff2c4;
+  text-shadow: 0 0 22px rgba(255, 200, 90, 0.6), 0 3px 10px rgba(5, 10, 42, 0.5);
 }
 
 .wishes-opt {
-  margin-top: 2px;
+  margin-top: 4px;
   font-size: 14px;
-  color: var(--muted);
+  color: #dbe4ff;
 }
 
 .wishes-lead {
-  margin: 8px auto 20px;
+  margin: 8px auto 96px; /* место для еловых веток над конвертом */
   max-width: 560px;
-  color: var(--muted);
+  color: #eef2ff;
 }
 
+/* форма — почтовый конверт с полосатым краем и маркой */
 .wish-form {
+  position: relative;
   display: grid;
-  gap: 10px;
-  max-width: 560px;
-  margin: 0 auto 26px;
-  padding: 18px;
+  gap: 12px;
+  max-width: 600px;
+  margin: 0 auto 38px;
+  padding: 24px 24px 16px;
+  border: 11px solid transparent;
   border-radius: 20px;
-  background: var(--card);
-  border: 1px solid var(--border);
+  background:
+    linear-gradient(#fffaf0, #fff1dc) padding-box,
+    repeating-linear-gradient(-45deg, #e11d48 0 16px, #fffaf0 16px 32px, #2563eb 32px 48px, #fffaf0 48px 64px) border-box;
+  box-shadow: 0 22px 50px rgba(3, 6, 30, 0.5);
+  color: #43302a;
   text-align: left;
 }
+.wish-form::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 16px;
+  width: 62px;
+  height: 70px;
+  border: 4px dotted #fffaf0;
+  outline: 1px solid rgba(120, 70, 50, 0.25);
+  background: #cfe0ff url("../assets/chihnyata-icon.png") center / cover;
+  transform: rotate(4deg);
+  pointer-events: none;
+}
+
+/* еловые ветки выглядывают из-под конверта */
+.env-fir {
+  position: absolute;
+  z-index: -1;
+  left: -112px;
+  top: -96px;
+  width: 330px;
+  max-width: none;
+  pointer-events: none;
+}
+.env-fir.r { left: auto; right: -112px; transform: scaleX(-1); }
 
 .wish-form input,
 .wish-form textarea {
   width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.25);
-  color: var(--text);
+  padding: 10px 4px 8px;
+  border: 0;
+  border-bottom: 2px dashed #d9b9a0;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: #43302a;
   font: inherit;
-  resize: vertical;
+  font-weight: 600;
 }
+.wish-form input { max-width: calc(100% - 92px); }
+.wish-form textarea {
+  resize: vertical;
+  min-height: 108px;
+  border-bottom: 0;
+  line-height: 32px;
+  background: repeating-linear-gradient(transparent 0 30px, #ead3bf 30px 32px) 0 8px / 100% 32px local;
+}
+.wish-form ::placeholder { color: #a98a78; }
 
 .wish-form input:focus,
 .wish-form textarea:focus {
-  outline: 2px solid #ffd166;
-  outline-offset: 1px;
+  outline: none;
+  border-bottom-color: #e11d48;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.16);
 }
 
 .wish-form-row {
@@ -758,54 +701,67 @@ body[data-theme="home"] {
   justify-content: space-between;
   gap: 10px;
 }
-
-.wish-count { font-size: 12px; color: var(--muted); }
+.wish-count { font-size: 12px; font-weight: 600; color: #a0806e; }
 
 .wish-form button {
-  padding: 10px 20px;
+  padding: 12px 24px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #ffd166, #f59e0b);
-  color: #1a1206;
+  background: linear-gradient(180deg, #ff4d63, #c8102e);
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), 0 8px 18px rgba(200, 16, 46, 0.4);
+  color: #fff;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
+  transition: transform 0.2s;
 }
-
-.wish-form button[disabled] { opacity: 0.5; cursor: default; }
+.wish-form button:hover { transform: translateY(-2px); }
+.wish-form button[disabled] { opacity: 0.5; cursor: default; transform: none; }
 .wish-form.off { opacity: 0.6; }
-.wish-status { min-height: 1.2em; font-size: 14px; color: #ffe7a3; }
+.wish-status { min-height: 1.2em; font-size: 14px; font-weight: 600; color: #b3123a; }
 
+/* пожелания — разноцветные записки на красных кнопках */
 .wish-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 14px;
+  gap: 26px 20px;
   text-align: left;
 }
 
 .wish-note {
-  padding: 16px 16px 12px;
-  border-radius: 16px;
-  background: linear-gradient(160deg, rgba(255, 209, 102, 0.12), rgba(255, 255, 255, 0.04));
-  border: 1px solid rgba(255, 209, 102, 0.25);
+  position: relative;
+  padding: 24px 18px 14px;
+  border-radius: 4px 4px 18px 4px;
+  background: linear-gradient(165deg, #fffdf2, #ffefc2);
+  box-shadow: 0 12px 26px rgba(3, 6, 30, 0.42);
+  color: #40302a;
 }
-
-.wish-note:nth-child(3n + 1) { transform: rotate(-0.6deg); }
-.wish-note:nth-child(3n + 2) { transform: rotate(0.6deg); }
+.wish-note::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9aa6, #d3122f 55%, #8d0a22);
+  box-shadow: 0 4px 5px rgba(40, 10, 10, 0.4);
+}
+.wish-note:nth-child(4n + 2) { background: linear-gradient(165deg, #f3fff6, #c5f1d3); }
+.wish-note:nth-child(4n + 3) { background: linear-gradient(165deg, #f6faff, #c9defd); }
+.wish-note:nth-child(4n) { background: linear-gradient(165deg, #fff6fa, #ffd2e1); }
+.wish-note:nth-child(3n + 1) { transform: rotate(-1.4deg); }
+.wish-note:nth-child(3n + 2) { transform: rotate(1.1deg); }
 
 .wish-note p {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.5;
+  font-weight: 500;
 }
-
-.wish-note b {
-  display: block;
-  margin-top: 10px;
-  color: #ffe7a3;
-}
-
-.wish-note small { font-size: 12px; color: var(--muted); }
+.wish-note b { display: block; margin-top: 10px; color: #b3123a; }
+.wish-note small { font-size: 12px; color: #86685a; }
 
 .wish-empty {
   grid-column: 1 / -1;
@@ -817,33 +773,30 @@ body[data-theme="home"] {
 /* ---------- Регулятор громкости на главной (слева сверху) ---------- */
 .vol {
   position: fixed;
-  left: 16px;
-  top: 112px;
+  left: 14px;
+  top: 106px;
   z-index: 35;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px 6px 6px;
+  padding: 5px;
   border-radius: 999px;
-  background: rgba(12, 16, 34, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  background: rgba(12, 18, 62, 0.86);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 6px 20px rgba(3, 6, 30, 0.4);
 }
 .vol-btn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   color: #fff3c4;
   cursor: pointer;
 }
-.vol-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.vol-btn:hover { background: rgba(255, 255, 255, 0.24); }
 .vol-btn svg { width: 20px; height: 20px; fill: currentColor; }
 .vol-range {
   --p: 40%;
@@ -851,8 +804,9 @@ body[data-theme="home"] {
   appearance: none;
   width: 110px;
   height: 6px;
+  margin-right: 10px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #ffd166 var(--p), rgba(255, 255, 255, 0.2) var(--p));
+  background: linear-gradient(90deg, #ffd166 var(--p), rgba(255, 255, 255, 0.24) var(--p));
   outline: none;
   cursor: pointer;
 }
@@ -871,8 +825,49 @@ body[data-theme="home"] {
   border-radius: 50%;
   background: #fff;
 }
+/* на небольших экранах видна только кнопка, ползунок выезжает при наведении */
+@media (max-width: 1679px) {
+  .vol { gap: 0; }
+  .vol-range { width: 0; margin: 0; opacity: 0; transition: width 0.25s, margin 0.25s, opacity 0.2s; }
+  .vol:hover .vol-range,
+  .vol:focus-within .vol-range { width: 110px; margin: 0 10px 0 8px; opacity: 1; }
+}
+@media (min-width: 1000px) and (max-width: 1520px) {
+  .scene { padding-left: 56px; }
+}
+/* на телефоне — внизу, чтобы не закрывать баннер */
+@media (max-width: 999px) {
+  .vol { left: 10px; top: auto; bottom: 12px; }
+}
 
-@media (max-width: 700px) {
-  .vol { left: 10px; padding: 4px 10px 4px 4px; }
-  .vol-range { width: 90px; }
+/* ---------- Планшеты и телефоны: текст сверху, ёлка под ним ---------- */
+@media (max-width: 999px) {
+  .scene { --u: 0.62px; display: block; height: auto; }
+  .home-hero { padding-top: 14px; }
+  .home-hero h1 { font-size: clamp(38px, 10.5vw, 76px); }
+  .banner img { height: clamp(112px, 24vw, 190px); }
+  .lead { max-width: 560px; font-size: 16px; }
+  .xtree {
+    height: min(152vw, 1000px);
+    margin: 26px -20px 0;
+  }
+  .tree-stage { inset: 0; }
+  .tree-bar { left: auto; right: 12px; top: 6px; }
+  /* деревня — по обе стороны от ёлки */
+  .land { --at: 775; }
+  .env-fir { width: 210px; left: -26px; top: -78px; }
+  .env-fir.r { right: -26px; }
+  .sky { background: linear-gradient(#050a2a, #0f1c62 40%, #2c3296 64%, #6a4fae 78%, #c274a8 90%); }
+  .sky-moon { top: auto; bottom: calc(min(152vw, 1000px) - 150px); right: auto; left: 3%; width: 170px; }
+  .sky-aurora { top: 34%; height: 36%; }
+  .sky-aurora i + i { display: none; }
+  .sky-sleigh { top: 41%; }
+  .ball-name b { font-size: clamp(11px, 3vw, 17px); padding: 2px 8px 3px; }
+  .ball-name small { display: none; }
+}
+@media (max-width: 560px) {
+  .countdown { display: flex; gap: 8px; }
+  .cd-cell { flex: 1; min-width: 0; padding: 15px 4px 9px; }
+  .cd-cell span { font-size: 10px; letter-spacing: 0.04em; }
+  .tree-bar i { width: 46px; height: 46px; font-size: 20px; }
 }

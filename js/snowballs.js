@@ -7,6 +7,9 @@
 //  - Из двух или трёх снежков получается снеговик, четвёртый —
 //    и башня качается и разваливается.
 //  - Лежащий снежок можно снова взять в руку.
+//  - На главной снег можно брать и под ёлкой, а снежок, попавший
+//    в ёлку, стряхивает с веток снег (поле и ёлку даёт js/home.js).
+// Пока ничего не происходит, скрипт спит и не тратит процессор.
 // ============================================================
 (function () {
 
@@ -19,7 +22,7 @@
 
   var held = null;    // снежок в руке (координаты экрана)
   var flying = [];    // летящие снежки (координаты страницы)
-  var stacks = [];    // лежащие стопки: { x, on: "rope" | "ground", balls: [{ r }] }
+  var stacks = [];    // лежащие стопки: { x, on: "ground" | "field", y, balls: [{ r }] }
   var bits = [];      // осколки и снежная пыль
   var impacts = [];   // снежок сплющивается о край экрана перед тем, как разлететься
   var rings = [];     // волны от удара
@@ -61,7 +64,10 @@
     c.setAttribute("aria-hidden", "true");
     f.insertBefore(c, f.firstChild);
     f.classList.add("has-drift");
-    drift = { el: f, cv: c, c: c.getContext("2d"), w: 0, h: 0, n: 0, base: [], top: [],
+    var cs = getComputedStyle(f), col = ["--drift1", "--drift2", "--drift3"].map(function (v, i) {
+      return cs.getPropertyValue(v).trim() || ["#ffffff", "#eef2f8", "#e2e8f1"][i];
+    });
+    drift = { el: f, col: col, cv: c, c: c.getContext("2d"), w: 0, h: 0, n: 0, base: [], top: [],
               seed: [rand(0, 6.3), rand(0, 6.3), rand(0, 6.3)], dirty: true };
     sizeDrift();
   }
@@ -121,8 +127,9 @@
     drift.dirty = true;
   }
   // крутые склоны осыпаются, а снегопад медленно возвращает сугроб к прежней форме
-  function settleDrift() {
-    if (!drift) return;
+  // steps — сколько кадров прошло (во сне снег заметает раз в полсекунды); true — ещё есть что сглаживать
+  function settleDrift(steps) {
+    if (!drift) return false;
     var t = drift.top, b = drift.base, n = drift.n, ch = false, i, m;
     for (i = 1; i < n; i++) {
       var d = t[i] - t[i - 1];
@@ -130,10 +137,11 @@
       else if (d < -2.4) { m = (-d - 2.4) * 0.3; t[i] += m; t[i - 1] -= m; ch = true; }
     }
     for (i = 0; i < n; i++) {
-      if (t[i] > b[i] + 0.05) { t[i] -= 0.006; ch = true; }      // ямку заметает
-      else if (t[i] < b[i] - 0.05) { t[i] += 0.004; ch = true; } // горка оседает
+      if (t[i] > b[i] + 0.05) { t[i] = Math.max(b[i], t[i] - 0.006 * steps); ch = true; }      // ямку заметает
+      else if (t[i] < b[i] - 0.05) { t[i] = Math.min(b[i], t[i] + 0.004 * steps); ch = true; } // горка оседает
     }
-    if (ch && (drift.dirty || frame % 12 === 0)) drift.dirty = true;
+    if (ch && (steps > 1 || frame % 12 === 0)) drift.dirty = true;
+    return ch;
   }
   function drawDrift() {
     var c = drift.c, w = drift.w, h = drift.h, t = drift.top, b = drift.base, i;
@@ -146,9 +154,9 @@
     c.lineTo(w, h);
     c.closePath();
     var g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#ffffff");
-    g.addColorStop(0.3, "#eef2f8");
-    g.addColorStop(1, "#e2e8f1");
+    g.addColorStop(0, drift.col[0]);
+    g.addColorStop(0.3, drift.col[1]);
+    g.addColorStop(1, drift.col[2]);
     c.fillStyle = g;
     c.fill();
     // ямки и следы — голубоватая тень, чем глубже, тем заметнее
@@ -175,12 +183,8 @@
   }
 
   // ---------- Где «земля» ----------
-  // верёвка (с учётом снега на ней), в координатах страницы
-  function ropeAt(x) {
-    var r = window.snowApi && window.snowApi.rope && window.snowApi.rope(x);
-    if (!r || x < r.left || x > r.right) return null;
-    return r.top + sy() - r.snow + 3;
-  }
+  // снежное поле сцены на главной: { top, bottom } на экране или null
+  function field() { return window.snowField ? window.snowField() : null; }
   // сугроб над подвалом
   function groundY() {
     var f = document.querySelector("footer");
@@ -192,11 +196,7 @@
     return y == null ? groundY() : y + sy();
   }
   function baseOf(st) {
-    if (st.on === "rope") {
-      var y = ropeAt(st.x);
-      return y == null ? groundAt(st.x) : y;
-    }
-    return groundAt(st.x);
+    return st.on === "field" ? st.y : groundAt(st.x);
   }
   // центры снежков в стопке (снизу вверх)
   function positions(st) {
@@ -216,6 +216,11 @@
     if (gy == null) return false;
     return y >= gy - 4 && y <= drift.el.getBoundingClientRect().bottom;
   }
+  // под ёлкой снег берём мышкой: на телефоне там прокрутка страницы, для пальца — сугроб внизу
+  function inField(x, y) {
+    var f = field();
+    return !!f && y >= f.top && y <= f.bottom;
+  }
   function topBallAt(x, y) {
     for (var i = stacks.length - 1; i >= 0; i--) {
       if (stacks[i].collapse) continue;
@@ -229,7 +234,7 @@
   document.addEventListener("pointerdown", function (e) {
     if (held || (e.pointerType === "mouse" && e.button !== 0)) return;
     if (e.target.closest && e.target.closest(".sbar, .lightbox, .topnav")) return;
-    var x = e.clientX, y = e.clientY, V = 0;
+    var x = e.clientX, y = e.clientY, V = 0, home = false;
 
     var hit = topBallAt(x, y + sy());
     if (hit) {
@@ -239,16 +244,18 @@
       if (!hit.st.balls.length) stacks.splice(hit.i, 1);
     } else if (onDrift(x, y) && !(e.target.closest && e.target.closest("a, button, input, textarea"))) {
       V = dig(x, 15, 9) * 0.6; // зачерпнули снег — в сугробе остаётся ямка
-    } else if (window.snowApi && window.snowApi.hasSnow && window.snowApi.hasSnow(x, y)) {
-      V = window.snowApi.take(x, y, 10);
+    } else if (e.pointerType !== "touch" && inField(x, y) && !(window.treeAt && window.treeAt(x, y)) && !(e.target.closest && e.target.closest("a, button, input, .tree-bar"))) {
+      V = 95; // снег под ёлкой
+      home = true;
     }
     if (V <= 0) return;
 
     e.preventDefault();
     e.stopPropagation(); // без салюта по клику
     try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
-    held = { x: x, y: y, px: x, V: V, r: radius(V), id: e.pointerId, born: performance.now() };
+    held = { x: x, y: y, px: x, py: y, V: V, r: radius(V), id: e.pointerId, born: performance.now(), field: home };
     support();
+    wake();
     samples = [{ x: x, y: y, t: performance.now() }];
     suppressClick = true;
     document.documentElement.classList.add("holding-snow");
@@ -272,8 +279,8 @@
         // а за ним остаётся борозда
         var dist = Math.abs(held.x - held.px);
         if (dist > 0) add = dig(held.x, held.r * 0.9, Math.min(6, dist * 0.15)) * 0.6;
-      } else if (window.snowApi && window.snowApi.take) {
-        add = window.snowApi.take(held.x, held.y, 4) * 0.8;
+      } else if (inField(held.x, held.y)) {
+        add = Math.min(26, Math.hypot(held.x - held.px, held.y - held.py)) * 0.9;
       }
       if (add > 0) {
         held.V += add;
@@ -281,13 +288,14 @@
       }
     }
     held.px = held.x;
+    held.py = held.y;
   }, true);
 
   // Снежок в руке у края экрана: сплющивается о кромку, дальше не идёт.
   // Резко ткнул или продавил — разбивается. true — снежка больше нет.
   function pressWall() {
     var r = held.r, w = null;
-    var by = held.rope ? held.rope.at + held.rope.ny * r : held.y; // лежит на опоре — считаем от неё
+    var by = held.sup ? held.sup.at + held.sup.ny * r : held.y; // лежит на опоре — считаем от неё
     if (held.x < r) w = { nx: 1, ny: 0, d: r - held.x, at: 0 };
     else if (held.x > W - r) w = { nx: -1, ny: 0, d: held.x - (W - r), at: W };
     else if (by < r) w = { nx: 0, ny: 1, d: r - by, at: 0 };
@@ -312,39 +320,18 @@
     return true;
   }
 
-  // Снежок в руке касается верёвки: лежит на ней сверху (или упирается снизу)
-  // и чуть сплющивается. Сильно продавил — проскальзывает на другую сторону.
-  // опора под снежком в руке (held.rope): верёвка или сугроб
-  function support() {
-    ropeTouch();
-    driftTouch();
-  }
+  // опора под снежком в руке (held.sup): сугроб внизу страницы
   // снежок в руке не проваливается в сугроб: лежит на снегу и катится по нему
-  function driftTouch() {
+  function support() {
     held.ground = false;
-    if (held.rope) return;
+    held.sup = null;
     var gy = driftY(held.x);
     if (gy == null) return;
     var d = held.y + held.r - gy;
     if (d <= 0) return;
     held.ground = true;
-    held.rope = { nx: 0, ny: -1, d: Math.min(d, held.r * 0.6), at: gy, soft: true };
+    held.sup = { nx: 0, ny: -1, d: Math.min(d, held.r * 0.6), at: gy, soft: true };
   }
-  function ropeTouch() {
-    held.rope = null;
-    var el = document.querySelector(".rope");
-    var info = window.snowApi && window.snowApi.rope && window.snowApi.rope(held.x);
-    if (!el || !info) { held.side = null; return; } // не над верёвкой
-    var rc = el.getBoundingClientRect();
-    var top = rc.top - info.snow, bot = rc.bottom, R = held.r;
-    // с какой стороны верёвки снежок (запоминаем при первом касании)
-    if (held.side == null) held.side = held.y < (top + bot) / 2 ? -1 : 1;
-    var d = held.side < 0 ? held.y + R - top : bot - (held.y - R);
-    if (d <= 0) return;
-    if (d > R + 55) { held.side = -held.side; return; } // сильно продавил — проскочил
-    held.rope = { nx: 0, ny: held.side < 0 ? -1 : 1, d: d, at: held.side < 0 ? top : bot, soft: true };
-  }
-
   function letGo(e, cancel) {
     if (!held || e.pointerId !== held.id) return;
     if (!cancel && e.clientX != null) { held.x = e.clientX; held.y = e.clientY; }
@@ -353,8 +340,8 @@
       held.x = Math.max(held.r, Math.min(W - held.r, held.x));
       held.y = Math.max(held.r, Math.min(H - held.r, held.y));
     }
-    // отпустил на верёвке — снежок с её поверхности, а не из-под неё
-    if (held.rope) held.y = held.rope.at + held.rope.ny * held.r;
+    // отпустил на сугробе — снежок с его поверхности, а не из-под неё
+    if (held.sup) held.y = held.sup.at + held.sup.ny * held.r;
     var vx = 0, vy = 0;
     var lastT = samples.length ? samples[samples.length - 1].t : 0;
     // если перед броском рука замерла — снежок просто падает
@@ -366,7 +353,14 @@
       var sp = Math.hypot(vx, vy);
       if (sp > 42) { vx *= 42 / sp; vy *= 42 / sp; }
     }
-    flying.push({ x: held.x, y: held.y + sy(), vx: vx, vy: vy, r: held.r, py: held.y + sy(), spin: 0 });
+    var b = { x: held.x, y: held.y + sy(), vx: vx, vy: vy, r: held.r, py: held.y + sy(), spin: 0 }, f = field();
+    if (f && held.y < f.bottom) {
+      // бросил над снежным полем — упадёт на него; куда именно, зависит от высоты броска
+      var h = f.bottom - f.top, base = held.y > f.top ? held.y + held.r * 0.9 : f.top + h * (0.35 + Math.random() * 0.25);
+      b.floor = Math.min(f.bottom - 4, base) + sy();
+      if (Math.hypot(vx, vy) > 3) b.tree = 3 + Math.round(Math.random() * 9); // сколько кадров летит «вглубь», до веток
+    }
+    flying.push(b);
     held = null;
     document.documentElement.classList.remove("holding-snow");
     setTimeout(function () { suppressClick = false; }, 60);
@@ -410,16 +404,19 @@
 
   // ---------- Положить снежок ----------
   function place(b, on) {
+    var y = b.floor;
     // рядом уже есть стопка — кладём сверху
     for (var i = 0; i < stacks.length; i++) {
       var st = stacks[i];
-      if (st.on === on && Math.abs(st.x - b.x) < st.balls[0].r + b.r * 0.6) {
+      if (st.on === on && Math.abs(st.x - b.x) < st.balls[0].r + b.r * 0.6 && (on !== "field" || Math.abs(st.y - y) < 30)) {
         if (st.collapse) { shatter(b.x, b.y, b.r, 0, -1, 4, false); return; }
         stackOn(st, b);
         return;
       }
     }
-    stacks.push({ x: b.x, on: on, balls: [{ r: b.r }], born: performance.now() });
+    stacks.push({ x: b.x, on: on, y: y, balls: [{ r: b.r }], born: performance.now() });
+    // дальние снеговики рисуем раньше ближних
+    if (on === "field") stacks.sort(function (p, q) { return (p.y || 1e9) - (q.y || 1e9); });
     if (stacks.length > MAX_STACKS) {
       var old = stacks.shift();
       var ps = positions(old);
@@ -460,7 +457,7 @@
         y: base + dx * Math.sin(a) + dy * Math.cos(a),
         vx: st.dir * rand(1, 2.2) * (0.6 + i * 0.8) + rand(-0.5, 0.5),
         vy: -rand(0.5, 2.5) - i * 0.4,
-        r: p.r, spin: 0, crumble: true
+        r: p.r, spin: 0, crumble: true, floor: st.on === "field" ? st.y : undefined
       });
     });
   }
@@ -471,7 +468,7 @@
   }
 
   // столкновения на одном маленьком шаге; true — снежок «закончился»
-  function collide(b, sp, s, gy) {
+  function collide(b, sp, s, gy, step) {
     // край экрана
     if (b.x - b.r <= 0) { hitWall(b, 0, b.y, 1, 0, sp); return true; }
     if (b.x + b.r >= W) { hitWall(b, W, b.y, -1, 0, sp); return true; }
@@ -501,11 +498,18 @@
       }
     }
 
-    // верёвка (только если летит сверху вниз)
-    var ry = ropeAt(b.x);
-    if (ry != null && b.vy > 0 && b.py + b.r <= ry && b.y + b.r >= ry) {
-      if (sp > 17 || b.crumble) shatter(b.x, ry, b.r, 0, -1, Math.max(sp, 6), false);
-      else place(b, "rope");
+    // ёлка: снежок застревает в ветках, а с них сыплется снег
+    if (step === 0 && b.tree != null && window.treeAt && window.treeAt(b.x, b.y - s)) {
+      if (--b.tree <= 0) {
+        window.treeHit(b.x, b.y - s, b.vx, b.vy, b.r);
+        shatter(b.x, b.y, b.r, -b.vx / (sp + 1), -0.5, sp * 0.6, false);
+        return true;
+      }
+    }
+    // снежное поле под ёлкой
+    if (b.floor != null && b.vy >= 0 && b.y + b.r * 0.9 >= b.floor) {
+      if (sp > 24 || b.crumble) shatter(b.x, b.floor - b.r * 0.5, b.r, 0, -1, Math.max(sp, 6), false);
+      else { b.x = Math.max(b.r, Math.min(W - b.r, b.x)); place(b, "field"); }
       return true;
     }
     // сугроб внизу страницы — по его настоящей поверхности (мягкий: снежок чуть утопает)
@@ -541,7 +545,7 @@
         b.py = b.y;
         b.x += b.vx / n;
         b.y += b.vy / n;
-        gone = collide(b, sp, s, gy);
+        gone = collide(b, sp, s, gy, q);
       }
       if (gone) flying.splice(i, 1);
     }
@@ -557,11 +561,13 @@
 
     // одиночный снежок на склоне сугроба скатывается в ложбинку
     stacks.forEach(function (st) {
+      st.roll = false;
       if (st.on !== "ground" || st.balls.length !== 1 || st.collapse) return;
       var r = st.balls[0].r, a = driftY(st.x - r * 0.7), z = driftY(st.x + r * 0.7);
       if (a == null || z == null) return;
       var slope = (z - a) / (r * 1.4);
-      if (Math.abs(slope) > 0.08) st.x += Math.max(-1.5, Math.min(1.5, slope * 2.5));
+      st.roll = Math.abs(slope) > 0.08;
+      if (st.roll) st.x += Math.max(-1.5, Math.min(1.5, slope * 2.5));
     });
 
     // башни выше трёх снежков качаются и падают
@@ -586,6 +592,7 @@
       }
       c.x += c.vx;
       c.y += c.vy;
+      if (c.kind === "chunk" && c.vy > 0 && c.floor && c.y > c.floor) { bits.splice(j, 1); continue; }
       if (c.kind === "chunk" && c.vy > 0 && drift) {
         var cg = groundAt(c.x);
         if (c.y >= cg) { heap(c.x, 3 + c.r, c.r * 0.25); bits.splice(j, 1); continue; }
@@ -816,7 +823,7 @@
 
     // снежок в руке: чуть «мнётся», пока лепишь; у края — плющится о кромку
     if (held) {
-      var w = held.wall || held.rope;
+      var w = held.wall || held.sup;
       if (w) {
         var press = Math.min(1, w.d / held.r) * (w.soft ? 0.6 : 1);
         var flat = 1 - 0.5 * press, wide = 1 + 0.3 * press;
@@ -830,20 +837,45 @@
     }
   }
 
+  // Скрипт спит, пока снежков нет: просыпается, когда взяли снег, и засыпает,
+  // когда всё улеглось. Лежащие снеговики перерисовываются только при прокрутке.
+  var raf = 0, cool = 0;
+  function wake(n) {
+    cool = Math.max(cool, n || 40);
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function busy() {
+    return held || flying.length || impacts.length || bits.length || rings.length || splats.length ||
+      stacks.some(function (st) { return st.collapse || st.roll; });
+  }
   function tick() {
+    raf = 0;
     frame++;
     if (drift) {
-      if (frame % 60 === 0) sizeDrift(); // подвал мог поменять размер
-      settleDrift();
+      settleDrift(1);
       if (drift.dirty) drawDrift();
     }
     update();
     render();
-    requestAnimationFrame(tick);
+    if (busy()) cool = 40;
+    if (--cool > 0) raf = requestAnimationFrame(tick);
   }
+  // снегопад заметает следы и во сне, только редко и помаленьку
+  setInterval(function () {
+    if (!drift || document.hidden) return;
+    sizeDrift(); // подвал мог поменять размер
+    if (raf) return;
+    var top = Math.round(drift.el.getBoundingClientRect().top + sy());
+    if (settleDrift(30) || top !== drift.at) {
+      drift.at = top;
+      drawDrift();
+      if (stacks.length) wake(1); // снеговики стоят на снегу — сдвигаем вместе с ним
+    }
+  }, 500);
+  window.addEventListener("scroll", function () { if (stacks.length) wake(2); }, { passive: true });
 
   resize();
   initDrift();
-  window.addEventListener("resize", function () { resize(); if (drift) sizeDrift(); });
-  requestAnimationFrame(tick);
+  if (drift) drawDrift();
+  window.addEventListener("resize", function () { resize(); if (drift) { sizeDrift(); drawDrift(); } if (stacks.length) wake(); });
 })();

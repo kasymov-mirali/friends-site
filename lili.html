@@ -4,12 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Лили · С Новым 2027!</title>
+  <meta name="description" content="Новогодняя страница: Лили. Песни, фото, истории и пожелание на 2027 год.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Лили · С Новым 2027!">
+  <meta property="og:description" content="Встряхни снежный шар, послушай песни, посмотри фото и прочитай пожелание на 2027 год.">
+  <meta property="og:url" content="https://kasymov-mirali.github.io/friends-site/lili.html">
+  <meta property="og:image" content="https://kasymov-mirali.github.io/friends-site/assets/chihnyata-banner.jpg">
   <link rel="icon" href="friends/lili/art.svg" type="image/svg+xml">
+  <!-- плавный переход между страницами: здесь, а не в css, чтобы сработал и при первом открытии -->
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Lora:wght@600;700&display=swap">
-  <link rel="stylesheet" href="css/base.css?v=202612241226">
-  <link rel="stylesheet" href="css/themes.css?v=202612241226">
+  <link rel="stylesheet" href="css/base.css?v=202612241524">
+  <link rel="stylesheet" href="css/themes.css?v=202612241524">
 </head>
 <!-- Страница собирается из friends/lili/data.js — тексты меняй там -->
 <body data-theme="lili">
@@ -18,12 +26,13 @@
   <main id="app"></main>
   <footer>Сделано с любовью для Чихнят · 2027 ✨</footer>
 
-  <script src="js/friends.js?v=202612241226"></script>
-  <script src="friends/lili/data.js?v=202612241226"></script>
-  <script src="js/snow.js?v=202612241226"></script>
-  <script src="js/snowballs.js?v=202612241226"></script>
-  <script src="js/effects.js?v=202612241226"></script>
-  <script src="js/player.js?v=202612241226"></script>
-  <script src="js/page.js?v=202612241226"></script>
+  <script src="js/friends.js?v=202612241524"></script>
+  <script src="friends/lili/data.js?v=202612241524"></script>
+  <script src="js/snow.js?v=202612241524"></script>
+  <script src="js/snowballs.js?v=202612241524"></script>
+  <script src="js/effects.js?v=202612241524"></script>
+  <script src="js/winter.js?v=202612241524"></script>
+  <script src="js/player.js?v=202612241524"></script>
+  <script src="js/page.js?v=202612241524"></script>
 </body>
 </html>

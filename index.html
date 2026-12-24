@@ -6,41 +6,69 @@
   <title>Чихнята · С Новым 2027 годом!</title>
   <meta name="description" content="Новогодний сайт для друзей: у каждого своя страница, песня, фото и истории.">
   <link rel="icon" href="assets/chihnyata-icon.png" type="image/png">
-  <meta property="og:image" content="assets/chihnyata-banner.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Чихнята · С Новым 2027 годом!">
+  <meta property="og:description" content="Новогодняя ёлка друзей: у каждого свой шар, своя страница, песня, фото и истории.">
+  <meta property="og:url" content="https://kasymov-mirali.github.io/friends-site/">
+  <meta property="og:image" content="https://kasymov-mirali.github.io/friends-site/assets/chihnyata-banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0a1040">
+  <!-- плавный переход между страницами: здесь, а не в css, чтобы сработал и при первом открытии -->
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Oswald:wght@600&family=Raleway:wght@800&family=Lora:wght@700&family=Exo+2:wght@800&family=JetBrains+Mono:wght@800&family=Montserrat+Alternates:wght@800&family=Playfair+Display:ital,wght@1,800&family=Nunito:wght@800&family=Rubik:wght@800&family=IBM+Plex+Sans:wght@700&family=Unbounded:wght@800&family=Russo+One&display=swap">
-  <link rel="stylesheet" href="css/base.css?v=202612241226">
-  <link rel="stylesheet" href="css/home.css?v=202612241226">
+  <!-- Шрифты имён на шарах подключает js/home.js: он качает только нужные буквы -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..900&display=swap">
+  <link rel="stylesheet" href="css/base.css?v=202612241524">
+  <link rel="stylesheet" href="css/home.css?v=202612241524">
 </head>
 <body data-theme="home">
   <canvas id="snow" aria-hidden="true"></canvas>
   <header class="topnav" id="topnav"></header>
 
   <main>
-    <div class="banner">
-      <img src="assets/chihnyata-banner.jpg" alt="Чихнята — уютное сообщество" width="1920" height="309">
-    </div>
+    <!-- Первый экран: ночь, деревня, ёлка. Пейзаж — картинки assets/scene, ёлка — js/tree3d.js -->
+    <section class="scene" id="scene">
+      <div class="sky" aria-hidden="true">
+        <canvas class="sky-stars"></canvas>
+        <canvas class="sky-stars tw1"></canvas>
+        <canvas class="sky-stars tw2"></canvas>
+        <div class="sky-aurora"><i></i><i></i></div>
+        <div class="sky-moon"></div>
+        <div class="sky-sleigh"></div>
+        <div class="land land-far"></div>
+        <div class="land land-mid"><i class="land-lights"></i></div>
+        <div class="land land-near"></div>
+      </div>
+      <div class="field" aria-hidden="true"></div>
 
-    <section class="home-hero">
-      <span class="eyebrow">Чихнята · уютное сообщество</span>
-      <h1>С Новым<br><span class="year">2027</span> годом!</h1>
-      <p class="lead">Двенадцать человек, двенадцать вайбов и один общий праздник. Выбирай друга — у каждого своя страница, своя песня, свои фотки и истории.</p>
-      <div class="countdown" id="countdown" aria-live="polite"></div>
+      <div class="home-hero">
+        <div class="banner">
+          <img src="assets/chihnyata-banner.jpg" alt="Чихнята — уютное сообщество" width="1920" height="309" fetchpriority="high">
+        </div>
+        <h1>С Новым<br><span class="year">2027</span> годом!</h1>
+        <p class="lead">Двенадцать человек, двенадцать вайбов и один общий праздник. Выбирай друга — у каждого своя страница, своя песня, свои фотки и истории.</p>
+        <div class="countdown" id="countdown"></div>
+      </div>
+
+      <div class="xtree" id="tree"></div>
     </section>
-
-    <section class="xtree" id="tree" aria-label="Ёлка друзей"></section>
 
     <section class="wishes" id="wishes"></section>
   </main>
 
-  <footer>Сделано с любовью для Чихнят · 2027 ✨</footer>
+  <footer>
+    <div class="foot-land" aria-hidden="true"><div class="land land-mid"><i class="land-lights"></i></div></div>
+    Сделано с любовью для Чихнят · 2027 ✨
+  </footer>
 
-  <script src="js/friends.js?v=202612241226"></script>
-  <script src="js/snow.js?v=202612241226"></script>
-  <script src="js/snowballs.js?v=202612241226"></script>
-  <script src="js/effects.js?v=202612241226"></script>
-  <script src="js/home.js?v=202612241226"></script>
-  <script src="js/wishes.js?v=202612241226"></script>
+  <script defer src="js/friends.js?v=202612241524"></script>
+  <script defer src="js/snow.js?v=202612241524"></script>
+  <script defer src="js/snowballs.js?v=202612241524"></script>
+  <script defer src="js/effects.js?v=202612241524"></script>
+  <script defer src="js/winter.js?v=202612241524"></script>
+  <script defer src="js/tree3d.js?v=202612241524"></script>
+  <script defer src="js/home.js?v=202612241524"></script>
+  <script defer src="js/wishes.js?v=202612241524"></script>
 </body>
 </html>
