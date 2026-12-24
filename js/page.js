@@ -31,7 +31,7 @@
     '<p class="tagline">' + esc(F.tagline) + "</p>" +
     '<div class="chips">' + chips + "</div>" +
     '<div class="countdown-mini" id="cd-mini"></div>' +
-    '<a class="scroll-hint" href="' + (F.game ? "#game" : "#photos") + '">↓ ' + (F.game ? "там подарок" : "листай дальше") + "</a>" +
+    '<a class="scroll-hint" href="' + (F.game || F.games ? "#game" : "#photos") + '">↓ ' + (F.game || F.games ? "там подарок" : "листай дальше") + "</a>" +
     "</div>" +
     // снежный шар вокруг картинки рисует js/winter.js
     '<div class="art globe" id="globe" role="button" tabindex="0" aria-label="Снежный шар: нажми, чтобы встряхнуть">' +
@@ -69,12 +69,17 @@
       '<ellipse cx="130" cy="97" rx="14" ry="12" fill="' + r + '" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><ellipse cx="126" cy="93" rx="5" ry="3.5" fill="#fff" opacity=".5"/>' +
       "</g></svg>";
   }
-  var gift = !F.game ? "" :
+  // game — главная игра (games/<slug>.js), games — ещё подарки: { file: "ira-kitchen", title, about }
+  var games = (F.game ? [F.game] : []).concat(F.games || []);
+  var gift = !games.length ? "" :
     '<section class="block reveal" id="game">' +
-    "<h2>" + esc(F.titles && F.titles.game || "Подарок для " + (F.nameTo || F.name)) + "</h2>" +
-    '<div class="game" data-game="' + esc(F.slug) + '">' +
-    '<button class="gift" type="button"><span class="gift-pic">' + giftBox() + "</span>" +
-    '<span class="gift-text"><b>' + esc(F.game.title) + "</b><span>" + esc(F.game.about) + "</span><em>Открыть подарок</em></span></button>" +
+    "<h2>" + esc(F.titles && F.titles.game || (games.length > 1 ? "Подарки для " : "Подарок для ") + (F.nameTo || F.name)) + "</h2>" +
+    '<div class="gifts' + (games.length > 1 ? " many" : "") + '">' +
+    games.map(function (q) {
+      return '<div class="game" data-game="' + esc(q.file || F.slug) + '">' +
+        '<button class="gift" type="button"><span class="gift-pic">' + giftBox() + "</span>" +
+        '<span class="gift-text"><b>' + esc(q.title) + "</b><span>" + esc(q.about) + "</span><em>Открыть подарок</em></span></button></div>";
+    }).join("") +
     "</div></section>";
 
   // ---------- Песни (можно несколько) ----------
@@ -180,7 +185,7 @@
   });
 
   // ---------- Игра: файлы грузятся, только когда до коробки почти долистали ----------
-  var gameBox = app.querySelector(".game");
+  var gameBoxes = [].slice.call(app.querySelectorAll(".game")), gameBox = gameBoxes[0];
   if (gameBox) {
     var me = document.querySelector('script[src*="js/page.js"]'), ver = me && me.src.split("?")[1] ? "?" + me.src.split("?")[1] : "";
     var css = document.createElement("link");
@@ -192,13 +197,15 @@
       asked = true;
       var s = document.createElement("script");
       s.src = "games/core.js" + ver;
-      s.onload = function () { window.Games.prepare(F.slug); };
+      s.onload = function () { gameBoxes.forEach(function (b) { window.Games.prepare(b.dataset.game); }); };
       s.onerror = function () { asked = false; s.remove(); };
       document.head.appendChild(s);
     };
-    gameBox.querySelector(".gift").addEventListener("click", function () {
-      if (window.Games) window.Games.open(gameBox, F.slug);
-      else { gameBox.dataset.want = "1"; askGame(); }
+    gameBoxes.forEach(function (b) {
+      b.querySelector(".gift").addEventListener("click", function () {
+        if (window.Games) window.Games.open(b, b.dataset.game);
+        else { b.dataset.want = "1"; askGame(); }
+      });
     });
     if ("IntersectionObserver" in window) {
       var gio = new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting) { gio.disconnect(); askGame(); } }, { rootMargin: "500px" });

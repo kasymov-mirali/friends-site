@@ -1,0 +1,61 @@
+/* Лера: «Ритм-стрим». Дорожка рисуется на холсте, здесь — камера, чат, счёт и список песен */
+.rt { position: absolute; inset: 0; pointer-events: none; }
+.rt > * { opacity: 0; transition: opacity 0.3s; }
+.rt.on > * { opacity: 1; }
+.rt-cam { position: absolute; left: 14px; top: 14px; width: 214px; height: 176px; overflow: hidden; border: 2px solid #ff8fe0; border-radius: 16px; background: #24104c; box-shadow: 0 0 22px rgba(255, 95, 196, 0.4); }
+.rt-live { position: absolute; z-index: 2; left: 8px; top: 8px; padding: 3px 9px; border-radius: 6px; background: #ef233c; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
+.rt-hud { position: absolute; left: 14px; top: 202px; display: grid; gap: 8px; width: 214px; }
+.rt-hud div { padding: 8px 14px; border-radius: 14px; background: rgba(18, 5, 43, 0.72); border: 1px solid rgba(213, 155, 255, 0.28); }
+.rt-hud small { display: block; font-size: 12px; color: #d6c4f7; }
+.rt-hud b { font: 400 24px/1.15 "Russo One", sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+.rt-chat { position: absolute; right: 14px; top: 60px; bottom: 76px; width: 214px; overflow: hidden; padding: 10px 12px; border-radius: 16px; background: rgba(18, 5, 43, 0.62); border: 1px solid rgba(213, 155, 255, 0.22); font-size: 13.5px; line-height: 1.35; -webkit-mask-image: linear-gradient(transparent, #000 60px); mask-image: linear-gradient(transparent, #000 60px); display: flex; flex-direction: column; justify-content: flex-end; }
+.rt-chat p { flex: none; margin: 0 0 7px; color: #efe6ff; overflow-wrap: anywhere; animation: g-rise 0.25s ease-out both; }
+.rt-chat .don { padding: 6px 10px; border-radius: 10px; color: #2a1500; font-weight: 700; background: linear-gradient(90deg, #ffe27a, #ffb52e); }
+.rt-pause { position: absolute; right: 14px; bottom: 18px; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; background: rgba(18, 5, 43, 0.8); cursor: pointer; }
+.rt.on .rt-pause { pointer-events: auto; }
+.rt-pause svg { width: 22px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.rt-prog { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: rgba(255, 255, 255, 0.1); }
+.rt-prog i { display: block; height: 100%; background: linear-gradient(90deg, #ff5fc4, #ffe066); transform: scaleX(0); transform-origin: 0 50%; }
+.rt-fever .rt-cam { border-color: #ffe066; box-shadow: 0 0 34px rgba(255, 224, 102, 0.7); }
+.rt-load { z-index: 41; background: rgba(12, 3, 32, 0.72); font-size: 18px; color: #fff; }
+
+/* Выбор песни */
+.g-lera-ritm .g-screen { background: rgba(14, 4, 36, 0.8); }
+.g-lera-ritm .g-screen.rt-menu { padding: 26px 18px 18px; }
+.rt-menu .g-card { width: min(560px, 100%); }
+.rt-menu .g-card h3 { margin-bottom: 6px; }
+.rt-menu .g-card p { margin-bottom: 10px; }
+.rt-lv { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+.rt-lv button { min-height: 38px; padding: 6px 16px; border: 0; border-radius: 999px; background: none; font-size: 14px; font-weight: 700; cursor: pointer; }
+.rt-lv button.on { background: #c084fc; color: #1a0733; }
+.rt-songs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 8px; max-height: 214px; overflow: auto; padding: 2px; text-align: left; }
+.rt-songs button { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 10px 7px 7px; border: 2px solid rgba(255, 255, 255, 0.12); border-radius: 14px; background: rgba(255, 255, 255, 0.06); text-align: left; cursor: pointer; }
+.rt-songs button:hover { background: rgba(255, 255, 255, 0.12); }
+.rt-songs button.on { border-color: #ff5fc4; background: rgba(255, 95, 196, 0.16); }
+.rt-songs i { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; font-style: normal; font-size: 20px; }
+.rt-songs span { flex: 1; min-width: 0; }
+.rt-songs b, .rt-songs small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-songs b { font-size: 14px; }
+.rt-songs small { font-size: 12px; color: #cdbdf0; }
+.rt-songs em { flex: none; font-style: normal; font-weight: 800; font-size: 13px; color: #ffe066; }
+.rt-shift { font-size: 13px; color: #cdbdf0; }
+.rt-shift b { display: inline-block; min-width: 62px; color: #fff; }
+.rt-shift button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); font-size: 17px; cursor: pointer; }
+.rt-menu .g-row { margin-top: 10px; }
+.rt-rank { font: 400 74px/1 "Russo One", sans-serif; color: #ffe066; text-shadow: 0 0 30px rgba(255, 224, 102, 0.6); }
+.rt-rank.rA { color: #ff8fe0; text-shadow: 0 0 30px rgba(255, 95, 196, 0.6); }
+.rt-rank.rB { color: #8ff0ff; text-shadow: none; }
+.rt-rank.rC { color: #c9b5ff; text-shadow: none; }
+.g-lera-ritm .g-card .rt-sum { margin: 0; font-size: 13.5px; }
+
+/* Телефон */
+.phone .rt-cam, .tall .rt-cam { left: 10px; top: 10px; width: 118px; height: 132px; }
+.phone .rt-hud, .tall .rt-hud { left: 138px; right: 10px; top: 54px; width: auto; grid-template-columns: 1fr 1fr; gap: 6px; }
+.phone .rt-hud div, .tall .rt-hud div { padding: 4px 10px; }
+.phone .rt-hud b, .tall .rt-hud b { font-size: 17px; }
+.phone .rt-chat, .tall .rt-chat { left: 138px; right: 10px; top: 111px; bottom: auto; width: auto; height: 44px; padding: 4px 10px; font-size: 12.5px; -webkit-mask-image: none; mask-image: none; }
+.phone .rt-chat p, .tall .rt-chat p { margin: 0 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone .rt-chat .don, .tall .rt-chat .don { padding: 0 8px; }
+.phone .rt-pause, .tall .rt-pause { right: 12px; bottom: 14px; }
+.phone .g-screen.rt-menu, .tall .g-screen.rt-menu { padding-top: 58px; }
+.phone .rt-songs, .tall .rt-songs { grid-template-columns: 1fr; max-height: 46vh; }

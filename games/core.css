@@ -21,6 +21,15 @@
 [data-theme="vadim"] .game { --gift: #f2f2f2; --gift2: #d11a1a; }
 [data-theme="lena"] .game { --gift: #ff3e8a; --gift2: #ffe14d; }
 
+/* Два подарка рядом; открытая игра занимает всю ширину */
+.gifts.many { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.gifts.many .game.open { grid-column: 1 / -1; order: -1; }
+.gifts.many .game:nth-child(2n) { --gift: var(--accent2); --gift2: var(--accent); }
+.gifts.many .gift { flex-direction: column; gap: 10px; min-height: 500px; text-align: center; padding: 26px 24px 34px; }
+.gifts.many .gift-pic { width: 210px; }
+.gifts.many .gift-text { padding-bottom: 40px; }
+@media (max-width: 760px) { .gifts.many { grid-template-columns: 1fr; } .gifts.many .gift { min-height: 420px; } }
+
 /* ---------- Коробка с подарком ---------- */
 .gift {
   position: relative;

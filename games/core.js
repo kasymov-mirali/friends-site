@@ -204,7 +204,7 @@
 
     const off = [], loops = [], timers = [], fits = [], keyFns = [];
     let raf = 0, last = 0, alive = true, seen = true;
-    const friend = (window.FRIENDS || []).find((f) => f.slug === slug) || { slug, name: "", colors: ["#111", "#888", "#fff"] };
+    const friend = (window.FRIENDS || []).find((f) => f.slug === slug.split("-")[0]) || { slug, name: "", colors: ["#111", "#888", "#fff"] };
 
     const g = {
       slug, stage, box, friend, snd, calm: CALM, touch: TOUCH, t: 0, W: 0, H: 0, phone: false,
@@ -435,7 +435,8 @@
 
   // ---------- Открыть и закрыть ----------
   function open(box, slug) {
-    if (current || box.dataset.busy) return;
+    if (box.dataset.busy || document.querySelector(".game[data-busy]")) return;
+    if (current) { if (current.box === box) return; close(); } // на странице два подарка: открыта всегда одна игра
     box.dataset.busy = "1";
     audio();
     const gift = box.querySelector(".gift"), r = gift.getBoundingClientRect(), pic = gift.querySelector(".gift-pic").getBoundingClientRect();
@@ -464,7 +465,7 @@
       ico("g-close", ICONS.close, "Закрыть игру", () => close());
       g.corner = corner;
       defs[slug](g);
-      if (!g.full) { const y = box.getBoundingClientRect(); if (y.top < 60 || y.bottom > innerHeight - 60) window.scrollBy({ top: y.top - 74, behavior: CALM ? "auto" : "smooth" }); }
+      if (!g.full) { const y = box.getBoundingClientRect(); if (y.top < 60 || y.top > 96 || y.bottom > innerHeight - 90) window.scrollBy({ top: y.top - 74, behavior: CALM ? "auto" : "smooth" }); }
     }).catch((e) => {
       console.error(e);
       gift.classList.remove("opening");
