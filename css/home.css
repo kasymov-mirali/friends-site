@@ -195,6 +195,8 @@ body[data-theme="home"] main {
   transform: scaleX(-1); /* зеркально, чтобы не повторять первый экран */
 }
 .foot-land .land { --b: -70; }
+/* лес растёт вместе с шириной окна — столько же места оставляем над ним, чтобы он не закрывал пожелания */
+main + footer { margin-top: calc(330 * clamp(0.5px, 100vw / 2300, 1px) - 78px + 30px); }
 
 /* ---------- Текст слева ---------- */
 .home-hero {
@@ -801,9 +803,14 @@ body[data-theme="home"] main {
 
 .wish-empty {
   grid-column: 1 / -1;
-  padding: 20px;
+  justify-self: center;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: rgba(12, 18, 62, 0.86);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
   text-align: center;
-  color: var(--muted);
+  font-weight: 600;
+  color: #fff2c4;
 }
 
 /* ---------- Регулятор громкости на главной (слева сверху) ---------- */
@@ -907,3 +914,6 @@ body[data-theme="home"] main {
   .cd-cell span { font-size: 10px; letter-spacing: 0.04em; }
   .tree-bar i { width: 46px; height: 46px; font-size: 20px; }
 }
+
+/* на телефоне кнопка громкости висит внизу слева — подпись держим выше неё */
+@media (max-width: 999px) { main + footer { padding-bottom: 84px; } }

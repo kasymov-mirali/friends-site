@@ -458,8 +458,8 @@
   try { var v0 = parseFloat(localStorage.getItem(KEY)); if (v0 >= 0 && v0 <= 1) vol = v0; } catch (e) {}
 
   var audio = new Audio();
-  audio.preload = "none"; // песня (5 МБ) качается, только когда ей пора играть
-  audio.src = "assets/music/new-year.mp3";
+  audio.preload = "none"; // песня (4 МБ) качается, только когда ей пора играть
+  audio.src = "assets/music/home.m4a"; // прежняя песня лежит рядом: new-year.mp3
   audio.loop = true;
   audio.volume = vol;
 
