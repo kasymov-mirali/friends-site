@@ -1057,6 +1057,9 @@ footer {
 }
 
 footer { touch-action: none; cursor: grab; }
+/* живой сугроб рисует js/snowballs.js; картинка ниже — запасная, если скрипт не загрузился */
+footer .drift-cv { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+footer.has-drift::before { display: none; }
 footer a { cursor: pointer; }
 
 footer::before {
