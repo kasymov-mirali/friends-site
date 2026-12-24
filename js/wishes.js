@@ -66,7 +66,7 @@
 
   function render(items) {
     if (!items.length) {
-      list.innerHTML = '<div class="wish-empty">Пока пусто — будь первым! 🎄</div>';
+      list.innerHTML = ""; // пожеланий ещё нет — под конвертом просто ничего не пишем
       return;
     }
     list.innerHTML = items.map(function (w) {
